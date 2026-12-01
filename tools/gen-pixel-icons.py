@@ -612,7 +612,14 @@ def build_icons():
     total += size
     print("  %-16s %2dx%-2d  %5d B" % ("piaoshu-hero.png", w, h, size))
 
-    print("\n%d files, %.1f KB total" % (len(ICONS) + 1, total / 1024.0))
+    # og:image 用的大图：同一个 hero 放大 8 倍到 256x256。
+    # 社交卡片抓取器不认 32x32，太小会直接忽略。
+    path = os.path.join(IMAGE_DIR, "piaoshu-hero-256.png")
+    w, h, size = write_png(path, HERO, scale=8)
+    total += size
+    print("  %-16s %2dx%-2d  %5d B" % ("piaoshu-hero-256.png", w, h, size))
+
+    print("\n%d files, %.1f KB total" % (len(ICONS) + 2, total / 1024.0))
     return total
 
 
@@ -633,7 +640,7 @@ def build_preview(path, scale, cols, include_hero):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate piaoshu.web4 pixel icons.",
+        description="Generate piaoshu.soul pixel icons.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )

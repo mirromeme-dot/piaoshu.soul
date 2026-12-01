@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,10 +7,30 @@
   <meta name="description" content="A read-only display of everything there is to know about piaoshu: one dog, one ticket, one payroll sheet, and a Win9x monitoring station.">
   <meta name="theme-color" content="#0d0015">
 
+  <!-- favicon：直接用 16x16 像素狗头，缺了它浏览器标签页就只剩默认图标 -->
+  <link rel="icon" type="image/png" href="assets/icons/dog.png">
+
   <!-- Open Graph / social -->
   <meta property="og:title" content="Piaoshu.soul — Status Monitor">
   <meta property="og:description" content="IT'S LITERALLY JUST A DOG WIF A TICKET.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="piaoshu.soul">
+  <meta property="og:image" content="https://mirromeme-dot.github.io/piaoshu.web4/assets/images/piaoshu-hero-256.png">
+
+  <!-- 结构化数据：信息展示站的自我描述 -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "piaoshu.soul",
+    "alternateName": "Piaoshu the Ticket Dog",
+    "description": "A read-only Win9x monitoring station: one dog, one ticket, one payroll sheet.",
+    "about": {
+      "@type": "Thing",
+      "name": "$PIAOSHU"
+    }
+  }
+  </script>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

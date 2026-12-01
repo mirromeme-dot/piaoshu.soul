@@ -1,5 +1,5 @@
 /* piaoshu.soul — taskbar.js
- * 开始菜单、任务栏时钟、全局按钮（Buy / Help / Shut Down）代理。
+ * 开始菜单、任务栏时钟、全局按钮（Help / Shut Down）代理。
  * 依赖 window.Piaoshu.utils（可选）。
  */
 (function (global) {
@@ -59,7 +59,7 @@
       if (!this.menu) return;
       var self = this;
       this.menu.addEventListener('click', function (e) {
-        var item = e.target.closest('[data-window], [data-buy], [data-help], [data-shutdown], [data-action]');
+        var item = e.target.closest('[data-window], [data-help], [data-shutdown]');
         if (!item) return;
 
         var winId = item.getAttribute('data-window');
@@ -105,24 +105,13 @@
       });
     },
 
-    /* Buy / Help / Shut Down 等全局按钮 */
+    /* Help / Shut Down 全局按钮。Buy 逻辑已随「纯信息展示」定位移除。 */
     _bindGlobalButtons: function () {
       var self = this;
       document.addEventListener('click', function (e) {
-        var buy = e.target.closest('[data-buy]');
         var help = e.target.closest('[data-help]');
         var shutdown = e.target.closest('[data-shutdown]');
 
-        if (buy) {
-          e.preventDefault();
-          global.alert(
-            '🛒 $PIAOSHU buys happen on Solana DEX.\n\n' +
-              'DEX link: (placeholder — replace with your real pair URL)\n\n' +
-              'Only buy what you can afford to lose. piaoshu needs his paycheck too.'
-          );
-          self.close();
-          return;
-        }
         if (help) {
           e.preventDefault();
           global.alert(
