@@ -236,6 +236,8 @@ npx http-server . -p 8080
 
 当前线上地址：<https://mirromeme-dot.github.io/piaoshu.soul/>
 
+> 旧地址 <https://mirromeme-dot.github.io/piaoshu.web4/> 也仍然可用：仓库改名后 GitHub Pages 不会自动重定向，所以在旧地址上单独挂了一个重定向仓库 [`mirromeme-dot/piaoshu.web4`](https://github.com/mirromeme-dot/piaoshu.web4)（只有一个 `index.html`，浏览器打开即跳转到本站，hash / query 原样带过去，深链接 `#window-status` 之类的直达不受影响）。
+
 ---
 
 ## 🔗 自定义域名
