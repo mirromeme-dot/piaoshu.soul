@@ -124,7 +124,14 @@ reset → variables → win9x → desktop → windows → status → pixel-icons
 
 侧栏网格用 `repeat(auto-fill, minmax(104px, 1fr))` 而非固定列数，任何宽度都不会溢出。
 
-### 3.9 深链接
+### 3.9 键盘可访问性
+- 每个窗口 `tabindex=-1`（不进 Tab 序列，但可 `.focus()`）：`focusWindow()` 把 DOM 焦点同步移进活动窗口；若焦点已在窗口内部控件上则不抢（防打断表格里的输入）。
+- `focusin` 委托：Tab 键把焦点移进某窗口控件时，同步该窗口为活动窗口（`is-focused` + z-index + 任务栏高亮），纯键盘用户可按 Tab 顺序切窗。
+- Esc 统一分发在 `app.js bindKeyboard()`，只有一个监听器（taskbar.js 不再单独监听，避免一个 Esc 既关菜单又关窗口）：优先关开始菜单 → 其次关当前聚焦窗口。
+- 焦点指示：`win9x.css` 里补齐 `.win9x-window__btn / .taskbar-item / .status-mint__copy / .excel__reload / .barkley__close` 等的 `:focus-visible` 虚线框。
+- 回归测试：`tools/kb-test.html`（iframe 加载首页后跑 9 项断言，`--dump-dom` 取 `<p id="out">` 的 PASS/FAIL）。注意 harness 的 iframe 不能 `display:none`，否则窗口不可聚焦，全部 focus 断言会假失败。
+
+### 3.10 深链接
 - `index.html#window-payroll` 可直接打开指定窗口。
 - 只匹配真实存在的 `.win9x-window`，`#buy` 之类的锚点不受影响。
 
@@ -138,7 +145,7 @@ reset → variables → win9x → desktop → windows → status → pixel-icons
 1. 本地直接用浏览器打开 `index.html` 预览（`fetch` 需要 HTTP，数据表格建议用服务器方式）。
 2. GitHub Pages：仓库 Settings > Pages > Source: Deploy from a branch > main / root。
 3. 域名绑定：在仓库 Settings > Pages > Custom domain 添加域名，并配置 DNS。
-4. 当前线上地址：https://mirromeme-dot.github.io/piaoshu.web4/
+4. 当前线上地址：https://mirromeme-dot.github.io/piaoshu.soul/
 
 > `.soul` / `.web4` 均不是真实 TLD（品牌口径），正式上线前需换用可注册域名。
 

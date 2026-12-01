@@ -202,6 +202,19 @@
   outline-offset: -4px;
 }
 
+/* 键盘可访问性补漏：任务栏按钮、窗口右上角控制按钮、
+ * 各窗口自己的小按钮（复制 / 刷新）。之前这些都没有焦点指示。 */
+.win9x-window__btn:focus-visible,
+.taskbar-item:focus-visible,
+.taskbar__start:focus-visible,
+.status-mint__copy:focus-visible,
+.status-toolbar__reload:focus-visible,
+.excel__reload:focus-visible,
+.barkley__close:focus-visible {
+  outline: 2px dashed var(--accent-cyan);
+  outline-offset: 2px;
+}
+
 .win9x-button--primary,
 .win9x-btn--primary {
   background: var(--accent-purple);

@@ -234,7 +234,7 @@ npx http-server . -p 8080
 
 因为整个站点是纯静态文件，且 `index.html` 位于仓库根目录，无需任何额外配置。
 
-当前线上地址：<https://mirromeme-dot.github.io/piaoshu.web4/>
+当前线上地址：<https://mirromeme-dot.github.io/piaoshu.soul/>
 
 ---
 

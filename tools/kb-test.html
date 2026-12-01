@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>keyboard a11y test harness</title>
+<style>
+  body { font: 13px monospace; margin: 12px; }
+  #frame { width: 1200px; height: 800px; border: 1px solid #888; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<p id="out">running…</p>
+<iframe id="frame" src="../index.html"></iframe>
+<script>
+(function () {
+  var out = [];
+  function log(msg) { out.push(msg); document.getElementById('out').textContent = out.join('\n'); }
+
+  log('harness script started');
+
+  var frame = document.getElementById('frame');
+  frame.addEventListener('load', function () {
+    setTimeout(function () {
+      var doc = frame.contentDocument;
+      var win = frame.contentWindow;
+      // iframe 默认拿不到框架焦点，element.focus() 在无焦点的 frame 里
+      // 不会移动 activeElement。先给 frame 焦点，模拟真实顶层页面。
+      win.focus();
+      var P = win.Piaoshu;
+      var results = [];
+
+      function check(name, cond) {
+        results.push((cond ? 'PASS' : 'FAIL') + '  ' + name);
+      }
+
+      // 1. 窗口带 tabindex=-1
+      var main = doc.getElementById('window-main');
+      check('window-main has tabindex=-1', main.getAttribute('tabindex') === '-1');
+
+      // 2. 主窗口默认聚焦，DOM 焦点在窗口上
+      check('activeElement is window-main', doc.activeElement === main);
+
+      // 3. Esc 应该关掉当前聚焦窗口
+      var wm = P.wm;
+      doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      check('Esc closes focused window', main.hasAttribute('hidden') === true);
+
+      // 4. 重新打开，焦点应移进窗口
+      wm.open('window-main');
+      check('open() moves DOM focus into window', doc.activeElement === main);
+
+      // 5. 打开 status，用 focusin 模拟 Tab 进入另一窗口
+      wm.open('window-status');
+      var status = doc.getElementById('window-status');
+      check('activeElement is window-status', doc.activeElement === status);
+
+      // 6. Esc 关掉 status（当前聚焦窗口）
+      doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      check('Esc closes window-status', status.hasAttribute('hidden') === true);
+      check('window-main survives Esc', main.hasAttribute('hidden') === false);
+
+      // 7. 开始菜单优先级：打开菜单按 Esc，只关菜单不关窗口
+      P.StartMenu.toggle(true);
+      wm.focusWindow('window-main'); // 菜单开着时活动窗口仍是 main
+      doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      check('Esc with menu open closes only menu',
+            !P.StartMenu.isOpen() && main.hasAttribute('hidden') === false);
+
+      // 8. Tab 循环模拟：把焦点移到窗口内部控件，触发 focusin
+      wm.open('window-main');
+      var btn = main.querySelector('.win9x-window__btn--close');
+      btn.focus();
+      check('focusin syncs is-focused to window-main',
+            main.classList.contains('is-focused') && !status.classList.contains('is-focused'));
+
+      log(results.join('\n') + '\n\n' + (results.every(function (r) { return r.charAt(0) === 'P'; })
+        ? 'ALL PASS' : 'SOME FAILED'));
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>

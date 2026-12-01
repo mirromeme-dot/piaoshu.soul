@@ -30,7 +30,36 @@
     this.windows = new Map(); // id -> record
     this.activeId = null;
     this._onResize = null;
+    this._bindFocusin();
   }
+
+  /**
+   * focusin 委托：Tab 键把焦点移进某个窗口的控件时，
+   * 同步把该窗口提升为活动窗口（is-focused + z-index + 任务栏高亮）。
+   * 纯键盘用户也能靠 Tab 顺序切换窗口，不必依赖鼠标点击。
+   */
+  WindowManager.prototype._bindFocusin = function () {
+    var self = this;
+    if (this._onFocusin) return;
+    this._onFocusin = function (e) {
+      var win = e.target.closest ? e.target.closest('.win9x-window') : null;
+      if (!win) return;
+      var record = self.windows.get(win.id);
+      if (!record || !record.open) return;
+      if (self.activeId === record.id) return;
+      // 只提升层级与高亮，不再抢 DOM 焦点（焦点已经在窗口内部了）
+      self.zCounter += 1;
+      record.el.style.zIndex = self.zCounter;
+      self.activeId = record.id;
+      self.windows.forEach(function (r) {
+        var active = r.id === record.id;
+        if (active) r.el.classList.add('is-focused');
+        else r.el.classList.remove('is-focused');
+        self._setTaskbarActive(r, active);
+      });
+    };
+    document.addEventListener('focusin', this._onFocusin);
+  };
 
   WindowManager.prototype._makeRecord = function (el) {
     var id = el.id;
@@ -38,6 +67,9 @@
       id = 'win-' + Math.random().toString(36).slice(2, 8);
       el.id = id;
     }
+    // tabindex=-1：不进 Tab 序列，但可以用 .focus() 把键盘焦点移进窗口。
+    // Esc 关窗、读屏器朗读都以"当前聚焦的窗口"为准。
+    el.tabIndex = -1;
     var titleEl = el.querySelector('.win9x-window__title');
     var rawTitle = titleEl ? titleEl.textContent.trim() : id;
 
@@ -368,6 +400,20 @@
       else r.el.classList.remove('is-focused');
       this._setTaskbarActive(r, active);
     }, this);
+
+    // 键盘焦点跟随：点窗口任意处 / 任务栏还原 / 深链接打开时，
+    // 把 DOM 焦点也移到窗口上。preventScroll 防止把 .desktop 顶偏。
+    // 若当前焦点已在窗口内部（比如正停在表格里的输入框上）就不动它，
+    // 否则会把用户正在操作的控件焦点抢走。
+    var activeEl = document.activeElement;
+    if (!activeEl || !record.el.contains(activeEl)) {
+      try {
+        record.el.focus({ preventScroll: true });
+      } catch (e) {
+        // 老浏览器没有 options 参数，退化成普通 focus
+        record.el.focus();
+      }
+    }
   };
 
   /* ------------------------------ 任务栏 ------------------------------ */

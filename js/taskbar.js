@@ -100,9 +100,8 @@
         self.close();
       });
 
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && self.isOpen()) self.close();
-      });
+      // Esc 已统一移到 app.js 的 bindKeyboard() 处理：
+      // 优先关开始菜单，其次是聚焦窗口。此处不再单独监听。
     },
 
     /* Help / Shut Down 全局按钮。Buy 逻辑已随「纯信息展示」定位移除。 */

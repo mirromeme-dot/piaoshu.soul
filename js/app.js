@@ -42,6 +42,7 @@
       this.bindDataWindowTriggers();
       this.bindHashRoute();
       this.bindCaCopy();
+      this.bindKeyboard();
       this.bindBarkley();
       this.bindEasterEgg(desktop || document.body);
     },
@@ -82,6 +83,35 @@
 
       wm.windows.forEach(function (record) {
         if (record.open) wm.close(record.id);
+      });
+    },
+
+    /**
+     * 键盘可访问性，只有一个入口，避免多个监听器对同一按键重复响应：
+     *   Esc  —— 优先关开始菜单；菜单没开就关当前聚焦的窗口
+     *   Tab  —— 原生 Tab 顺序（侧栏按钮 -> 窗口控件 -> 任务栏），
+     *           windows.js 的 focusin 委托会在焦点进入窗口时同步激活态
+     */
+    bindKeyboard: function () {
+      var self = this;
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+
+        // 1. 开始菜单开着：只关菜单，别顺手把窗口也关了
+        if (Piaoshu.StartMenu && Piaoshu.StartMenu.isOpen()) {
+          Piaoshu.StartMenu.close();
+          return;
+        }
+
+        // 2. 有聚焦窗口：关它
+        var wm = self.wm;
+        if (wm && wm.activeId) {
+          var record = wm.windows.get(wm.activeId);
+          if (record && record.open && !record.minimized) {
+            wm.close(wm.activeId);
+          }
+        }
       });
     },
 
