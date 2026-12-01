@@ -1,0 +1,341 @@
+/* ==========================================================================
+   responsive.css — 断点适配层
+   --------------------------------------------------------------------------
+   加载顺序放在最后，专门处理窄屏。三条断点：
+
+     <= 1024px  平板横屏：窗口宽度收敛，不再硬撑 720px
+     <=  768px  手机/竖屏平板：窗口全屏堆叠，侧栏变图标网格
+     <=  480px  小手机：进一步压缩字号与间距
+
+   设计取舍：小屏上放弃"多个窗口并排拖拽"的桌面隐喻——那在手机上只能
+   得到一堆互相遮挡的碎片。改为「桌面图标网格 -> 点开即全屏」，用任务栏
+   和关闭按钮在两者之间来回切换。窗口依然保留 is-focused / 最小化语义，
+   所以 JS 不需要任何改动。
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 平板 --- */
+@media (max-width: 1024px) {
+  .win9x-window {
+    max-width: calc(100vw - 32px);
+  }
+
+  #window-main {
+    width: min(720px, calc(100vw - 32px));
+  }
+
+  .main-window__hero {
+    gap: var(--space-3);
+  }
+
+  .main-window__art {
+    flex: 0 0 200px;
+  }
+}
+
+/* ---------------------------------------------------------------- 手机 --- */
+@media (max-width: 768px) {
+  :root {
+    --taskbar-h: 32px;
+  }
+
+  /* 侧栏：竖排图标列 -> 图标网格，铺满桌面。
+     用 auto-fill + minmax 而不是固定列数：无论 320 还是 767 宽，
+     列数都会自己收敛，永远不会出现某一列被挤出容器的情况。 */
+  .sidebar {
+    position: absolute;
+    inset: 0 0 var(--taskbar-h) 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    align-content: start;
+    gap: var(--space-1);
+    width: auto;
+    padding: var(--space-3) var(--space-2);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .sidebar__icon {
+    width: auto;
+    padding: var(--space-2) 2px;
+  }
+
+  .sidebar__glyph {
+    /* 16px 源图 -> 48px = 3x 整数放大 */
+    width: 48px;
+    height: 48px;
+  }
+
+  .sidebar__label {
+    font-size: 10px;
+  }
+
+  /* 窗口：全部变成全屏层，一次只显示一个 */
+  .windows-layer {
+    inset: 0 0 var(--taskbar-h) 0;
+    z-index: 30;
+  }
+
+  .win9x-window {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-width: 0;
+    transform: none !important;
+    border-width: 0;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .win9x-window__inner {
+    height: 100%;
+  }
+
+  .win9x-window__content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 状态栏原本是 nowrap 的单行，窄屏必须允许折行 */
+  .win9x-status-bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 20px;
+    gap: 2px 8px;
+    padding: 2px 4px;
+  }
+
+  /* 主窗口顶部状态条用的是 16px 像素字体，窄屏会顶破一行 */
+  .main-window__status {
+    font-size: 10px;
+    gap: 3px 8px;
+    padding: 5px 6px;
+  }
+
+  .main-window__status .win9x-status-bar__item {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* 全屏状态下最大化没有意义 */
+  .win9x-window__btn--max {
+    display: none;
+  }
+
+  .win9x-window__title {
+    font-size: 12px;
+  }
+
+  /* 主窗口：左右两栏改成上下堆叠 */
+  .main-window__hero {
+    flex-direction: column-reverse;
+    gap: var(--space-3);
+  }
+
+  .main-window__intro {
+    width: 100%;
+  }
+
+  .main-window__art {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .hero-image {
+    aspect-ratio: auto;
+    min-height: 200px;
+    padding: var(--space-3) 0;
+  }
+
+  .hero-image__portrait {
+    /* 32px 源图 -> 128px = 4x 整数放大 */
+    width: 128px;
+    height: 128px;
+  }
+
+  .hero-image__ticket {
+    right: 12px;
+    bottom: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .main-window__title {
+    font-size: 20px;
+    /* Press Start 2P 是等宽方块字，12 个字符在 390px 下会顶破容器 */
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .main-window__slogan {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .main-window__tagline {
+    font-size: 12px;
+  }
+
+  .main-window__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .main-window__actions .win9x-button {
+    justify-content: center;
+  }
+
+  /* CA 输入框在窄屏放不下一行，改成上下排列 */
+  .ca-box__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ca-box__input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ca-box__copy {
+    width: 100%;
+  }
+
+  /* 记事本：保留等宽排版，横向可滚 */
+  .notepad__text {
+    font-size: 12px;
+    overflow-x: auto;
+  }
+
+  /* 表格：横向滚动，避免挤压列宽 */
+  .excel__table-wrap {
+    max-height: none;
+    overflow-x: auto;
+  }
+
+  .excel__table {
+    min-width: 520px;
+  }
+
+  .excel__meta {
+    display: none;
+  }
+
+  /* 开始菜单铺满宽度 */
+  .start-menu {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - var(--taskbar-h));
+  }
+
+  /* 任务栏：只留图标 */
+  .taskbar__items {
+    flex: 1;
+    overflow-x: auto;
+  }
+
+  .taskbar-item {
+    min-width: 42px;
+    justify-content: center;
+    padding: 0 6px;
+  }
+
+  .taskbar-item__label {
+    display: none;
+  }
+
+  .taskbar__tray-icon {
+    display: none;
+  }
+
+  /* Barkley 贴边；层级压到窗口层之下，
+     这样全屏窗口打开时它自动被盖住，回到桌面视图又能看见。
+     必须用 #barkley：原始规则是 id 选择器，类选择器盖不住。 */
+  #barkley {
+    left: auto;
+    right: var(--space-2);
+    bottom: calc(var(--taskbar-h) + var(--space-2));
+    /* 平板宽度下别铺满整行，一行 60+ 字很难读 */
+    width: min(420px, calc(100vw - 16px));
+    max-width: none;
+    z-index: 20;
+    max-height: 40vh;
+    overflow: auto;
+  }
+
+  .barkley__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .barkley__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ------------------------------------------------------------ 小屏手机 --- */
+@media (max-width: 480px) {
+  .sidebar {
+    /* 小屏把列压窄一点，图标相对更大 */
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    padding: var(--space-2);
+  }
+
+  .sidebar__glyph {
+    /* 16px 源图 -> 32px = 2x */
+    width: 32px;
+    height: 32px;
+  }
+
+  .main-window__title {
+    font-size: 21px;
+  }
+
+  .main-window__avatar {
+    width: 56px;
+    height: 56px;
+  }
+
+  .win9x-status-bar {
+    font-size: 9px;
+  }
+
+  .main-window__status .win9x-status-bar__item:nth-child(2) {
+    display: none;
+  }
+
+  .hero-image__portrait {
+    /* 32px 源图 -> 96px = 3x */
+    width: 96px;
+    height: 96px;
+  }
+
+  .word__page {
+    padding: var(--space-3);
+  }
+}
+
+/* 触摸设备：hover 效果会让点击态发粘，改用更明确的 active 反馈 */
+@media (hover: none) {
+  .sidebar__icon:hover {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .sidebar__icon:active {
+    background: rgba(139, 61, 255, 0.35);
+    border-color: rgba(0, 240, 255, 0.5);
+  }
+
+  .sidebar__icon:hover .sidebar__glyph {
+    transform: none;
+  }
+}

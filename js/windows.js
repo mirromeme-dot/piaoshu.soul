@@ -7,7 +7,10 @@
 
   var Piaoshu = (global.Piaoshu = global.Piaoshu || {});
 
-  var MOBILE_BREAKPOINT = 1024;
+  // 必须与 css/responsive.css 的 <=768px 断点保持一致：
+  // 否则 768~1024 区间 CSS 仍是桌面布局，JS 却按移动端跳过居中，
+  // 窗口会僵在 left:0/top:0。
+  var MOBILE_BREAKPOINT = 768;
   var BASE_Z = 100;
 
   function clamp(value, min, max) {
@@ -37,12 +40,23 @@
     }
     var titleEl = el.querySelector('.win9x-window__title');
     var rawTitle = titleEl ? titleEl.textContent.trim() : id;
+
+    // 图标：优先 data-icon（图片路径），其次读标题栏 <img src>，
+    // 最后回落到 emoji 兜底。任务栏按钮据此渲染。
+    var iconSrc = el.getAttribute('data-icon') || '';
+    if (!iconSrc) {
+      var iconEl = el.querySelector('.win9x-window__icon');
+      if (iconEl && iconEl.tagName === 'IMG' && iconEl.getAttribute('src')) {
+        iconSrc = iconEl.getAttribute('src');
+      }
+    }
+
     return {
       id: id,
       el: el,
       title: rawTitle,
       taskbarBtn: null,
-      icon: el.getAttribute('data-icon') || (el.querySelector('.win9x-window__icon') || {}).textContent || '🗂️',
+      icon: iconSrc,
       open: !el.hidden && !el.classList.contains('is-closed'),
       minimized: false,
       maximized: el.classList.contains('is-maximized'),
@@ -365,10 +379,13 @@
     btn.type = 'button';
     btn.className = 'taskbar-item';
     btn.setAttribute('data-window', record.id);
+    var iconHtml = record.icon
+      ? '<img class="taskbar-item__icon pixel-icon" src="' + record.icon +
+        '" alt="" width="16" height="16" aria-hidden="true">'
+      : '<span class="taskbar-item__icon" aria-hidden="true">🗂️</span>';
     btn.innerHTML =
-      '<span class="taskbar-item__icon" aria-hidden="true">' +
-      record.icon.trim() +
-      '</span><span class="taskbar-item__label">' +
+      iconHtml +
+      '<span class="taskbar-item__label">' +
       record.title +
       '</span>';
     btn.addEventListener('click', function () {

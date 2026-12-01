@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "sheet": "Sheet1",
+    "epoch": 47,
+    "label": "Week 47 · Nov 24 – Nov 30",
+    "updatedAt": "2026-11-30T23:00:00Z",
+    "currency": "SOL",
+    "network": "solana",
+    "source": "local",
+    "note": "Replace this file (or point PAYROLL_SOURCE at a live endpoint) to feed real distribution data."
+  },
+  "holders": [
+    {
+      "wallet": "piaoshu.sol",
+      "role": "CEO (the rat)",
+      "sol": 12.4,
+      "status": "paid",
+      "tx": "4kR9…p1ao"
+    },
+    {
+      "wallet": "ticket_holder_01",
+      "role": "Shareholder",
+      "sol": 8.2,
+      "status": "paid",
+      "tx": "7mQ2…tkt1"
+    },
+    {
+      "wallet": "desk_mouse.sol",
+      "role": "Intern",
+      "sol": 3.1,
+      "status": "paid",
+      "tx": "2vB8…dskm"
+    },
+    {
+      "wallet": "coffee_runner",
+      "role": "Shareholder",
+      "sol": 5.6,
+      "status": "paid",
+      "tx": "9zL4…cfrn"
+    },
+    {
+      "wallet": "night_shift.sol",
+      "role": "Night watch",
+      "sol": 4.35,
+      "status": "paid",
+      "tx": "6hT1…ngts"
+    },
+    {
+      "wallet": "intern_again",
+      "role": "Shareholder",
+      "sol": 2.0,
+      "status": "pending",
+      "tx": null
+    },
+    {
+      "wallet": "breakroom_cat",
+      "role": "Unauthorized",
+      "sol": 0,
+      "status": "rejected",
+      "tx": null
+    },
+    {
+      "wallet": "you",
+      "role": "Future employee",
+      "sol": null,
+      "status": "clock-in",
+      "tx": null
+    }
+  ]
+}

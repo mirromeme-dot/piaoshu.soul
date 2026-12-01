@@ -171,9 +171,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: 2px;
   width: 78px;
-  padding: var(--space-2) var(--space-1);
+  padding: 4px var(--space-1);
   border: 2px solid transparent;
   border-radius: 2px;
   color: var(--text-light);
@@ -197,25 +197,40 @@
 }
 
 .sidebar__glyph {
-  width: 36px;
-  height: 36px;
-  font-size: 28px;
-  line-height: 36px;
+  width: 32px;
+  height: 32px;
+  /* 源图 16x16，2x 整数放大；image-rendering 见 pixel-icons.css */
+  image-rendering: pixelated;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
-  transition: filter var(--t-fast) ease;
+  transition: filter var(--t-fast) ease, transform var(--t-fast) ease;
 }
 
 .sidebar__icon:hover .sidebar__glyph {
   filter: drop-shadow(0 0 6px var(--accent-cyan));
+  transform: translateY(-2px);
 }
 
 .sidebar__label {
   font-family: var(--font-ui);
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: 10px;
+  line-height: 1.2;
   color: var(--text-light);
   text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.75);
   word-break: break-word;
+}
+
+/* 屏幕高度不足时，12 个图标单列放不下。
+   改成 6 行 x 2 列的网格，避免 flex-wrap 只把最后一项甩到第二列。 */
+@media (max-height: 800px) {
+  .sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, 78px);
+    grid-template-rows: repeat(6, auto);
+    grid-auto-flow: column;
+    align-content: start;
+    gap: var(--space-1);
+    width: 164px;
+  }
 }
 
 /* ---------------------------------------------------------------------
@@ -319,6 +334,12 @@
 .taskbar-item__icon {
   flex-shrink: 0;
   font-size: 13px;
+}
+
+img.taskbar-item__icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
 }
 
 .taskbar-item__label {
@@ -429,6 +450,12 @@
   width: 18px;
   text-align: center;
   font-size: 15px;
+}
+
+.start-menu__item > img:first-child {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
 }
 
 .start-menu__item:hover,

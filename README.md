@@ -15,6 +15,19 @@ piaoshu 是一只在地铁站捡到一张票的老鼠。它决定去上班，并
 - 荒诞打工鼠叙事 + 紫色霓虹迷因美学。
 - 响应式：桌面端完整体验，移动端窗口堆叠 + 简化任务栏 dock。
 
+### 三条断点
+
+| 宽度 | 布局 |
+|---|---|
+| > 1024px | 完整桌面：窗口可拖拽、可并排、可最大化 |
+| ≤ 1024px | 窗口宽度收敛，不再硬撑 720px |
+| ≤ 768px | **窗口全屏堆叠**：一次只显示一个，侧栏变成自适应图标网格，任务栏只留图标 |
+| ≤ 480px | 图标列更窄、字号更小、hero 缩到 96px |
+
+小屏上刻意放弃了「多窗口并排」的桌面隐喻——那在手机上只会得到一堆互相遮挡的碎片。改为「桌面图标网格 → 点开即全屏 → 关闭回到网格」。窗口的 `is-focused` / 最小化语义完全保留，所以 JS 不需要为小屏写第二套逻辑。
+
+深链接也支持直接打开某个窗口：`index.html#window-payroll`。
+
 ---
 
 ## 🎨 设计灵感
@@ -40,19 +53,71 @@ piaoshu.web4/
 │   ├── variables.css       # CSS 变量（颜色 / 字体 / 间距）
 │   ├── win9x.css           # 复古 Windows 通用组件（窗口、按钮、状态栏）
 │   ├── desktop.css         # 桌面 / 背景 / 图标 / 任务栏 / 开始菜单
-│   └── windows.css         # 各窗口具体样式（主窗、记事本、Excel、Word、Barkley）
+│   ├── windows.css         # 各窗口具体样式（主窗、记事本、Excel、Word、Barkley）
+│   ├── pixel-icons.css     # 像素图标渲染层（pixelated 缩放、尺寸档位）
+│   └── responsive.css      # 断点适配（1024 / 768 / 480）
 ├── js/
 │   ├── utils.js            # 拖拽、聚焦、剪贴板工具
 │   ├── taskbar.js          # 开始菜单、任务栏、时钟
 │   ├── windows.js          # 窗口管理器（打开/最小化/最大化/关闭/z-index）
+│   ├── payroll.js          # Payroll.xls 数据驱动渲染（排序 / 合计 / 状态徽章）
 │   └── app.js              # 初始化与事件绑定
+├── data/
+│   └── payroll.json        # 分红数据源（替换它即可更新表格）
 ├── assets/
-│   ├── images/             # 头像、主视觉图（当前用 emoji / SVG 占位）
-│   └── fonts/              # 备用本地字体（可选）
+│   ├── icons/              # 16x16 像素图标（14 个）
+│   └── images/
+│       └── piaoshu-hero.png  # 32x32 像素主视觉
+├── tools/
+│   └── gen-pixel-icons.py  # 图标生成脚本（无依赖，手写 PNG 编码）
 ├── DESIGN_SPEC.md
 ├── TECH_SPEC.md
 └── README.md
 ```
+
+---
+
+## 🖼️ 像素图标系统
+
+所有图标都是手绘的像素网格，由 `tools/gen-pixel-icons.py` 生成，**不依赖任何第三方库**——脚本里自带一个 `zlib + struct` 的最小 PNG 编码器。
+
+```bash
+python tools/gen-pixel-icons.py
+```
+
+源图统一 16×16 逻辑像素（主视觉 32×32），因此 CSS 尺寸必须取整数倍，才能让 `image-rendering: pixelated` 得到干净的方块放大：
+
+| 尺寸 | 倍数 | 用在哪 |
+|---|---|---|
+| 16px | 1× | 窗口标题栏、开始菜单、任务栏按钮 |
+| 32px | 2× | 桌面侧栏（宽屏） |
+| 48px | 3× | 桌面图标网格（平板） |
+| 128px / 192px | 4× / 6× | hero 主视觉 |
+
+想改某个图标：编辑脚本里对应的字符网格（`.` 透明，其余字符查 `PALETTE`），重新运行脚本即可。网格宽度写错会直接抛异常，不会静默生成歪图。
+
+---
+
+## 📊 Payroll.xls 数据驱动
+
+工资表不再是写死的 HTML，而是从 `data/payroll.json` 读取后渲染：
+
+```json
+{
+  "meta": { "epoch": 47, "label": "Week 47 · Nov 24 – Nov 30", "updatedAt": "2026-11-30T23:00:00Z" },
+  "holders": [
+    { "wallet": "piaoshu.sol", "role": "CEO (the rat)", "sol": 12.4, "status": "paid", "tx": "4kR9…p1ao" }
+  ]
+}
+```
+
+- `status` 支持 `paid` / `pending` / `rejected` / `clock-in`，对应四种彩色徽章。
+- `sol` 为 `null` 时显示 `—` 并自动从合计中排除。
+- 合计、`=SUM(D2:Dn)` 公式、状态栏 `Sum` 全部由数据推导。
+- 点击表头可按钱包 / 角色 / 金额 / 状态排序，空值永远沉底。
+- 状态栏 `↻ reload` 可重新拉取，不刷新页面。
+
+**接真实数据**：把 `js/payroll.js` 顶部的 `REMOTE_SOURCE` 改成你的接口地址即可。加载顺序是「远程 → 本地 JSON → 保留页面已有内容」，任何一层失败都不会让表格变成空白。
 
 ---
 

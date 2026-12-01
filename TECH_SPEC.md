@@ -5,79 +5,126 @@
 - **框架**：纯静态 HTML5 + CSS3 + Vanilla JavaScript（无需构建步骤，便于直接部署到 GitHub Pages）。
 - **样式**：原生 CSS 变量 + 少量关键帧动画。
 - **字体**：Google Fonts CDN（Press Start 2P、VT323）。
-- **图标**：SVG 内联 / Emoji，不依赖外部图标库。
+- **图标**：自绘像素 PNG（16×16 / 32×32），由仓库内脚本生成，不依赖外部图标库。
+- **数据**：静态 JSON + `fetch`，无后端。
 - **部署**：GitHub Pages（通过仓库 Settings > Pages 开启）。
 
 ## 2. 文件结构
 
 ```
 piaoshu.web4/
-├── index.html              # 主入口
+├── index.html                  # 主入口
 ├── css/
-│   ├── reset.css           # 基础重置
-│   ├── variables.css       # CSS 变量
-│   ├── win9x.css           # 复古 Windows 组件样式
-│   ├── desktop.css         # 桌面/任务栏/背景
-│   └── windows.css         # 各窗口具体样式
+│   ├── reset.css               # 基础重置
+│   ├── variables.css           # CSS 变量
+│   ├── win9x.css               # 复古 Windows 组件样式
+│   ├── desktop.css             # 桌面/任务栏/背景
+│   ├── windows.css             # 各窗口具体样式
+│   ├── pixel-icons.css         # 像素图标渲染层
+│   └── responsive.css          # 断点适配层（最后加载）
 ├── js/
-│   ├── utils.js            # 拖拽、聚焦、剪贴板工具
-│   ├── taskbar.js          # 开始菜单、任务栏
-│   ├── windows.js          # 窗口管理器
-│   └── app.js              # 初始化、事件绑定
+│   ├── utils.js                # 拖拽、聚焦、剪贴板工具
+│   ├── taskbar.js              # 开始菜单、任务栏
+│   ├── windows.js              # 窗口管理器
+│   ├── payroll.js              # Payroll.xls 数据渲染
+│   └── app.js                  # 初始化、事件绑定
+├── data/
+│   └── payroll.json            # 分红数据源
 ├── assets/
-│   ├── images/
-│   │   ├── piaoshu-avatar.png   # 头像（可用 SVG/emoji 占位）
-│   │   └── piaoshu-hero.png     # 主视觉图
-│   └── fonts/              # 备用字体（可选）
+│   ├── icons/                  # 14 个 16x16 像素图标
+│   └── images/
+│       └── piaoshu-hero.png    # 32x32 主视觉
+├── tools/
+│   └── gen-pixel-icons.py      # 图标生成脚本（零依赖）
 ├── DESIGN_SPEC.md
 ├── TECH_SPEC.md
 └── README.md
 ```
 
+**CSS 加载顺序即层叠顺序**，不能随意调整：
+
+```
+reset → variables → win9x → desktop → windows → pixel-icons → responsive
+```
+
+`responsive.css` 必须最后，它靠同特异性 + 后定义来覆盖桌面样式。
+
 ## 3. 关键实现点
 
 ### 3.1 拖拽窗口
 - 监听 `mousedown` 在标题栏，`mousemove` 更新 `left/top`。
-- 限制在桌面容器内。
-- 拖拽时提升 `z-index`。
+- 坐标换算到 `.windows-layer` 的包含块，限制在容器内。
+- 拖拽时提升 `z-index`，并去掉仅用于 CSS 初始居中的 `transform`。
 
 ### 3.2 开始菜单
-- 点击 Start 按钮切换 `.open` 类。
-- 点击菜单项打开对应窗口（未实现窗口用 `alert` 占位）。
-- 点击桌面其他区域关闭菜单。
+- 点击 Start 按钮切换 `.open` 类，`hidden` 与 `aria-expanded` 双向同步。
+- 点击菜单项打开对应窗口。
+- 点击桌面其他区域 / Esc 关闭菜单。
 
 ### 3.3 窗口状态
-- 关闭：隐藏/从 DOM 移除（保留任务栏图标可重新打开）。
-- 最小化：隐藏窗口，任务栏保留标签。
-- 最大化：适配桌面容器（移动端默认最大化）。
+- 关闭：`hidden` + 从任务栏隐藏。
+- 最小化：隐藏窗口，任务栏保留标签，再次点击还原。
+- 最大化：适配 `.windows-layer` 尺寸，小屏下该按钮隐藏。
 
 ### 3.4 剪贴板复制
 - 使用 `navigator.clipboard.writeText`。
 - 降级：创建临时 `textarea` 并 `execCommand('copy')`。
+- 成功后按钮文案变 `Copied!` 并触发 `.shake`，1.6s 后复原。
 
-### 3.5 响应式断点
-- `>=1024px`：完整桌面布局。
-- `<1024px`：窗口全屏堆叠，隐藏左侧图标栏，任务栏变底部 dock。
+### 3.5 像素图标
+- 源图 16×16（主视觉 32×32），CSS 尺寸只取整数倍，配合 `image-rendering: pixelated`。
+- 生成脚本 `tools/gen-pixel-icons.py` 用字符网格描述图案，内置最小 PNG 编码器（`zlib` + `struct`），无第三方依赖。
+- 网格宽度不一致会抛异常，防止静默生成歪图。
+- 任务栏按钮图标由 `WindowManager` 从标题栏 `<img src>` 读取，不再依赖 `textContent`。
+
+### 3.6 数据驱动渲染
+- `js/payroll.js` 暴露 `Piaoshu.Payroll`，`init()` 时读取 `data/payroll.json`。
+- **三级降级**：`REMOTE_SOURCE`（可配置）→ 本地 JSON → 保留 HTML 已有内容。
+- 全部用 DOM API 逐节点构建，文本一律 `textContent`，避免外部数据注入 HTML。
+- 合计、`=SUM(D2:Dn)`、状态栏 `Sum` 由数据推导，页面不写死任何数字。
+- 排序：点击表头切换升降序，空值永远沉底（不随方向翻转）。
+
+### 3.7 响应式断点
+
+| 断点 | 行为 |
+|---|---|
+| `> 1024px` | 完整桌面，窗口可拖拽 / 并排 / 最大化 |
+| `≤ 1024px` | 窗口宽度收敛到 `calc(100vw - 32px)` |
+| `≤ 768px` | 窗口全屏堆叠；侧栏变自适应图标网格；任务栏只留图标；Barkley 层级压到窗口层之下 |
+| `≤ 480px` | 图标列更窄、字号更小、hero 缩到 96px |
+| `hover: none` | 取消 hover 态，改用 `:active` 反馈，避免触摸设备"粘住" |
+
+**JS 断点必须与 CSS 对齐**：`js/windows.js` 的 `MOBILE_BREAKPOINT = 768` 与 `responsive.css` 的 `max-width: 768px` 一致。若不一致，768–1024 区间会出现「CSS 还是桌面布局、JS 却按移动端跳过居中」的错位。
+
+侧栏网格用 `repeat(auto-fill, minmax(104px, 1fr))` 而非固定列数，任何宽度都不会溢出。
+
+### 3.8 深链接
+- `index.html#window-payroll` 可直接打开指定窗口。
+- 只匹配真实存在的 `.win9x-window`，`#buy` 之类的锚点不受影响。
 
 ## 4. 依赖
 
 - Google Fonts: `https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap`
-- 无 npm 依赖。
+- 无 npm 依赖。图标生成脚本仅用 Python 标准库。
 
 ## 5. 构建与部署
 
-1. 本地直接用浏览器打开 `index.html` 预览。
+1. 本地直接用浏览器打开 `index.html` 预览（`fetch` 需要 HTTP，数据表格建议用服务器方式）。
 2. GitHub Pages：仓库 Settings > Pages > Source: Deploy from a branch > main / root。
-3. 域名绑定：在仓库 Settings > Pages > Custom domain 添加 `piaoshu.web4`，并配置 DNS。
+3. 域名绑定：在仓库 Settings > Pages > Custom domain 添加域名，并配置 DNS。
+
+> `.web4` 不是真实 TLD，正式上线前需换用可注册域名。
 
 ## 6. 代码规范
 
 - 使用语义化 HTML5 标签。
 - CSS 类名采用 BEM 风格（`.win9x-window__titlebar`）。
-- JS 使用 ES6+，避免全局污染，功能模块化。
+- JS 使用 ES5 兼容写法 + IIFE 封装，挂到 `window.Piaoshu` 命名空间下。
 - 所有颜色使用 CSS 变量。
+- 像素图的 CSS 尺寸必须是源图尺寸的整数倍。
 
 ## 7. 安全
 
 - Token 不写入代码文件，仅用于 git 远程认证。
 - 合约地址使用占位符，实际部署前替换。
+- 外部数据（钱包地址等）一律经 `textContent` 写入 DOM，不拼 `innerHTML`。

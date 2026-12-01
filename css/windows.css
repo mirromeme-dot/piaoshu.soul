@@ -67,13 +67,14 @@
 .main-window__avatar {
   width: 72px;
   height: 72px;
-  display: grid;
-  place-items: center;
-  font-size: 48px;
+  display: block;
+  padding: 4px;
   background: var(--bg-deep);
   border: 2px solid var(--accent-purple);
   box-shadow: var(--neon-glow-purple);
   image-rendering: pixelated;
+  /* 32px 源图 -> 64px 内容区 = 2x 整数放大 */
+  object-fit: contain;
 }
 
 .main-window__subtitle {
@@ -148,6 +149,13 @@
   font-size: 80px;
   line-height: 1;
   filter: drop-shadow(0 0 18px var(--accent-purple));
+}
+
+/* 像素 hero 主视觉由 css/pixel-icons.css 定义尺寸与动画，
+   这里只负责在框内居中 */
+.hero-image__portrait {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-image__caption {
@@ -302,6 +310,35 @@
   text-overflow: ellipsis;
 }
 
+/* 右上角的期间标签，由 payroll.js 从 meta.label 填入 */
+.excel__meta {
+  flex-shrink: 0;
+  color: #145a2b;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* 状态栏里的重新加载按钮，做成扁平的文字按钮 */
+.excel__reload {
+  margin-left: auto;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.excel__reload:hover:not(:disabled) {
+  border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.excel__reload:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .excel__table-wrap {
   flex: 1;
   min-height: 180px;
@@ -351,6 +388,99 @@
 
 .excel__row--total .excel__cell {
   border-top: 2px solid #1f7a3d;
+}
+
+/* ---- 数字列 / 空值 / 排序 ---- */
+.excel__cell--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.excel__cell.is-empty {
+  color: #6b7f70;
+  font-style: italic;
+}
+
+.excel__row--head .excel__cell[data-sort] {
+  cursor: pointer;
+  user-select: none;
+}
+
+.excel__row--head .excel__cell[data-sort="index"] {
+  cursor: default;
+}
+
+.excel__row--head .excel__cell[data-sort]:hover:not([data-sort="index"]) {
+  background: #268a46;
+}
+
+/* 排序指示：用 CSS 三角，避免额外图片请求 */
+.excel__row--head .excel__cell.is-sorted::after {
+  content: "";
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: middle;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-bottom: 4px solid currentColor;
+}
+
+.excel__row--head .excel__cell.is-sorted-desc::after {
+  border-bottom: 0;
+  border-top: 4px solid currentColor;
+}
+
+/* ---- 状态徽章 ---- */
+.excel__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px 1px 5px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.excel__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 4px currentColor;
+}
+
+.excel__status.is-paid {
+  color: #14663a;
+  background: #d6f0e0;
+}
+
+.excel__status.is-pending {
+  color: #8a5b00;
+  background: #ffeec4;
+}
+
+.excel__status.is-rejected {
+  color: #8a1c1c;
+  background: #fadada;
+}
+
+.excel__status.is-clockin {
+  color: #5b2a9c;
+  background: #e8ddff;
+}
+
+.excel__status.is-unknown {
+  color: #555;
+  background: #e2e2e2;
+}
+
+/* 有钱包 tx 可悬停的行给一点提示 */
+.excel__cell--wallet.has-tx {
+  cursor: help;
+  text-decoration: underline dotted rgba(31, 122, 61, 0.6);
+  text-underline-offset: 2px;
 }
 
 /* =====================================================================

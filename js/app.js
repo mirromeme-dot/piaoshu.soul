@@ -27,7 +27,15 @@
         Piaoshu.StartMenu.init(this.wm);
       }
 
+      this.applyMobileStartView();
+
+      // Payroll.xls 由数据驱动渲染（data/payroll.json）
+      if (Piaoshu.Payroll && Piaoshu.Payroll.init) {
+        Piaoshu.Payroll.init();
+      }
+
       this.bindDataWindowTriggers();
+      this.bindHashRoute();
       this.bindCaCopy();
       this.bindBarkley();
       this.bindEasterEgg(desktop || document.body);
@@ -56,8 +64,42 @@
       });
     },
 
-    /** CA 复制框：data-copy="#ca-input" */
-    bindCaCopy: function () {
+    /**
+     * 窄屏首次进入：窗口是全屏的，若一上来就开着 Piaoshu.exe，
+     * 用户既看不到桌面图标网格，也看不到 Barkley。
+     * 所以先收起所有窗口，回到"桌面"视图，点图标再进全屏。
+     * 只跑一次，不监听 resize——用户手动开的窗口不该被抢走。
+     */
+    applyMobileStartView: function () {
+      var wm = this.wm;
+      if (!wm || global.innerWidth > 768) return;
+      if (global.location.hash) return; // 深链接要保留目标窗口
+
+      wm.windows.forEach(function (record) {
+        if (record.open) wm.close(record.id);
+      });
+    },
+
+    /**
+     * 深链接：index.html#window-payroll 直接打开对应窗口。
+     * 只认真正存在的 .win9x-window，避免 #buy 之类的锚点被误判。
+     */
+    bindHashRoute: function () {
+      var self = this;
+
+      function apply() {
+        var hash = (global.location.hash || '').replace(/^#/, '');
+        if (!hash) return;
+        var el = document.getElementById(hash);
+        if (!el || !el.classList.contains('win9x-window')) return;
+        self.openWindow(el.id);
+      }
+
+      global.addEventListener('hashchange', apply);
+      apply();
+    },
+
+    /** CA 复制框：data-copy="#ca-input" */    bindCaCopy: function () {
       var utils = Piaoshu.utils;
       document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-copy]');

@@ -1,0 +1,95 @@
+/* ==========================================================================
+   pixel-icons.css — 像素风 PNG 素材渲染层
+   --------------------------------------------------------------------------
+   所有图标来自 assets/icons/*.png，由 tools/gen-pixel-icons.py 生成。
+   源图统一为 16x16（hero 为 32x32）逻辑像素，因此 CSS 尺寸必须取
+   16 的整数倍，才能让 image-rendering: pixelated 得到干净的方块放大，
+   否则浏览器会插值出模糊边缘。
+
+   可用尺寸：
+     16px (1x)  -- 标题栏、开始菜单、任务栏
+     32px (2x)  -- 桌面侧栏
+     48px (3x)  -- 强调位
+     160px (10x) -- hero 主视觉
+   ========================================================================== */
+
+.pixel-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  object-fit: contain;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -ms-interpolation-mode: nearest-neighbor;
+  /* 像素图靠硬边取胜，不要用抗锯齿的柔和阴影 */
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55));
+}
+
+.pixel-icon--16 { width: 16px; height: 16px; }
+.pixel-icon--32 { width: 32px; height: 32px; }
+.pixel-icon--48 { width: 48px; height: 48px; }
+
+/* 侧栏图标：hover 时给一层青色霓虹，与桌面主题呼应 */
+.sidebar__icon:hover .pixel-icon,
+.sidebar__icon:focus-visible .pixel-icon {
+  filter: drop-shadow(0 0 6px var(--accent-cyan)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55));
+}
+
+/* 标题栏图标：不投影，避免在渐变标题栏上显脏 */
+.win9x-window__icon.pixel-icon {
+  filter: none;
+}
+
+/* 开始菜单图标：Win9x 浅灰底上不能用白色投影 */
+.start-menu__item .pixel-icon {
+  filter: none;
+}
+
+/* 任务栏按钮图标 */
+.taskbar-item .pixel-icon {
+  filter: none;
+}
+
+/* Barkley 头像：圆形容器内居中，暗底上给一点辉光 */
+.barkley__avatar .pixel-icon {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 0 3px var(--accent-cyan));
+}
+
+/* hero 主视觉 ------------------------------------------------------------- */
+.hero-image__portrait {
+  /* 32px 源图 -> 192px = 6x 整数放大 */
+  width: 192px;
+  height: 192px;
+  filter: drop-shadow(0 0 22px rgba(139, 61, 255, 0.8));
+  animation: hero-bob 3.4s ease-in-out infinite;
+}
+
+.hero-image__ticket {
+  position: absolute;
+  right: 16px;
+  bottom: 40px;
+  width: 40px;
+  height: 40px;
+  transform: rotate(-14deg);
+  filter: drop-shadow(0 0 10px rgba(255, 217, 61, 0.65));
+  animation: hero-ticket-sway 3.4s ease-in-out infinite;
+}
+
+@keyframes hero-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes hero-ticket-sway {
+  0%, 100% { transform: rotate(-14deg) translateY(0); }
+  50%      { transform: rotate(-8deg) translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-image__portrait,
+  .hero-image__ticket {
+    animation: none;
+  }
+}
