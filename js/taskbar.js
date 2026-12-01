@@ -1,4 +1,4 @@
-/* piaoshu.web4 — taskbar.js
+/* piaoshu.soul — taskbar.js
  * 开始菜单、任务栏时钟、全局按钮（Buy / Help / Shut Down）代理。
  * 依赖 window.Piaoshu.utils（可选）。
  */
@@ -126,11 +126,11 @@
         if (help) {
           e.preventDefault();
           global.alert(
-            '❓ PIAOSHU.win4 Help\n\n' +
+            '❓ PIAOSHU.SOUL Help\n\n' +
               '• Drag windows by the titlebar\n' +
               '• Double-click a titlebar to maximize\n' +
-              '• Double-click the desktop for a surprise 🎟️\n' +
-              '• Start menu > Shut Down won\'t save you'
+              '• Status.exe shows every number the site knows\n' +
+              '• Double-click the desktop for a surprise 🎟️'
           );
           self.close();
           return;

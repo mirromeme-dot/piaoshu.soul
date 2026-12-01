@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Piaoshu.exe — $PIAOSHU on Solana</title>
-  <meta name="description" content="piaoshu found a ticket. This rat got a job. He clocked in so you could clock gains. $PIAOSHU on Solana.">
+  <title>Piaoshu.soul — Status Monitor</title>
+  <meta name="description" content="A read-only display of everything there is to know about piaoshu: one dog, one ticket, one payroll sheet, and a Win9x monitoring station.">
   <meta name="theme-color" content="#0d0015">
 
   <!-- Open Graph / social -->
-  <meta property="og:title" content="Piaoshu.exe — $PIAOSHU on Solana">
-  <meta property="og:description" content="IT'S LITERALLY JUST A RAT WIF A TICKET.">
+  <meta property="og:title" content="Piaoshu.soul — Status Monitor">
+  <meta property="og:description" content="IT'S LITERALLY JUST A DOG WIF A TICKET.">
   <meta property="og:type" content="website">
 
   <!-- Google Fonts -->
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/win9x.css">
   <link rel="stylesheet" href="css/desktop.css">
   <link rel="stylesheet" href="css/windows.css">
+  <link rel="stylesheet" href="css/status.css">
   <link rel="stylesheet" href="css/pixel-icons.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
@@ -42,13 +43,41 @@
     <!-- Left icon sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Desktop shortcuts">
       <button class="sidebar__icon" type="button" data-open="main" data-window="window-main">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/rat.png" alt="" width="32" height="32" aria-hidden="true">
+        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/dog.png" alt="" width="32" height="32" aria-hidden="true">
         <span class="sidebar__label">Piaoshu.exe</span>
+      </button>
+      <button class="sidebar__icon" type="button" data-open="status" data-window="window-status">
+        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/monitor.png" alt="" width="32" height="32" aria-hidden="true">
+        <span class="sidebar__label">Status.exe</span>
       </button>
       <button class="sidebar__icon" type="button" data-open="payroll" data-window="window-payroll">
         <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/coin.png" alt="" width="32" height="32" aria-hidden="true">
         <span class="sidebar__label">Rewards</span>
       </button>
+      <button class="sidebar__icon" type="button" data-open="payroll" data-window="window-payroll">
+        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/sheet.png" alt="" width="32" height="32" aria-hidden="true">
+        <span class="sidebar__label">Payroll.xls</span>
+      </button>
+      <button class="sidebar__icon" type="button" data-open="about" data-window="window-about">
+        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/doc.png" alt="" width="32" height="32" aria-hidden="true">
+        <span class="sidebar__label">About.txt</span>
+      </button>
+      <button class="sidebar__icon" type="button" data-open="onboarding" data-window="window-onboarding">
+        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/badge.png" alt="" width="32" height="32" aria-hidden="true">
+        <span class="sidebar__label">Onboarding.doc</span>
+      </button>
+      <button class="sidebar__icon" type="button" data-open="onboarding" data-window="window-onboarding">
+        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/briefcase.png" alt="" width="32" height="32" aria-hidden="true">
+        <span class="sidebar__label">Careers</span>
+      </button>
+      <button class="sidebar__icon" type="button" data-open="about" data-window="window-about">
+        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/inbox.png" alt="" width="32" height="32" aria-hidden="true">
+        <span class="sidebar__label">Inbox</span>
+      </button>
+      <a class="sidebar__icon" href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer">
+        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/chart.png" alt="" width="32" height="32" aria-hidden="true">
+        <span class="sidebar__label">Market</span>
+      </a>
       <a class="sidebar__icon" href="https://t.me/piaoshu" target="_blank" rel="noopener noreferrer">
         <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/telegram.png" alt="" width="32" height="32" aria-hidden="true">
         <span class="sidebar__label">Telegram</span>
@@ -57,37 +86,9 @@
         <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/x.png" alt="" width="32" height="32" aria-hidden="true">
         <span class="sidebar__label">X.com</span>
       </a>
-      <button class="sidebar__icon" type="button" data-open="about" data-window="window-about">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/doc.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">About.txt</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="onboarding" data-window="window-onboarding">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/briefcase.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Careers</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="payroll" data-window="window-payroll">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/sheet.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Payroll.xls</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="onboarding" data-window="window-onboarding">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/badge.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Onboarding.doc</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="about" data-window="window-about">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/inbox.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Inbox</span>
-      </button>
-      <a class="sidebar__icon" href="#buy" data-buy>
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/bag.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Buy</span>
-      </a>
       <button class="sidebar__icon" type="button" data-help>
         <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/help.png" alt="" width="32" height="32" aria-hidden="true">
         <span class="sidebar__label">Help</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-shutdown>
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/power.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Shut Down</span>
       </button>
     </aside>
 
@@ -103,7 +104,7 @@
                aria-modal="false">
         <div class="win9x-window__inner">
           <header class="win9x-window__titlebar win9x-window__titlebar--gradient" data-drag-handle>
-            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/rat.png" alt="" width="16" height="16" aria-hidden="true">
+            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/dog.png" alt="" width="16" height="16" aria-hidden="true">
             <h1 class="win9x-window__title" id="main-title">Piaoshu.exe</h1>
             <div class="win9x-window__controls">
               <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" aria-label="Minimize">_</button>
@@ -116,28 +117,50 @@
             <!-- Status strip -->
             <div class="win9x-status-bar main-window__status" role="status">
               <span class="win9x-status-bar__item">
-                <span class="win9x-status-bar__dot" aria-hidden="true"></span> STATUS: CLOCKED IN
+                <span class="win9x-status-bar__dot" aria-hidden="true"></span> STATUS: ON SHIFT
               </span>
-              <span class="win9x-status-bar__item">🟣 <span data-sol-paid>69,420</span> SOL PAID TO HOLDERS</span>
-              <span class="win9x-status-bar__item win9x-status-bar__item--right">v1.0.4</span>
+              <span class="win9x-status-bar__item">HOLDERS <span data-stat="holders">4,218</span></span>
+              <span class="win9x-status-bar__item">EPOCH <span data-stat="epoch">47</span></span>
+              <span class="win9x-status-bar__item win9x-status-bar__item--right">v1.1.0 · display only</span>
             </div>
 
             <div class="main-window__hero">
               <div class="main-window__intro">
-                <img class="main-window__avatar pixel-icon" src="assets/icons/rat.png" alt="" width="32" height="32" aria-hidden="true">
-                <p class="main-window__subtitle">$PIAOSHU on Solana</p>
-                <h2 class="main-window__title">PIAOSHU.WEB4</h2>
-                <p class="main-window__slogan">IT'S LITERALLY JUST A RAT WIF A TICKET.</p>
+                <img class="main-window__avatar pixel-icon" src="assets/icons/dog.png" alt="" width="32" height="32" aria-hidden="true">
+                <p class="main-window__subtitle">$PIAOSHU · SPL TOKEN ON SOLANA</p>
+                <h2 class="main-window__title">PIAOSHU.SOUL</h2>
+                <p class="main-window__slogan">IT'S LITERALLY JUST A DOG WIF A TICKET.</p>
                 <p class="main-window__tagline">
-                  piaoshu found a ticket. This rat got a job.<br>
-                  He clocked in so you could clock gains.
+                  A dog. A ticket. A payroll sheet that nobody asked for.<br>
+                  This build is read-only — every number is pulled from
+                  <code>data/status.json</code> and shown as-is.
                 </p>
 
+                <!-- Quick read-out -->
+                <div class="main-window__stats">
+                  <div class="main-stat">
+                    <span class="main-stat__k">HOLDERS</span>
+                    <strong class="main-stat__v" data-stat="holders">4,218</strong>
+                  </div>
+                  <div class="main-stat">
+                    <span class="main-stat__k">SUPPLY</span>
+                    <strong class="main-stat__v" data-stat="supply">1,000,000,000</strong>
+                  </div>
+                  <div class="main-stat">
+                    <span class="main-stat__k">PAID OUT</span>
+                    <strong class="main-stat__v" data-stat="paid">69.42 SOL</strong>
+                  </div>
+                  <div class="main-stat">
+                    <span class="main-stat__k">ON SHIFT</span>
+                    <strong class="main-stat__v" data-stat="uptime">—</strong>
+                  </div>
+                </div>
+
                 <div class="main-window__actions">
-                  <a class="win9x-button win9x-button--primary" href="#buy" data-buy><img class="pixel-icon pixel-icon--16" src="assets/icons/bag.png" alt="" width="16" height="16" aria-hidden="true"> Buy $PIAOSHU</a>
-                  <a class="win9x-button" href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/chart.png" alt="" width="16" height="16" aria-hidden="true"> Chart</a>
-                  <a class="win9x-button" href="https://x.com/piaoshu" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/x.png" alt="" width="16" height="16" aria-hidden="true"> Follow on X</a>
-                  <a class="win9x-button" href="https://t.me/piaoshu" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> Join Telegram</a>
+                  <button class="win9x-button win9x-button--primary" type="button" data-open="status" data-window="window-status"><img class="pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true"> Open Status.exe</button>
+                  <button class="win9x-button" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/doc.png" alt="" width="16" height="16" aria-hidden="true"> About.txt</button>
+                  <button class="win9x-button" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/sheet.png" alt="" width="16" height="16" aria-hidden="true"> Payroll.xls</button>
+                  <a class="win9x-button" href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/chart.png" alt="" width="16" height="16" aria-hidden="true"> Market</a>
                 </div>
 
                 <!-- CA copy field -->
@@ -153,7 +176,7 @@
               </div>
 
               <div class="main-window__art">
-                <div class="hero-image" role="img" aria-label="Pixel art portrait of Piaoshu the ticket rat">
+                <div class="hero-image" role="img" aria-label="Pixel art portrait of Piaoshu the ticket dog">
                   <img class="hero-image__portrait pixel-icon" src="assets/images/piaoshu-hero.png"
                        alt="" width="32" height="32" aria-hidden="true">
                   <img class="hero-image__ticket pixel-icon" src="assets/icons/ticket.png"
@@ -166,6 +189,53 @@
 
           <footer class="win9x-status-bar">
             <span class="win9x-status-bar__item">💼 ready</span>
+            <span class="win9x-status-bar__item">🕒 <span data-clock>--:--</span></span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ---------- Status.exe monitoring window ---------- -->
+      <section class="win9x-window"
+               id="window-status"
+               data-window="status"
+               role="dialog"
+               aria-labelledby="status-title"
+               hidden>
+        <div class="win9x-window__inner">
+          <header class="win9x-window__titlebar" data-drag-handle>
+            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true">
+            <h2 class="win9x-window__title" id="status-title">Status.exe — System Monitor</h2>
+            <div class="win9x-window__controls">
+              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" aria-label="Minimize">_</button>
+              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" aria-label="Maximize">□</button>
+              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" aria-label="Close">✕</button>
+            </div>
+          </header>
+
+          <div class="win9x-window__content">
+            <div class="status-toolbar">
+              <span class="status-toolbar__item">
+                <span class="status-toolbar__led" aria-hidden="true"></span> MONITORING
+              </span>
+              <span class="status-toolbar__item">SOURCE <span class="status-toolbar__src" id="status-source">—</span></span>
+              <span class="status-toolbar__item">SNAPSHOT <span id="status-updated">—</span></span>
+              <span class="status-toolbar__item status-toolbar__item--right">
+                <span id="status-version">v—</span>
+                <button class="win9x-button status-toolbar__reload" id="status-reload" type="button">↻ refresh</button>
+              </span>
+            </div>
+
+            <!-- 面板墙由 js/status.js 从 data/status.json 构建 -->
+            <div class="status-grid" id="status-grid">
+              <div class="status-error">
+                <strong>Status.exe is loading…</strong>
+                <span>Reading data/status.json</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="win9x-status-bar">
+            <span class="win9x-status-bar__item">read-only · nothing here is a call to action</span>
             <span class="win9x-status-bar__item">🕒 <span data-clock>--:--</span></span>
           </footer>
         </div>
@@ -200,38 +270,44 @@
 
             <pre class="notepad__text" tabindex="0">
 ========================================
-  ABOUT.TXT  ::  关于票鼠 (piaoshu)
+  ABOUT.TXT  ::  关于票狗 (piaoshu)
 ========================================
 
 第一章：一张票的诞生
-  piaoshu 本来是地铁站里最普通的一只老鼠。
+  piaoshu 本来是地铁站里最普通的一只狗。
+  不是警犬，不是导盲犬，也不是那种会在短视频里
+  接飞盘的狗。就是一只没人记得名字的狗。
   直到某天清晨，他在自动售票机下面捡到一张
   沾着咖啡渍的纸片。上面写着：NON-REFUNDABLE。
 
-第二章：打工鼠的觉醒
-  他盯着那张票看了整整三天三夜。
-  然后他做了一个所有老鼠都会做的决定：
+第二章：打工狗的觉醒
+  他叼着那张票看了整整三天三夜。
+  然后他做了一个所有狗都会做的决定：
   「我要去上班。」 —— 没人知道为什么。
+  隔壁的猫说这是斯德哥尔摩综合征。
+  狗说这叫职业规划。
 
 第三章：入职第一天
   HR 问他：「你会什么？」
-  他掏了掏口袋，掏出一张票。
+  他摇了摇尾巴，把票放在桌上。
   「很好，」HR 说，「你被录用了。」
+  （后来才知道，这个岗位本来就不需要会什么。）
 
 第四章：关于薪水
   piaoshu 至今没搞懂薪水是什么。
-  但它知道钱包里数字变大 = 心情变好 = 继续上班。
+  但它知道钱包里数字变大 = 心情变好 = 尾巴摇得更快。
   这就是 Solana 经济学的全部了。
 
 第五章：Slogan 的由来
-  「IT'S LITERALLY JUST A RAT WIF A TICKET.」
+  「IT'S LITERALLY JUST A DOG WIF A TICKET.」
   这句话不是营销。是事实。
-  一只鼠。一张票。仅此而已。真的。
+  一只狗。一张票。仅此而已。真的。
 
 第六章：奖励发放
   每周五，piaoshu 会把一部分 SOL 分给持有者。
   他管这叫「发工资」。他以为是给同事的。
   其实同事就是你。
+  （他从没问过你为什么不来上班。）
 
 第七章：关于未来
   他在 Onboarding.doc 里写好了五个阶段。
@@ -241,9 +317,11 @@
 第八章：免责声明
   $PIAOSHU 是一个迷因币。
   它只是一个迷因币。
-  不要指望一只能捡票的老鼠给你财务建议。
+  不要指望一只能捡票的狗给你财务建议。
+  狗连自己的零食藏哪儿都记不住。
 
-  —— 由 piaoshu 本人于凌晨 3:47 敲下
+  —— 由 piaoshu 本人于凌晨 3:47 用爪子敲下
+     （所以有几个错别字，请见谅）
 
 [Cursor blinking...]
             </pre>
@@ -356,7 +434,7 @@
               <ol class="word__steps">
                 <li class="word__step">
                   <strong>Phase 1 — Clock In.</strong>
-                  <p>买一张票，加入队伍。老鼠会检查你的工牌。</p>
+                  <p>买一张票，加入队伍。狗会检查你的工牌。</p>
                 </li>
                 <li class="word__step">
                   <strong>Phase 2 — Get Paid.</strong>
@@ -368,15 +446,15 @@
                 </li>
                 <li class="word__step">
                   <strong>Phase 4 — CEX Listings.</strong>
-                  <p>老鼠伸手够向更大的交易所。或者至少是那个小的。</p>
+                  <p>狗伸手够向更大的交易所。或者至少是那个小的。</p>
                 </li>
                 <li class="word__step">
                   <strong>Phase 5 — World Domination (?).</strong>
-                  <p>详情待定。请咨询你的直属领导 (一只老鼠)。</p>
+                  <p>详情待定。请咨询你的直属领导 (一只狗)。</p>
                 </li>
               </ol>
 
-              <p class="word__fineprint">* 所有阶段均为「努力目标」，不构成任何承诺。老鼠很努力，但老鼠只是老鼠。</p>
+              <p class="word__fineprint">* 所有阶段均为「努力目标」，不构成任何承诺。狗很努力，但狗只是狗。</p>
             </article>
           </div>
 
@@ -400,7 +478,7 @@
       </header>
       <div class="barkley__body">
         <p class="barkley__bubble">
-          Hey! 👋 You look like someone who'd clock in for a rat wif a ticket.
+          Hey! 👋 You look like someone who'd clock in for a dog wif a ticket.
           Want a job? It pays in memes. And sometimes SOL.
         </p>
         <div class="barkley__actions">
@@ -429,10 +507,11 @@
       <!-- Start menu -->
       <div class="start-menu" id="start-menu" hidden>
         <div class="start-menu__banner" aria-hidden="true">
-          <span class="start-menu__banner-text">piaoshu<span>web4</span></span>
+          <span class="start-menu__banner-text">piaoshu<span>soul</span></span>
         </div>
         <ul class="start-menu__list" role="menu">
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="main" data-window="window-main"><img class="pixel-icon pixel-icon--16" src="assets/icons/rat.png" alt="" width="16" height="16" aria-hidden="true"> Piaoshu.exe</button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="main" data-window="window-main"><img class="pixel-icon pixel-icon--16" src="assets/icons/dog.png" alt="" width="16" height="16" aria-hidden="true"> Piaoshu.exe</button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="status" data-window="window-status"><img class="pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true"> Status.exe</button></li>
           <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/coin.png" alt="" width="16" height="16" aria-hidden="true"> Rewards</button></li>
           <li role="none"><div class="start-menu__separator"></div></li>
           <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/doc.png" alt="" width="16" height="16" aria-hidden="true"> About.txt</button></li>
@@ -441,7 +520,7 @@
           <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="onboarding" data-window="window-onboarding"><img class="pixel-icon pixel-icon--16" src="assets/icons/badge.png" alt="" width="16" height="16" aria-hidden="true"> Onboarding.doc</button></li>
           <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/inbox.png" alt="" width="16" height="16" aria-hidden="true"> Inbox</button></li>
           <li role="none"><div class="start-menu__separator"></div></li>
-          <li role="none"><a class="start-menu__item" role="menuitem" href="#buy" data-buy><img class="pixel-icon pixel-icon--16" src="assets/icons/bag.png" alt="" width="16" height="16" aria-hidden="true"> Buy</a></li>
+          <li role="none"><a class="start-menu__item" role="menuitem" href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/chart.png" alt="" width="16" height="16" aria-hidden="true"> Market</a></li>
           <li role="none"><a class="start-menu__item" role="menuitem" href="https://t.me/piaoshu" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> Telegram</a></li>
           <li role="none"><a class="start-menu__item" role="menuitem" href="https://x.com/piaoshu" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/x.png" alt="" width="16" height="16" aria-hidden="true"> X.com</a></li>
           <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-help><img class="pixel-icon pixel-icon--16" src="assets/icons/help.png" alt="" width="16" height="16" aria-hidden="true"> Help</button></li>
@@ -458,6 +537,7 @@
   <script src="js/taskbar.js"></script>
   <script src="js/windows.js"></script>
   <script src="js/payroll.js"></script>
+  <script src="js/status.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

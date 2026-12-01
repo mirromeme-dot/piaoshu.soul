@@ -119,6 +119,42 @@
   gap: var(--space-2);
 }
 
+/* 四格速读：把关键数字摊在首屏，省得挨个开窗口 */
+.main-window__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: rgba(139, 61, 255, 0.35);
+  border: 1px solid rgba(139, 61, 255, 0.45);
+  padding: 1px;
+}
+
+.main-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 6px;
+  background: rgba(13, 0, 21, 0.9);
+  min-width: 0;
+}
+
+.main-stat__k {
+  font-family: var(--font-pixel-ui);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--win-gray);
+  white-space: nowrap;
+}
+
+.main-stat__v {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .main-window__actions .win9x-button {
   flex: 1 1 auto;
   min-width: 110px;

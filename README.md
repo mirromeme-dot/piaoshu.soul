@@ -1,18 +1,21 @@
-# piaoshu.web4
+# piaoshu.soul
 
-> **$PIAOSHU on Solana** — *IT'S LITERALLY JUST A RAT WIF A TICKET.*
+> **$PIAOSHU on Solana** — *IT'S LITERALLY JUST A DOG WIF A TICKET.*
 
-一个复古 Windows 95/98 风格的迷因币落地页。打开就是一台老式桌面电脑：可以拖动窗口、点开始菜单、读记事本、看工资表，还有一个 HR 机器人 Barkley 在右下角问你「要不要入职」。
+一个复古 Windows 95/98 风格的**纯信息展示站**（`.soul` 形态的演示站）。打开就是一台老式桌面电脑：可以拖动窗口、点开始菜单、读记事本、看工资表、打开 Status.exe 监视面板墙，还有一个 HR 机器人 Barkley 在右下角问你「要不要入职」。
+
+本站**只做展示**——所有数字都来自 `data/*.json`，页面上没有任何「买入」按钮，信息即全部内容。
 
 ---
 
 ## ✨ 项目简介
 
-piaoshu 是一只在地铁站捡到一张票的老鼠。它决定去上班，并把工资发给持有它的人。这个网站就是它的「桌面」。
+piaoshu 是一只在地铁站捡到一张票的**狗**。它决定去上班，并把工资发给持有它的人。这个网站就是它的「桌面」。
 
 - 单文件静态站点，纯 HTML5 + CSS3 + Vanilla JS，**零构建步骤**。
 - 复古桌面操作系统体验：可拖拽窗口、开始菜单、任务栏、时钟。
-- 荒诞打工鼠叙事 + 紫色霓虹迷因美学。
+- **Status.exe 系统监视器**：七块数据面板（网络 / 值班时钟 / 工资 / 代币 / 持币分布 / 路线图 / 活动日志），带实时跳动的 slot、TPS、RPC 延迟折线图。
+- 荒诞打工狗叙事 + 紫色霓虹迷因美学。
 - 响应式：桌面端完整体验，移动端窗口堆叠 + 简化任务栏 dock。
 
 ### 三条断点
@@ -32,12 +35,12 @@ piaoshu 是一只在地铁站捡到一张票的老鼠。它决定去上班，并
 
 ## 🎨 设计灵感
 
-参考 [dogwifjob.com](https://dogwifjob.com) 的复古 Windows 桌面玩法，结合 Y2K / 像素 / CRT 扫描线美学：
+参考 [dogwifjob.com](https://dogwifjob.com) 的复古 Windows 桌面玩法，结合 Y2K / 像素 / CRT 扫描线美学。数据面板的密度参考了 0xsoul.xyz 的监视器布局，产品叙事参考了 answeb4.xyz 的「这是什么 / 凭什么信 / 数据」三段式：
 
 - **配色**：深紫宇宙背景（`#0d0015`）+ 亮紫（`#8b3dff`）+ 青色霓虹（`#00f0ff`）+ 粉色强调（`#ff00d4`）。
 - **字体**：标题用 `Press Start 2P` 像素字体，正文用 `VT323`，记事本用等宽字体。
 - **交互戏剧感**：窗口拖动阴影、按钮凹陷、状态灯呼吸、CA 复制成功抖动反馈。
-- **细节彩蛋**：Barkley 机器人弹窗、Excel 工资表、Word 入职指南。
+- **细节彩蛋**：Barkley 机器人弹窗、Excel 工资表、Word 入职指南、监视器里的活数字。
 
 详细设计规范见 [`DESIGN_SPEC.md`](./DESIGN_SPEC.md)，技术实现见 [`TECH_SPEC.md`](./TECH_SPEC.md)。
 
@@ -46,7 +49,7 @@ piaoshu 是一只在地铁站捡到一张票的老鼠。它决定去上班，并
 ## 📁 文件结构
 
 ```
-piaoshu.web4/
+piaoshu.soul/
 ├── index.html              # 主入口（桌面 + 所有窗口 + 任务栏）
 ├── css/
 │   ├── reset.css           # 基础重置
@@ -54,6 +57,7 @@ piaoshu.web4/
 │   ├── win9x.css           # 复古 Windows 通用组件（窗口、按钮、状态栏）
 │   ├── desktop.css         # 桌面 / 背景 / 图标 / 任务栏 / 开始菜单
 │   ├── windows.css         # 各窗口具体样式（主窗、记事本、Excel、Word、Barkley）
+│   ├── status.css          # Status.exe 监视器（面板墙 / 折线图 / 进度条 / 日志）
 │   ├── pixel-icons.css     # 像素图标渲染层（pixelated 缩放、尺寸档位）
 │   └── responsive.css      # 断点适配（1024 / 768 / 480）
 ├── js/
@@ -61,13 +65,15 @@ piaoshu.web4/
 │   ├── taskbar.js          # 开始菜单、任务栏、时钟
 │   ├── windows.js          # 窗口管理器（打开/最小化/最大化/关闭/z-index）
 │   ├── payroll.js          # Payroll.xls 数据驱动渲染（排序 / 合计 / 状态徽章）
+│   ├── status.js           # Status.exe 面板墙渲染 + 实时 ticker
 │   └── app.js              # 初始化与事件绑定
 ├── data/
-│   └── payroll.json        # 分红数据源（替换它即可更新表格）
+│   ├── payroll.json        # 工资表数据源
+│   └── status.json         # 监视器数据源（换它即可改整面墙）
 ├── assets/
-│   ├── icons/              # 16x16 像素图标（14 个）
+│   ├── icons/              # 16x16 像素图标（17 个）
 │   └── images/
-│       └── piaoshu-hero.png  # 32x32 像素主视觉
+│       └── piaoshu-hero.png  # 32x32 像素主视觉（垂耳狗）
 ├── tools/
 │   ├── gen-pixel-icons.py  # 图标生成脚本（无依赖，手写 PNG 编码，支持 --preview）
 │   └── mock-solana-rpc.py  # 本地 mock RPC，离线验证链上分支
@@ -80,7 +86,7 @@ piaoshu.web4/
 
 ## 🖼️ 像素图标系统
 
-所有图标都是手绘的像素网格，由 `tools/gen-pixel-icons.py` 生成，**不依赖任何第三方库**——脚本里自带一个 `zlib + struct` 的最小 PNG 编码器。
+所有图标都是手绘的像素网格，由 `tools/gen-pixel-icons.py` 生成，**不依赖任何第三方库**——脚本里自带一个 `zlib + struct` 的最小 PNG 编码器。狗的耳朵 / 吻部 / 舌头由几何图元（椭圆 / 矩形 / Bresenham 直线）程序化生成，改形状不用一格一格数。
 
 ```bash
 # 生成全部图标
@@ -111,7 +117,27 @@ python tools/gen-pixel-icons.py --list
 
 ---
 
-## 📊 Payroll.xls 数据驱动
+## 📊 Status.exe 监视面板
+
+「所有信息的展示」的落点。七块面板全部由 `data/status.json` 驱动，`js/status.js` 渲染：
+
+| 面板 | 内容 |
+|---|---|
+| NETWORK | chain / slot / epoch / height / TPS / finality + RPC 延迟折线图（SVG，无依赖） |
+| SHIFT CLOCK | 值班时长大字钟（从 `clockedInAt` 实时累加）+ 工位 / 心情 / 打卡时间 |
+| PAYROLL | 本期已付 / 待付 / 累计 / 截止 + 结算进度条 |
+| TOKEN | symbol / mint（可复制）/ 精度 / 供给 / 持有人 / 创建日期 |
+| HOLDER DISTRIBUTION | TOP 持币横向柱状图，按 `sol` 占比自动归一化，状态着色 |
+| ROADMAP | 五阶段进度条，已完成的走绿色 |
+| ACTIVITY LOG | 两列事件流，PAID / CLOCK / SYNC / WARN / NOTE 五种标签 |
+
+面板上的数字是**活的**：每 1.4 秒 ticker 让 slot 递增、TPS 抖动、延迟序列滚动重绘折线图。页面切到后台会自动暂停（`document.hidden`），回来立刻补一次，不烧 CPU。
+
+换数据：编辑 `data/status.json`，点面板墙右上角的 `↻ refresh` 即可，无需刷新页面。主窗口首屏的「四格速读」和 Status.exe 用的是同一份数据，`data-stat` 占位自动同步，不会出现两处数字对不上的情况。
+
+---
+
+## 💰 Payroll.xls 数据驱动
 
 工资表不再是写死的 HTML，而是按优先级依次尝试四个数据源，任何一层失败自动落到下一层：
 
@@ -151,7 +177,7 @@ var SOLANA = {
 {
   "meta": { "epoch": 47, "label": "Week 47 · Nov 24 – Nov 30", "updatedAt": "2026-11-30T23:00:00Z" },
   "holders": [
-    { "wallet": "piaoshu.sol", "role": "CEO (the rat)", "sol": 12.4, "status": "paid", "tx": "4kR9…p1ao" }
+    { "wallet": "piaoshu.sol", "role": "CEO (the dog)", "sol": 12.4, "status": "paid", "tx": "4kR9…p1ao" }
   ]
 }
 ```
@@ -183,7 +209,7 @@ python tools/mock-solana-rpc.py --port 8799
 
 双击 `index.html`，浏览器中即可预览。
 
-> 注：部分浏览器对 `file://` 下的 `navigator.clipboard` 有限制，复制功能会自动降级为 `execCommand`。
+> 注：部分浏览器对 `file://` 下的 `navigator.clipboard` 有限制，复制功能会自动降级为 `execCommand`；`fetch` 本地 JSON 也可能被 CORS 拦截，推荐用方式二。
 
 ### 方式二：本地静态服务器（推荐）
 
@@ -208,11 +234,13 @@ npx http-server . -p 8080
 
 因为整个站点是纯静态文件，且 `index.html` 位于仓库根目录，无需任何额外配置。
 
+当前线上地址：<https://mirromeme-dot.github.io/piaoshu.web4/>
+
 ---
 
-## 🔗 自定义域名（piaoshu.web4）
+## 🔗 自定义域名
 
-> ⚠️ 说明：`piaoshu.web4` 并非标准 ICANN 顶级域（`.web4` 不是真实 TLD）。若要正式对外使用，请在注册商处确认可用的域名，例如 `piaoshu.xyz`、`piaoshu.gg` 等。下面的流程对任何自定义域名都适用。
+> ⚠️ 说明：`piaoshu.soul` 同样并非标准 ICANN 顶级域（`.soul` 不是真实 TLD），是站点自己的品牌口径。若要正式对外使用域名，请在注册商处购买真实可用的域名，例如 `piaoshu.xyz`、`piaoshu.gg` 等。下面的流程对任何自定义域名都适用。
 
 1. 在域名注册商处购买域名，并在 **Settings → Pages → Custom domain** 填入你的域名（如 `www.piaoshu.xyz`）。
 2. 在仓库根目录添加 `CNAME` 文件（无扩展名），内容仅一行：
@@ -231,7 +259,7 @@ npx http-server . -p 8080
 
 ## ⚠️ 免责声明
 
-`$PIAOSHU` 是一个迷因币（meme coin），没有内在价值，也不构成任何投资建议。合约地址目前为占位符，请在上线前替换为真实地址。本网站仅供娱乐。
+`$PIAOSHU` 是一个迷因币（meme coin），没有内在价值，也不构成任何投资建议。本站只做信息展示，不提供任何交易入口。合约地址目前为占位符，请在上线前替换为真实地址。
 
 ---
 

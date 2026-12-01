@@ -54,6 +54,9 @@ PALETTE = {
     "Y": (255, 179, 0, 255),    # deep amber
     "e": (46, 204, 113, 255),   # excel green
     "r": (255, 59, 59, 255),    # danger red
+    "n": (176, 112, 58, 255),   # #b0703a  dog brown (ears / shadow)
+    "N": (222, 165, 104, 255),  # #dea568  dog tan (face)
+    "t": (255, 138, 168, 255),  # #ff8aa8  tongue
 }
 
 
@@ -172,24 +175,24 @@ def write_preview(path, icons, hero=None, scale=8, cols=6, pad=10,
 # ----------------------------------------------------------------- icons -----
 ICONS = {}
 
-# 1. Piaoshu.exe — the rat
-ICONS["rat"] = [
+# 1. Piaoshu.exe — the dog (用户属狗，主角是狗不是老鼠)
+ICONS["dog"] = [
     "................",
-    "..kkk......kkk..",
-    ".kmmmkk..kkmmmk.",
-    ".kmmmmkkkkmmmmk.",
-    "kkmmmmmmmmmmmmkk",
-    "kmmmgggggggggmmk",
-    "kmmgggggggggggmk",
-    ".kggggggggggggk.",
-    ".kgkkggggggkkgk.",
-    ".kgkkggggggkkgk.",
-    ".kggggggggggggk.",
-    "..kgggggggggggk.",
-    "...kggggggggk...",
-    "....kggmmggk....",
-    ".....kgmmgk.....",
-    "......kkkk......",
+    "..kkkk....kkkk..",
+    ".knnnnk..knnnnk.",
+    ".knnnnkkkknnnnk.",
+    "knnnnnnnnnnnnnnk",
+    "knnnnnnnnnnnnnnk",
+    "knnkknnnnnnkknnk",
+    "knnkknnnnnnkknnk",
+    "knnnnnnkknnnnnnk",
+    ".knnnnkwwknnnnk.",
+    ".knnkwwwwwwknnk.",
+    "..knkwwwwwwknk..",
+    "...kkkttttkkk...",
+    "....kkkkkkkk....",
+    "................",
+    "................",
 ]
 
 # 2. Rewards — coin
@@ -474,41 +477,123 @@ ICONS["ticket"] = [
 
 
 # ------------------------------------------------------------------ hero -----
-# 32x32 rat portrait — the big one in the main window.
-HERO = [
-    "................................",
-    "................................",
-    "....kkkk............kkkk........",
-    "...kmmmmkk........kkmmmmk.......",
-    "..kmmmmmmkkkkkkkkkkmmmmmmk......",
-    "..kmmmmmmkggggggggkmmmmmmk......",
-    ".kmmmmmmkggggggggggkmmmmmmk.....",
-    ".kmmmgggggggggggggggggggmmmk....",
-    ".kmmggggggggggggggggggggggmmk...",
-    ".kmmggggggggggggggggggggggmmk...",
-    ".kggggggggggggggggggggggggggk...",
-    ".kggkkkkgggggggggggggkkkkgggk...",
-    ".kggkwwkgggggggggggggkwwkgggk...",
-    ".kggkwwkgggggggggggggkwwkgggk...",
-    ".kggkkkkgggggggggggggkkkkgggk...",
-    ".kggggggggggggggggggggggggggk...",
-    ".kggggggggggggggggggggggggggk...",
-    "..kgggggggggmmmmgggggggggggk....",
-    "..kggggggggkmmmmkgggggggggk.....",
-    "...kgggggggkkmmkkggggggggk......",
-    "....kgggggggkkkkgggggggk........",
-    ".....kkgggggggggggggkk..........",
-    ".......kkkkkkkkkkkkk............",
-    "................................",
-    "................................",
-    "................................",
-    "................................",
-    "................................",
-    "................................",
-    "................................",
-    "................................",
-    "................................",
-]
+def _blank(w, h):
+    return [['.'] * w for _ in range(h)]
+
+
+def _ellipse(g, cx, cy, rx, ry, ch):
+    h, w = len(g), len(g[0])
+    for y in range(h):
+        for x in range(w):
+            if rx <= 0 or ry <= 0:
+                continue
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
+                g[y][x] = ch
+
+
+def _rect(g, x0, y0, x1, y1, ch):
+    h, w = len(g), len(g[0])
+    for y in range(max(0, y0), min(h, y1 + 1)):
+        for x in range(max(0, x0), min(w, x1 + 1)):
+            g[y][x] = ch
+
+
+def _outline(g, ch='k'):
+    """给所有不透明像素外侧补一圈描边。像素图没有描边在深色背景上会散架。"""
+    h, w = len(g), len(g[0])
+    out = [row[:] for row in g]
+    for y in range(h):
+        for x in range(w):
+            if g[y][x] == '.':
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h and g[ny][nx] == '.':
+                    out[ny][nx] = ch
+    return out
+
+
+def _line(g, x0, y0, x1, y1, ch):
+    """Bresenham，用来画监视器里的波形。"""
+    dx = abs(x1 - x0)
+    dy = -abs(y1 - y0)
+    sx = 1 if x0 < x1 else -1
+    sy = 1 if y0 < y1 else -1
+    err = dx + dy
+    while True:
+        if 0 <= y0 < len(g) and 0 <= x0 < len(g[0]):
+            g[y0][x0] = ch
+        if x0 == x1 and y0 == y1:
+            break
+        e2 = 2 * err
+        if e2 >= dy:
+            err += dy
+            x0 += sx
+        if e2 <= dx:
+            err += dx
+            y0 += sy
+
+
+def build_monitor_icon():
+    """16x16 显示器 + 波形，给 Status.exe 用。"""
+    g = _blank(16, 16)
+    _rect(g, 1, 2, 14, 12, 'd')      # 屏幕
+    _rect(g, 2, 3, 13, 11, 'd')
+
+    wave = [(3, 9), (5, 9), (6, 5), (8, 10), (10, 4), (12, 8), (13, 8)]
+    for i in range(len(wave) - 1):
+        _line(g, wave[i][0], wave[i][1], wave[i + 1][0], wave[i + 1][1], 'c')
+    for x, y in wave:
+        g[y][x] = 'c'
+
+    _rect(g, 6, 13, 9, 14, 'G')      # 底座
+    return [''.join(r) for r in _outline(g)]
+
+
+def build_dog_hero(size=32):
+    """
+    32x32 狗头。手写 32 行字符网格太容易数错，这里用几何图元拼：
+    垂耳(长椭圆) -> 头(大椭圆) -> 吻部(下方椭圆) -> 鼻子 -> 舌头 -> 描边。
+
+    和老鼠的关键区别：
+      - 耳朵不是立在头顶的圆片，而是垂到脸颊两侧的长条
+      - 吻部向前突出，白色，占据下半张脸
+      - 有舌头
+    """
+    g = _blank(size, size)
+    c = size / 2.0            # 16
+    u = size / 32.0           # 1.0，方便按 32 网格思维排版
+
+    # 垂耳：两个竖长椭圆，垂到脸颊两侧，比头更靠外
+    _ellipse(g, c - 11.4 * u, c - 1.6 * u, 3.9 * u, 8.8 * u, 'n')
+    _ellipse(g, c + 11.4 * u, c - 1.6 * u, 3.9 * u, 8.8 * u, 'n')
+
+    # 头：比耳朵窄一点，让耳朵露出来
+    _ellipse(g, c, c - 2.2 * u, 9.6 * u, 9.6 * u, 'N')
+
+    # 吻部：下半张脸向前突出，白色
+    _ellipse(g, c, c + 6.8 * u, 6.4 * u, 5.0 * u, 'w')
+
+    # 鼻子：吻部顶端一个小方块
+    _rect(g, int(c - 1.5 * u), int(c + 3.6 * u), int(c + 1.5 * u), int(c + 4.8 * u), 'k')
+
+    # 舌头：鼻子正下方，垂出吻部边缘
+    _rect(g, int(c - 1.5 * u), int(c + 9.0 * u), int(c + 1.5 * u), int(c + 12.4 * u), 't')
+
+    # 眼睛：3x3 黑块 + 左上角 1px 高光（高光太大整张脸会变成"受惊"表情）
+    ey = int(c - 5.0 * u)
+    for ex in (int(c - 4.4 * u), int(c + 4.4 * u)):
+        _rect(g, ex - 1, ey, ex + 1, ey + 2, 'k')
+        _rect(g, ex - 1, ey, ex - 1, ey, 'w')
+
+    return [''.join(row) for row in _outline(g)]
+
+
+# 主窗口里的大图
+HERO = build_dog_hero()
+
+# 生成型图标必须在函数定义之后注册
+ICONS["monitor"] = build_monitor_icon()
 
 
 def build_icons():

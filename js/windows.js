@@ -1,4 +1,4 @@
-/* piaoshu.web4 — windows.js
+/* piaoshu.soul — windows.js
  * WindowManager：可拖动 / 可聚焦 / 可最小化·最大化·关闭的 Win9x 窗口管理器。
  * 以 IIFE 挂载到 window.Piaoshu.WindowManager。
  */

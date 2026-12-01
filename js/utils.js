@@ -1,4 +1,4 @@
-/* piaoshu.web4 — utils.js
+/* piaoshu.soul — utils.js
  * 通用工具函数：节流/防抖、剪贴板复制、时间格式化等。
  * 以 IIFE 挂载到 window.Piaoshu 命名空间，避免全局污染。
  */

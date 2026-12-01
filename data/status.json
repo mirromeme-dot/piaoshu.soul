@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "mode": "demo",
+    "version": "1.1.0",
+    "generated": "2026-12-01T15:45:00Z",
+    "source": "local",
+    "note": "Static demo feed. Point REMOTE_SOURCE in js/status.js at a live endpoint to make every panel real."
+  },
+
+  "network": {
+    "chain": "Solana",
+    "cluster": "mainnet-beta",
+    "status": "operational",
+    "slot": 312904471,
+    "slotStep": 3,
+    "epoch": 611,
+    "epochProgress": 0.62,
+    "blockHeight": 298441022,
+    "tps": 3184,
+    "finality": "confirmed",
+    "latency": [42, 38, 51, 47, 39, 44, 62, 58, 41, 37, 45, 49, 53, 40, 36, 43]
+  },
+
+  "shift": {
+    "clockedInAt": "2026-09-14T09:00:00Z",
+    "station": "Ticket Booth 3",
+    "badge": "EMP-0001",
+    "mood": "tail wagging",
+    "breaksTaken": 0
+  },
+
+  "token": {
+    "symbol": "$PIAOSHU",
+    "name": "Piaoshu the Ticket Dog",
+    "mint": "P1A0shuXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "decimals": 9,
+    "supply": "1000000000",
+    "holders": 4218,
+    "created": "2026-09-14",
+    "standard": "SPL Token"
+  },
+
+  "payroll": {
+    "epoch": 47,
+    "interval": "weekly",
+    "label": "Week 47 · Nov 24 – Nov 30",
+    "totalSol": 35.65,
+    "paidSol": 33.65,
+    "pendingSol": 2.0,
+    "lifetimeSol": 69.42,
+    "recipients": 6,
+    "nextPayout": "2026-12-05T14:00:00Z",
+    "cutoff": "Friday 14:00 UTC"
+  },
+
+  "holders": [
+    { "rank": 1, "wallet": "piaoshu.sol",      "role": "CEO",            "sol": 12.4,  "status": "paid" },
+    { "rank": 2, "wallet": "ticket_holder_01", "role": "Shareholder",    "sol": 8.2,   "status": "paid" },
+    { "rank": 3, "wallet": "coffee_runner",    "role": "Shareholder",    "sol": 5.6,   "status": "paid" },
+    { "rank": 4, "wallet": "night_shift.sol",  "role": "Night watch",    "sol": 4.35,  "status": "paid" },
+    { "rank": 5, "wallet": "desk_mouse.sol",   "role": "Intern",         "sol": 3.1,   "status": "paid" },
+    { "rank": 6, "wallet": "intern_again",     "role": "Shareholder",    "sol": 2.0,   "status": "pending" },
+    { "rank": 7, "wallet": "breakroom_cat",    "role": "Unauthorized",   "sol": 0,     "status": "rejected" }
+  ],
+
+  "activity": [
+    { "time": "14:41", "tag": "PAID",  "text": "2.71 SOL → 7xKX…9fQ2" },
+    { "time": "14:38", "tag": "CLOCK", "text": "night_shift.sol clocked in" },
+    { "time": "14:22", "tag": "PAID",  "text": "1.86 SOL → 3pQm…8aR4" },
+    { "time": "14:07", "tag": "SYNC",  "text": "slot 312,904,471 confirmed" },
+    { "time": "13:55", "tag": "WARN",  "text": "breakroom_cat reached for the vending machine" },
+    { "time": "13:41", "tag": "PAID",  "text": "0.94 SOL → 9fLz…2mK7" },
+    { "time": "13:26", "tag": "NOTE",  "text": "Payroll.xls re-read from disk" },
+    { "time": "13:12", "tag": "PAID",  "text": "0.61 SOL → 5tRn…7wQ1" },
+    { "time": "12:58", "tag": "CLOCK", "text": "desk_mouse.sol went to lunch (again)" },
+    { "time": "12:44", "tag": "PAID",  "text": "0.38 SOL → 8kYd…4pL9" },
+    { "time": "12:30", "tag": "SYNC",  "text": "epoch 611 progress 62%" },
+    { "time": "12:11", "tag": "NOTE",  "text": "piaoshu re-read his own About.txt" },
+    { "time": "11:49", "tag": "WARN",  "text": "RPC latency spiked to 62 ms, then recovered" },
+    { "time": "11:20", "tag": "PAID",  "text": "0.22 SOL → 2vBc…6nH3" },
+    { "time": "10:58", "tag": "CLOCK", "text": "shift handover: ticket booth 3 → ticket booth 3" },
+    { "time": "09:00", "tag": "CLOCK", "text": "piaoshu clocked in. Day 78." }
+  ],
+
+  "roadmap": [
+    { "phase": 1, "name": "Clock In",          "progress": 1.0,  "note": "done" },
+    { "phase": 2, "name": "Get Paid",          "progress": 1.0,  "note": "weekly, running" },
+    { "phase": 3, "name": "Community Shift",   "progress": 0.72, "note": "ongoing" },
+    { "phase": 4, "name": "CEX Listings",      "progress": 0.15, "note": "in talks" },
+    { "phase": 5, "name": "World Domination",  "progress": 0.02, "note": "TBD" }
+  ]
+}

@@ -1,4 +1,4 @@
-# piaoshu.web4 技术规范
+# piaoshu.soul 技术规范
 
 ## 1. 技术栈
 
@@ -12,7 +12,7 @@
 ## 2. 文件结构
 
 ```
-piaoshu.web4/
+piaoshu.soul/
 ├── index.html                  # 主入口
 ├── css/
 │   ├── reset.css               # 基础重置
@@ -20,6 +20,7 @@ piaoshu.web4/
 │   ├── win9x.css               # 复古 Windows 组件样式
 │   ├── desktop.css             # 桌面/任务栏/背景
 │   ├── windows.css             # 各窗口具体样式
+│   ├── status.css              # Status.exe 监视器面板墙
 │   ├── pixel-icons.css         # 像素图标渲染层
 │   └── responsive.css          # 断点适配层（最后加载）
 ├── js/
@@ -27,11 +28,13 @@ piaoshu.web4/
 │   ├── taskbar.js              # 开始菜单、任务栏
 │   ├── windows.js              # 窗口管理器
 │   ├── payroll.js              # Payroll.xls 数据渲染
+│   ├── status.js               # Status.exe 面板墙渲染 + ticker
 │   └── app.js                  # 初始化、事件绑定
 ├── data/
-│   └── payroll.json            # 分红数据源
+│   ├── payroll.json            # 分红数据源
+│   └── status.json             # 监视器数据源（面板墙全部内容）
 ├── assets/
-│   ├── icons/                  # 14 个 16x16 像素图标
+│   ├── icons/                  # 17 个 16x16 像素图标
 │   └── images/
 │       └── piaoshu-hero.png    # 32x32 主视觉
 ├── tools/
@@ -46,7 +49,7 @@ piaoshu.web4/
 **CSS 加载顺序即层叠顺序**，不能随意调整：
 
 ```
-reset → variables → win9x → desktop → windows → pixel-icons → responsive
+reset → variables → win9x → desktop → windows → status → pixel-icons → responsive
 ```
 
 `responsive.css` 必须最后，它靠同特异性 + 后定义来覆盖桌面样式。
@@ -99,12 +102,20 @@ reset → variables → win9x → desktop → windows → pixel-icons → respon
 - 长钱包地址截断为 `So11…1112`，完整值放 `title`，避免表格被撑破。
 - 离线验证：`tools/mock-solana-rpc.py` 提供符合真实响应格式的本地 RPC，owner 用真实 base58 地址解码的字节，可端到端验证 bs58 实现。
 
-### 3.7 响应式断点
+### 3.7 Status.exe 监视面板
+- `js/status.js` 暴露 `Piaoshu.Status`，渲染 `#status-grid`（七块面板：NETWORK / SHIFT CLOCK / PAYROLL / TOKEN / HOLDER DISTRIBUTION / ROADMAP / ACTIVITY LOG）。
+- 数据源降级链：`REMOTE_SOURCE` → `data/status.json` → 面板骨架占位。
+- 面板全部 DOM API 构建；折线图是无依赖的 SVG（`polyline` + 面积填充 + 末端高亮点），延迟序列滚动时整图重建。
+- ticker（默认 1400ms）：slot 单调递增、TPS 抖动、延迟序列 push/shift、值班时长累加。`document.hidden` 时暂停，`visibilitychange` 回到前台立刻补一次。
+- 主窗口首屏的 `[data-stat]` 占位（holders / supply / paid / epoch / uptime）与面板共用同一份数据，由 `syncMainStats()` 同步。
+- 工具条 `↻ refresh` 重读 JSON 不刷新页面；`#status-source` 在 demo 模式下黄字标注 `DEMO FEED`。
+
+### 3.8 响应式断点
 
 | 断点 | 行为 |
 |---|---|
 | `> 1024px` | 完整桌面，窗口可拖拽 / 并排 / 最大化 |
-| `≤ 1024px` | 窗口宽度收敛到 `calc(100vw - 32px)` |
+| `≤ 1024px` | 窗口宽度收敛到 `calc(100vw - 32px)`；Status 面板墙 4 列退 2 列 |
 | `≤ 768px` | 窗口全屏堆叠；侧栏变自适应图标网格；任务栏只留图标；Barkley 层级压到窗口层之下 |
 | `≤ 480px` | 图标列更窄、字号更小、hero 缩到 96px |
 | `hover: none` | 取消 hover 态，改用 `:active` 反馈，避免触摸设备"粘住" |
@@ -113,7 +124,7 @@ reset → variables → win9x → desktop → windows → pixel-icons → respon
 
 侧栏网格用 `repeat(auto-fill, minmax(104px, 1fr))` 而非固定列数，任何宽度都不会溢出。
 
-### 3.8 深链接
+### 3.9 深链接
 - `index.html#window-payroll` 可直接打开指定窗口。
 - 只匹配真实存在的 `.win9x-window`，`#buy` 之类的锚点不受影响。
 
@@ -127,8 +138,9 @@ reset → variables → win9x → desktop → windows → pixel-icons → respon
 1. 本地直接用浏览器打开 `index.html` 预览（`fetch` 需要 HTTP，数据表格建议用服务器方式）。
 2. GitHub Pages：仓库 Settings > Pages > Source: Deploy from a branch > main / root。
 3. 域名绑定：在仓库 Settings > Pages > Custom domain 添加域名，并配置 DNS。
+4. 当前线上地址：https://mirromeme-dot.github.io/piaoshu.web4/
 
-> `.web4` 不是真实 TLD，正式上线前需换用可注册域名。
+> `.soul` / `.web4` 均不是真实 TLD（品牌口径），正式上线前需换用可注册域名。
 
 ## 6. 代码规范
 

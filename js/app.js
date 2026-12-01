@@ -1,4 +1,4 @@
-/* piaoshu.web4 — app.js
+/* piaoshu.soul — app.js
  * 初始化：窗口管理器、开始菜单、图标/CA/Barkley 交互、桌面彩蛋。
  */
 (function (global) {
@@ -32,6 +32,11 @@
       // Payroll.xls 由数据驱动渲染（data/payroll.json）
       if (Piaoshu.Payroll && Piaoshu.Payroll.init) {
         Piaoshu.Payroll.init();
+      }
+
+      // Status.exe 由数据驱动渲染（data/status.json）
+      if (Piaoshu.Status && Piaoshu.Status.init) {
+        Piaoshu.Status.init();
       }
 
       this.bindDataWindowTriggers();
@@ -236,7 +241,7 @@
     try {
       App.init();
     } catch (err) {
-      if (global.console) console.error('[piaoshu.web4] init error:', err);
+      if (global.console) console.error('[piaoshu.soul] init error:', err);
     }
   }
 

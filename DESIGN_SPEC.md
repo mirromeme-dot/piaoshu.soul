@@ -1,13 +1,15 @@
-# piaoshu.web4 设计规范
+# piaoshu.soul 设计规范
 
 > 参考：dogwifjob.com — 复古 Windows 95/98/XP 桌面 + 紫色霓虹迷因风格。
+> 数据面板密度参考 0xsoul.xyz（单页监视器），产品叙事参考 answeb4.xyz（这是什么 / 凭什么信 / 数据）。
 
 ## 1. 设计关键词
 
 - **Y2K / 复古 Windows 桌面**：可拖动窗口、开始菜单、任务栏、记事本、IE 弹窗。
-- **迷因币叙事**：可爱动物主角（票鼠 / Piaoshu）+ 荒诞 Slogan。
+- **迷因币叙事**：可爱动物主角（票狗 / Piaoshu）+ 荒诞 Slogan。
 - **紫色霓虹主色调**：深紫背景 + 亮紫/青色强调 + 像素字体。
-- **交互戏剧感**：窗口抖动、弹窗机器人、CRT 扫描线、剪贴板复制反馈。
+- **纯信息展示**：没有买入按钮，页面即所有信息的陈列。
+- **交互戏剧感**：窗口抖动、弹窗机器人、CRT 扫描线、剪贴板复制反馈、监视器里跳动的活数字。
 
 ## 2. 色彩系统
 
@@ -39,10 +41,12 @@
 ├── 可拖动窗口层
 │   ├── Piaoshu.exe 主窗口（居中）
 │   │   ├── 标题栏 + 最小化/最大化/关闭
-│   │   ├── 状态条：🟢 STATUS: CLOCKED IN | X SOL PAID TO HOLDERS
+│   │   ├── 状态条：🟢 STATUS: ON SHIFT | HOLDERS | EPOCH
 │   │   ├── 头像 + 标题 + Slogan + 主视觉图
-│   │   ├── CTA 按钮：Buy $PIAOSHU, Chart, Follow X, Join TG
-│   │   └── CA 复制框
+│   │   ├── 四格速读（holders / supply / paid / uptime）
+│   │   ├── 入口按钮：Open Status.exe / About / Payroll / Market
+│   │   └── CA 复制框（信息，不是 CTA）
+│   ├── Status.exe 监视器窗口（七块面板墙）
 │   ├── About.txt 记事本窗口
 │   ├── Payroll.xls Excel 窗口（占位/表格）
 │   ├── Onboarding.doc Word 窗口（路线图/入职）
@@ -60,7 +64,7 @@
 
 ### 5.2 StartMenu / Taskbar
 - 左下角 "Start" 按钮，点击展开左侧菜单。
-- 菜单项带图标：Piaoshu.exe、Rewards、About.txt、Careers、Payroll.xls、Onboarding.doc、Inbox、Buy、Telegram、X.com、Help、Shut Down。
+- 菜单项带图标：Piaoshu.exe、Status.exe、Rewards、About.txt、Careers、Payroll.xls、Onboarding.doc、Inbox、Market、Telegram、X.com、Help、Shut Down。
 - 选中高亮蓝色。
 
 ### 5.3 Notepad
@@ -71,10 +75,18 @@
 - 右下角固定/可拖小窗口。
 - 头像 + 对话气泡 + 按钮选项。
 
-### 5.5 CA Copy Field
+### 5.5 Status.exe 面板墙
+- 920px 宽窗口，4 列 × 3 行网格（≤1000px 退 2 列，≤720px 退 1 列）。
+- 七块面板：NETWORK（跨 2）/ SHIFT CLOCK / PAYROLL / TOKEN（跨 2）/ HOLDER DISTRIBUTION（跨 2）/ ROADMAP（跨 4，五阶段横排）/ ACTIVITY LOG（跨 4，双列）。
+- 面板 = 深底凹陷框 + 紫色描边 + 渐变头（cyan / pink / purple 三种 tone）；标题用 Press Start 2P 8px。
+- 数字一律等宽字体右对齐，键名大写灰字 + 点线连接，像老式终端的目录列表。
+- 折线图是纯 SVG：青色折线 + 14% 透明度面积填充 + 粉色末端点，无依赖。
+- 进度条用 6px 青 / 8px 灰的斑马纹填充，是 DOS 安装进度条的质感。
+
+### 5.6 CA Copy Field
 - 输入框展示合约地址，Copy 按钮点击后反馈 "Copied!"。
 
-### 5.6 像素图标系统
+### 5.7 像素图标系统
 
 图标统一为**手绘像素网格**，不用 emoji，也不用线性图标库。理由：emoji 在不同系统上字形完全不一样（Windows 是彩色扁平、macOS 是拟物、Android 又是另一套），会直接破坏「同一台 98 电脑」的幻觉。
 
@@ -97,7 +109,7 @@
 
 | 文件 | 语义 | 主色 |
 |---|---|---|
-| `rat.png` | Piaoshu 本人 | 灰 + 粉耳 |
+| `dog.png` | Piaoshu 本人（垂耳狗） | 棕耳 + 白吻 |
 | `coin.png` | Rewards | 金黄 |
 | `telegram.png` | Telegram / 发送 | 青 |
 | `x.png` | X.com | 深底白 X |
@@ -106,23 +118,25 @@
 | `sheet.png` | Payroll.xls | Excel 绿 |
 | `badge.png` | Onboarding.doc | 白卡 + 紫条 |
 | `inbox.png` | Inbox | 白信封 + 青 V |
-| `bag.png` | Buy | 粉 |
+| `monitor.png` | Status.exe | 深底 + 青波形 |
+| `bag.png` | 备用 | 粉 |
 | `help.png` | Help | 青问号 |
 | `power.png` | Shut Down | 红环 |
 | `bot.png` | Barkley | 青机器人 |
 | `ticket.png` | 票根（hero 装饰 / 彩蛋） | 票根黄 |
 
-主视觉 `piaoshu-hero.png` 是 32×32 的正面头像：粉色圆耳、灰色脸、2×2 方眼白瞳、粉色鼻子。耳朵与头顶之间刻意留一道灰色分界——否则整片粉色会读成一顶帽子。
+主视觉 `piaoshu-hero.png` 是 32×32 的正面狗头，由几何图元程序化生成（`build_dog_hero`）：两个竖长椭圆垂耳压在头两侧、大椭圆脸、白色吻部、黑色鼻块、粉色舌头垂出下缘、3×3 方眼 + 1px 高光（高光太大整张脸会变成「受惊」表情）。与老鼠的关键区别：耳朵不是立在头顶的圆片，而是垂到脸颊两侧的长条；吻部向前突出占下半张脸；有舌头。
 
 ## 6. 文案基调
 
-荒诞、自嘲、打工鼠叙事。参考：
+荒诞、自嘲、打工狗叙事。参考：
 
-- 标题：`PIAOSHU.WEB4`
-- 副标题：`$PIAOSHU on Solana`
-- Slogan：`IT'S LITERALLY JUST A RAT WIF A TICKET.`
-- 短说明：`piaoshu found a ticket. This rat got a job. He clocked in so you could clock gains.`
-- About.txt：讲述票鼠被迫上班、追逐薪水、不知道自己在做什么的幽默故事。
+- 标题：`PIAOSHU.SOUL`
+- 副标题：`$PIAOSHU · SPL TOKEN ON SOLANA`
+- Slogan：`IT'S LITERALLY JUST A DOG WIF A TICKET.`
+- 短说明：`A dog. A ticket. A payroll sheet that nobody asked for. This build is read-only.`
+- About.txt：讲述票狗被迫上班、追逐薪水、不知道自己在做什么的幽默故事（8 章）。
+- 全站口径：信息即内容。没有 Buy 按钮，外部链接只保留 Market / Telegram / X。
 
 ## 7. 响应式
 
@@ -132,7 +146,7 @@
 |---|---|
 | > 1024px | 完整桌面：窗口浮在星空背景上，可拖拽、可并排 |
 | ≤ 1024px | 窗口宽度收敛，仍保留浮窗感 |
-| ≤ 768px | **窗口全屏**，桌面退化为图标网格（自适应 3–7 列），任务栏只留图标 |
+| ≤ 768px | **窗口全屏**，桌面退化为图标网格（自适应 3–7 列），任务栏只留图标；面板墙退 1 列 |
 | ≤ 480px | 图标列更窄、字号降一档、hero 从 192px 缩到 96px |
 
 三条原则：
@@ -149,4 +163,5 @@
 - 文本闪烁光标（可选）。
 - 复制成功时按钮变色 + 抖动提示。
 - 像素 hero 缓慢上下浮动（`hero-bob`），票根轻微摇摆，周期一致所以不会互相打架。
+- Status.exe 的活数字：slot 递增、TPS 抖动、延迟折线滚动、值班时钟走秒、面板头状态灯呼吸。
 - `prefers-reduced-motion: reduce` 下所有循环动画停止，只保留状态切换。
