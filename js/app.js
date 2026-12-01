@@ -81,18 +81,35 @@
     },
 
     /**
-     * 深链接：index.html#window-payroll 直接打开对应窗口。
+     * 深链接：index.html#window-payroll 或 #payroll 直接打开对应窗口。
      * 只认真正存在的 .win9x-window，避免 #buy 之类的锚点被误判。
      */
     bindHashRoute: function () {
       var self = this;
 
+      function resetScroll() {
+        // hash 命中真实元素时，浏览器会尝试把它滚进视口，
+        // 而 .desktop 是 overflow:hidden 的固定画布，会被整体顶偏。
+        // 窗口本身是绝对定位的，不需要任何原生滚动，直接归零。
+        var desktop = document.getElementById('desktop');
+        if (desktop) {
+          desktop.scrollTop = 0;
+          desktop.scrollLeft = 0;
+        }
+        if (global.scrollTo) global.scrollTo(0, 0);
+      }
+
       function apply() {
-        var hash = (global.location.hash || '').replace(/^#/, '');
+        var hash = (global.location.hash || '').replace(/^#\/?/, '');
         if (!hash) return;
+
         var el = document.getElementById(hash);
+        if (!el) el = document.getElementById('window-' + hash);
         if (!el || !el.classList.contains('win9x-window')) return;
+
         self.openWindow(el.id);
+        resetScroll();
+        global.requestAnimationFrame(resetScroll);
       }
 
       global.addEventListener('hashchange', apply);

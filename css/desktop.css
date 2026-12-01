@@ -15,7 +15,12 @@
 .desktop {
   position: fixed;
   inset: 0;
+  /* overflow: hidden 的元素仍可被程序化滚动——hash 锚点跳转就会把
+     整个桌面顶上去，导致 .windows-layer 的坐标系整体偏移。
+     clip 禁止任何滚动，正好符合「桌面是一块固定画布」的语义。
+     hidden 作为老浏览器兜底。 */
   overflow: hidden;
+  overflow: clip;
   color: var(--text-light);
   font-family: var(--font-ui);
   background:
