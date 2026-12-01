@@ -96,9 +96,15 @@
     return total;
   }
 
+  /**
+   * 截断过长的地址用于展示。
+   * 只有真·链上地址（base58，32-44 字符）才需要截；
+   * 本地数据里的 piaoshu.sol / ticket_holder_01 这类短名要完整保留，
+   * 否则会变成 tick…r_01 这种谁也认不出的东西。
+   */
   function shorten(addr) {
     if (!addr) return '—';
-    if (addr.length <= 12) return addr;
+    if (addr.length <= 20) return addr;
     return addr.slice(0, 4) + '…' + addr.slice(-4);
   }
 
