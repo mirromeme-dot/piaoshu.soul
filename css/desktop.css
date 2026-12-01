@@ -513,22 +513,12 @@ img.taskbar-item__icon {
   }
 
   .windows-layer {
-    inset: 0 0 calc(var(--taskbar-h) + 4px) 0;
+    inset: 0 0 var(--taskbar-h) 0;
   }
 
-  /* 移动端窗口铺满窗口层（覆盖 JS 内联 left/top/size） */
-  .windows-layer > .win9x-window {
-    left: 6px !important;
-    top: 6px !important;
-    width: calc(100% - 12px) !important;
-    height: calc(100% - 12px) !important;
-    max-height: none !important;
-    min-width: 0;
-    max-width: none !important;
-    transform: none !important;
-    box-shadow: var(--bevel-window);
-    animation: none;
-  }
+  /* 移动端窗口全屏样式统一由 responsive.css 的
+     .windows-layer > .win9x-window 规则提供，此处不再重复声明，
+     避免高特异度 + !important 覆盖导致 6px 内缩（D1）。 */
 
   /* 移动端仅显示当前聚焦窗口，避免叠放遮挡 */
   .windows-layer > .win9x-window:not(.is-focused):not(.is-closed) {

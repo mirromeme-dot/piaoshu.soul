@@ -155,20 +155,22 @@
   text-overflow: ellipsis;
 }
 
-/* DEMO / PLACEHOLDER：一眼可见，避免把模拟值当真实数据 */
+/* DEMO / PLACEHOLDER：一眼可见，避免把模拟值当真实数据。
+   规格见 7号设计稿 2026-12-02：自带深色底，通用于浅色/深色宿主。 */
 .demo-badge,
 .demo-flag {
   display: inline-block;
-  padding: 1px 4px;
-  border: 1px solid var(--accent-pink);
-  border-radius: 1px;
-  color: var(--accent-pink);
-  background: rgba(255, 0, 212, 0.08);
+  padding: 4px 8px;
+  border: 1px solid var(--demo-badge-border);
+  border-radius: 0;
+  background: var(--demo-badge-bg);
+  color: var(--demo-badge-fg);
   font-family: var(--font-pixel-ui);
-  font-size: 9px;
-  line-height: 1.4;
+  font-size: 11px;
+  line-height: 16px;
   letter-spacing: 0.04em;
   white-space: nowrap;
+  vertical-align: middle;
 }
 
 .demo-flag {

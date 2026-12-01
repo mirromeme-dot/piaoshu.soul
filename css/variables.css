@@ -28,6 +28,11 @@
   --notepad-yellow: #fff8b0;
   --barkley-header: #ffd23f;
 
+  /* ---- DEMO 徽章（7号设计稿定义，勿自拟） ---- */
+  --demo-badge-bg: #1a0525;
+  --demo-badge-fg: #ff9bec;
+  --demo-badge-border: #ff00d4;
+
   /* ---- 霓虹光 ---- */
   --neon-glow-cyan: 0 0 6px var(--accent-cyan), 0 0 14px rgba(0, 240, 255, 0.55);
   --neon-glow-pink: 0 0 6px var(--accent-pink), 0 0 16px rgba(255, 0, 212, 0.5);
