@@ -151,7 +151,7 @@
       apply();
     },
 
-    /** CA 复制框：data-copy="#ca-input" */
+    /** CA 复制框：data-copy 指向任意 CA 元素（主地址框、Status.exe MINT 等） */
     bindCaCopy: function () {
       var utils = Piaoshu.utils;
       document.addEventListener('click', function (e) {
@@ -166,7 +166,9 @@
         if (!value) return;
 
         // CA 仍是占位符时只给提示，避免把演示值当成可转账地址。
-        if (input && input.id === 'ca-input' && /^P1A0shuX+$/.test(value)) {
+        // 按值匹配（不限定 #ca-input），覆盖 Status.exe MINT 等所有占位 CA。
+        // 换成真实 CA 后正则不匹配，复制照常可用。
+        if (input && /^P1A0shuX+$/.test(value)) {
           var notice = document.getElementById('ca-demo-notice');
           if (notice) {
             notice.hidden = false;
@@ -176,6 +178,19 @@
               notice._timer = null;
             }, 2400);
           }
+          // 就地反馈：MINT 在 Status.exe 面板里，主窗口的 notice 可能看不到。
+          if (btn._demoTimer) global.clearTimeout(btn._demoTimer);
+          var original = btn.getAttribute('data-demo-original');
+          if (original === null) {
+            original = btn.textContent;
+            btn.setAttribute('data-demo-original', original);
+          }
+          btn.textContent = 'DEMO 占位';
+          btn._demoTimer = global.setTimeout(function () {
+            btn.textContent = original;
+            btn.removeAttribute('data-demo-original');
+            btn._demoTimer = null;
+          }, 2400);
           return;
         }
 
