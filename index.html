@@ -169,6 +169,7 @@
                   <div class="main-stat">
                     <span class="main-stat__k">PAID OUT</span>
                     <strong class="main-stat__v" data-stat="paid">69.42 SOL</strong>
+                    <span class="demo-flag">DEMO</span>
                   </div>
                   <div class="main-stat">
                     <span class="main-stat__k">ON SHIFT</span>
@@ -185,13 +186,19 @@
 
                 <!-- CA copy field -->
                 <div class="ca-box">
-                  <label class="ca-box__label" for="ca-input">CONTRACT ADDRESS</label>
+                  <div class="ca-box__heading">
+                    <label class="ca-box__label" for="ca-input">CONTRACT ADDRESS</label>
+                    <span class="demo-badge">DEMO / PLACEHOLDER</span>
+                  </div>
                   <div class="ca-box__row">
                     <input class="ca-box__input win9x-input" id="ca-input" type="text" readonly
                            value="P1A0shuXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-                           aria-label="Contract address">
+                           aria-label="Contract address (DEMO placeholder)">
                     <button class="ca-box__copy win9x-button" type="button" data-copy="#ca-input">Copy</button>
                   </div>
+                  <p class="ca-box__notice" id="ca-demo-notice" role="status" aria-live="polite" hidden>
+                    演示占位，不可用于转账
+                  </p>
                 </div>
               </div>
 
@@ -388,6 +395,7 @@
               <span class="excel__fx">fx</span>
               <span class="excel__formula" id="payroll-formula">=SUM(D2:D9)</span>
               <span class="excel__meta" id="payroll-meta">—</span>
+              <span class="demo-badge">DEMO · tx 为示例</span>
             </div>
 
             <div class="excel__table-wrap">

@@ -78,7 +78,7 @@
      */
     applyMobileStartView: function () {
       var wm = this.wm;
-      if (!wm || global.innerWidth > 768) return;
+      if (!wm || !wm.isMobile()) return;
       if (global.location.hash) return; // 深链接要保留目标窗口
 
       wm.windows.forEach(function (record) {
@@ -151,7 +151,8 @@
       apply();
     },
 
-    /** CA 复制框：data-copy="#ca-input" */    bindCaCopy: function () {
+    /** CA 复制框：data-copy="#ca-input" */
+    bindCaCopy: function () {
       var utils = Piaoshu.utils;
       document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-copy]');
@@ -163,6 +164,20 @@
         var value = input ? input.value || input.textContent || '' : '';
         value = value.trim();
         if (!value) return;
+
+        // CA 仍是占位符时只给提示，避免把演示值当成可转账地址。
+        if (input && input.id === 'ca-input' && /^P1A0shuX+$/.test(value)) {
+          var notice = document.getElementById('ca-demo-notice');
+          if (notice) {
+            notice.hidden = false;
+            if (notice._timer) global.clearTimeout(notice._timer);
+            notice._timer = global.setTimeout(function () {
+              notice.hidden = true;
+              notice._timer = null;
+            }, 2400);
+          }
+          return;
+        }
 
         if (utils && utils.copyToClipboard) {
           utils.copyToClipboard(value, btn);

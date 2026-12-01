@@ -6,7 +6,7 @@
      - windows 由 JS 用像素 left/top 定位（.windows-layer > .win9x-window）
      - 任务栏按钮由 JS 生成 .taskbar-item，挂到 #taskbar-items
      - 状态类：is-closed / is-minimized / is-maximized / is-focused / is-dragging
-     - 移动端 body.is-mobile（JS 添加）+ 媒体查询双保险
+     - <=768px 移动端：JS isMobile() 与 body.is-mobile 同口径，媒体查询负责样式兜底
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -505,9 +505,9 @@ img.taskbar-item__icon {
 }
 
 /* ---------------------------------------------------------------------
-   响应式：<1024px（JS 同时给 body 加 .is-mobile）
+   响应式：<=768px（JS isMobile() 与 body.is-mobile 同口径）
    --------------------------------------------------------------------- */
-@media (max-width: 1023px) {
+@media (max-width: 768px) {
   .sidebar {
     display: none;
   }
@@ -535,9 +535,7 @@ img.taskbar-item__icon {
     display: none;
   }
 
-  .taskbar__items {
-    display: none;
-  }
+  /* 任务栏项保留图标；文字标签由 responsive.css 在 <=768px 隐藏 */
 }
 
 @media (max-width: 480px) {

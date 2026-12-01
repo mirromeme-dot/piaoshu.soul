@@ -4,7 +4,7 @@
     "version": "1.1.0",
     "generated": "2026-12-01T15:45:00Z",
     "source": "local",
-    "note": "Static demo feed. Point REMOTE_SOURCE in js/status.js at a live endpoint to make every panel real."
+    "note": "DEMO: 静态展示数据，ticker 为模拟实时，非链上数据。展示口径见 data/status.json；分红口径见 data/payroll.json。"
   },
 
   "network": {

@@ -19,7 +19,7 @@
   }
 
   function isMobile() {
-    return global.innerWidth < MOBILE_BREAKPOINT;
+    return global.innerWidth <= MOBILE_BREAKPOINT;
   }
 
   function WindowManager(options) {

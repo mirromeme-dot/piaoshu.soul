@@ -155,6 +155,27 @@
   text-overflow: ellipsis;
 }
 
+/* DEMO / PLACEHOLDER：一眼可见，避免把模拟值当真实数据 */
+.demo-badge,
+.demo-flag {
+  display: inline-block;
+  padding: 1px 4px;
+  border: 1px solid var(--accent-pink);
+  border-radius: 1px;
+  color: var(--accent-pink);
+  background: rgba(255, 0, 212, 0.08);
+  font-family: var(--font-pixel-ui);
+  font-size: 9px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.demo-flag {
+  align-self: flex-start;
+  margin-top: 1px;
+}
+
 .main-window__actions .win9x-button {
   flex: 1 1 auto;
   min-width: 110px;
@@ -216,10 +237,26 @@
   border: 1px solid rgba(0, 240, 255, 0.3);
 }
 
+.ca-box__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 .ca-box__label {
   font-family: var(--font-pixel-ui);
   font-size: 14px;
   color: var(--accent-cyan);
+}
+
+.ca-box__notice {
+  margin: 0;
+  color: var(--accent-pink);
+  font-family: var(--font-pixel-ui);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .ca-box__row {
@@ -705,9 +742,9 @@
 }
 
 /* ---------------------------------------------------------------------
-   响应式微调
+   响应式微调：<=1024px 平板宽度，只调整排版，不切换移动端语义
    --------------------------------------------------------------------- */
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .main-window__hero {
     flex-direction: column;
   }

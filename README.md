@@ -2,9 +2,7 @@
 
 > **$PIAOSHU on Solana** — *IT'S LITERALLY JUST A DOG WIF A TICKET.*
 
-一个复古 Windows 95/98 风格的**纯信息展示站**（`.soul` 形态的演示站）。打开就是一台老式桌面电脑：可以拖动窗口、点开始菜单、读记事本、看工资表、打开 Status.exe 监视面板墙，还有一个 HR 机器人 Barkley 在右下角问你「要不要入职」。
-
-本站**只做展示**——所有数字都来自 `data/*.json`，页面上没有任何「买入」按钮，信息即全部内容。
+静态内容与初始值来自 `data/*.json`，ticker 为模拟实时，非链上数据。正式交付名为 `piaoshu.soul`；`piaoshu.web4` 为旧地址重定向仓库，仅把旧链接带到本站。
 
 ---
 
@@ -12,7 +10,7 @@
 
 piaoshu 是一只在地铁站捡到一张票的**狗**。它决定去上班，并把工资发给持有它的人。这个网站就是它的「桌面」。
 
-- 单文件静态站点，纯 HTML5 + CSS3 + Vanilla JS，**零构建步骤**。
+- 纯静态单页站点（多文件，零构建步骤），纯 HTML5 + CSS3 + Vanilla JS。
 - 复古桌面操作系统体验：可拖拽窗口、开始菜单、任务栏、时钟。
 - **Status.exe 系统监视器**：七块数据面板（网络 / 值班时钟 / 工资 / 代币 / 持币分布 / 路线图 / 活动日志），带实时跳动的 slot、TPS、RPC 延迟折线图。
 - 荒诞打工狗叙事 + 紫色霓虹迷因美学。
@@ -24,6 +22,7 @@ piaoshu 是一只在地铁站捡到一张票的**狗**。它决定去上班，�
 |---|---|
 | > 1024px | 完整桌面：窗口可拖拽、可并排、可最大化 |
 | ≤ 1024px | 窗口宽度收敛，不再硬撑 720px |
+| 769–1023px | 侧栏保持桌面纵向图标列，窗口保留可拖拽浮窗；任务栏文字标签保留，不进入移动端全屏 |
 | ≤ 768px | **窗口全屏堆叠**：一次只显示一个，侧栏变成自适应图标网格，任务栏只留图标 |
 | ≤ 480px | 图标列更窄、字号更小、hero 缩到 96px |
 
@@ -71,12 +70,15 @@ piaoshu.soul/
 │   ├── payroll.json        # 工资表数据源
 │   └── status.json         # 监视器数据源（换它即可改整面墙）
 ├── assets/
-│   ├── icons/              # 16x16 像素图标（17 个）
+│   ├── icons/              # 16x16 像素图标：脚本生成 16 个 + 遗留 rat.png 1 个（未引用）
 │   └── images/
-│       └── piaoshu-hero.png  # 32x32 像素主视觉（垂耳狗）
+│       ├── piaoshu-hero.png      # 32x32 像素主视觉（垂耳狗）
+│       └── piaoshu-hero-256.png  # OG 分享图（主视觉放大版）
 ├── tools/
-│   ├── gen-pixel-icons.py  # 图标生成脚本（无依赖，手写 PNG 编码，支持 --preview）
-│   └── mock-solana-rpc.py  # 本地 mock RPC，离线验证链上分支
+│   ├── gen-pixel-icons.py  # 图标生成脚本（生成 16 个图标 + hero，支持 --preview）
+│   ├── mock-solana-rpc.py  # 本地 mock RPC，离线验证链上分支
+│   ├── kb-test.html        # 键盘可访问性 + 断点回归断言页
+│   └── run-checks.py       # 一键静态检查（JS 语法 / JSON / 断言 / 断点常量）
 ├── DESIGN_SPEC.md
 ├── TECH_SPEC.md
 └── README.md
@@ -86,7 +88,7 @@ piaoshu.soul/
 
 ## 🖼️ 像素图标系统
 
-所有图标都是手绘的像素网格，由 `tools/gen-pixel-icons.py` 生成，**不依赖任何第三方库**——脚本里自带一个 `zlib + struct` 的最小 PNG 编码器。狗的耳朵 / 吻部 / 舌头由几何图元（椭圆 / 矩形 / Bresenham 直线）程序化生成，改形状不用一格一格数。
+在用的图标都是手绘的像素网格，由 `tools/gen-pixel-icons.py` 生成 16 个，**不依赖任何第三方库**——脚本里自带一个 `zlib + struct` 的最小 PNG 编码器。磁盘上另有 1 个遗留 `rat.png`：来自早期老鼠主题草稿，未由脚本生成、页面也未引用，保留仅为历史记录。狗的耳朵 / 吻部 / 舌头由几何图元（椭圆 / 矩形 / Bresenham 直线）程序化生成，改形状不用一格一格数。
 
 ```bash
 # 生成全部图标
@@ -135,11 +137,13 @@ python tools/gen-pixel-icons.py --list
 
 换数据：编辑 `data/status.json`，点面板墙右上角的 `↻ refresh` 即可，无需刷新页面。主窗口首屏的「四格速读」和 Status.exe 用的是同一份数据，`data-stat` 占位自动同步，不会出现两处数字对不上的情况。
 
+**数据口径**：`data/status.json` 是展示源（含 holders 的展示列表与 ticker 初值），`data/payroll.json` 是分红源（工资表行、金额与 tx），两者都是 DEMO 数据。展示与分红各自维护，列表数量或角色文案不必强行一致。
+
 ---
 
 ## 💰 Payroll.xls 数据驱动
 
-工资表不再是写死的 HTML，而是按优先级依次尝试四个数据源，任何一层失败自动落到下一层：
+工资表不再是写死的 HTML，而是按优先级依次尝试四个数据源，任何一层失败自动落到下一层。**分红口径以 `data/payroll.json` 为准，当前为 DEMO：钱包、金额与 tx 都是示例值，不代表真实分红。**
 
 ```
 Solana RPC  →  自定义 HTTP 接口  →  data/payroll.json  →  HTML 里已有的内容
@@ -234,7 +238,7 @@ npx http-server . -p 8080
 
 因为整个站点是纯静态文件，且 `index.html` 位于仓库根目录，无需任何额外配置。
 
-当前线上地址：<https://mirromeme-dot.github.io/piaoshu.soul/>
+演示地址（CA 为占位符）：<https://mirromeme-dot.github.io/piaoshu.soul/>
 
 > 旧地址 <https://mirromeme-dot.github.io/piaoshu.web4/> 也仍然可用：仓库改名后 GitHub Pages 不会自动重定向，所以在旧地址上单独挂了一个重定向仓库 [`mirromeme-dot/piaoshu.web4`](https://github.com/mirromeme-dot/piaoshu.web4)（只有一个 `index.html`，浏览器打开即跳转到本站，hash / query 原样带过去，深链接 `#window-status` 之类的直达不受影响）。
 

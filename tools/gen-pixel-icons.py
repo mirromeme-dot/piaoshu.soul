@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-piaoshu.web4 — pixel icon generator
+piaoshu.soul — pixel icon generator
 -----------------------------------
 No third-party dependencies. Writes 8-bit RGBA PNG files by hand (zlib + struct).
 

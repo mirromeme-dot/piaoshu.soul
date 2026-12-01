@@ -147,11 +147,6 @@
       if (this.clockTimer) clearInterval(this.clockTimer);
       // 每分钟更新一次
       this.clockTimer = setInterval(tick, 60 * 1000);
-    },
-
-    /* 供 app.js 复用的占位提示 */
-    placeholder: function (label) {
-      global.alert(label + ' — coming soon, piaoshu is on lunch break.');
     }
   };
 

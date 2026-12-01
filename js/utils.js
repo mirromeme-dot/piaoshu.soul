@@ -1,42 +1,11 @@
 /* piaoshu.soul — utils.js
- * 通用工具函数：节流/防抖、剪贴板复制、时间格式化等。
+ * 通用工具函数：防抖、剪贴板复制、时间格式化等。
  * 以 IIFE 挂载到 window.Piaoshu 命名空间，避免全局污染。
  */
 (function (global) {
   'use strict';
 
   var Piaoshu = (global.Piaoshu = global.Piaoshu || {});
-
-  /** 节流：在 wait 毫秒内最多执行一次，尾部补执行最后一次。 */
-  function throttle(fn, wait) {
-    var last = 0;
-    var timer = null;
-    var lastArgs = null;
-    var lastCtx = null;
-
-    function invoke() {
-      last = Date.now();
-      timer = null;
-      fn.apply(lastCtx, lastArgs);
-    }
-
-    return function throttled() {
-      var now = Date.now();
-      var remaining = wait - (now - last);
-      lastArgs = arguments;
-      lastCtx = this;
-
-      if (remaining <= 0 || remaining > wait) {
-        if (timer) {
-          clearTimeout(timer);
-          timer = null;
-        }
-        invoke();
-      } else if (!timer) {
-        timer = setTimeout(invoke, remaining);
-      }
-    };
-  }
 
   /** 防抖：在最后一次调用后 wait 毫秒才执行。 */
   function debounce(fn, wait) {
@@ -148,7 +117,6 @@
   };
 
   Piaoshu.utils = {
-    throttle: throttle,
     debounce: debounce,
     copyToClipboard: copyToClipboard,
     formatTime: formatTime,

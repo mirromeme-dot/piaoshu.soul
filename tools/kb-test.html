@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>keyboard a11y test harness</title>
+<link rel="icon" href="data:,">
 <style>
   body { font: 13px monospace; margin: 12px; }
   #frame { width: 1200px; height: 800px; border: 1px solid #888; }
@@ -73,6 +74,38 @@
       btn.focus();
       check('focusin syncs is-focused to window-main',
             main.classList.contains('is-focused') && !status.classList.contains('is-focused'));
+
+      // 9. 断点回归：JS isMobile() 与 body.is-mobile 必须与 responsive.css 的
+      // @media (max-width: 768px) 同口径。767/768 为移动端；
+      // 769/1023/1024 保持桌面浮窗，避免旧的 1023px 规则把平板切成全屏。
+      function checkBreakpoint(width, expectedMobile) {
+        frame.style.width = width + 'px';
+        win.dispatchEvent(new win.Event('resize'));
+        // handleResize 用 150ms debounce，断言页同步执行，直接补调一次拿到即时状态。
+        P.wm.handleResize();
+        void doc.body.offsetWidth;
+
+        var cssMediaMobile = win.matchMedia('(max-width: 768px)').matches;
+        var maxBtn = main.querySelector('.win9x-window__btn--max');
+        var cssRuleMobile = maxBtn ? win.getComputedStyle(maxBtn).display === 'none' : cssMediaMobile;
+        var jsMobile = P.wm.isMobile();
+        var bodyMobile = doc.body.classList.contains('is-mobile');
+
+        check('breakpoint ' + width + 'px CSS media', cssMediaMobile === expectedMobile);
+        check('breakpoint ' + width + 'px CSS rule', cssRuleMobile === expectedMobile);
+        check('breakpoint ' + width + 'px JS isMobile', jsMobile === expectedMobile);
+        check('breakpoint ' + width + 'px body.is-mobile', bodyMobile === expectedMobile);
+        check('breakpoint ' + width + 'px JS/CSS agree',
+              jsMobile === cssMediaMobile && cssMediaMobile === cssRuleMobile && cssRuleMobile === bodyMobile);
+      }
+
+      checkBreakpoint(767, true);
+      checkBreakpoint(768, true);
+      checkBreakpoint(769, false);
+      checkBreakpoint(1023, false);
+      checkBreakpoint(1024, false);
+      frame.style.width = '1200px';
+      win.dispatchEvent(new win.Event('resize'));
 
       log(results.join('\n') + '\n\n' + (results.every(function (r) { return r.charAt(0) === 'P'; })
         ? 'ALL PASS' : 'SOME FAILED'));

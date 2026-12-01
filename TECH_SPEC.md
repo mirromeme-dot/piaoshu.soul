@@ -5,7 +5,7 @@
 - **框架**：纯静态 HTML5 + CSS3 + Vanilla JavaScript（无需构建步骤，便于直接部署到 GitHub Pages）。
 - **样式**：原生 CSS 变量 + 少量关键帧动画。
 - **字体**：Google Fonts CDN（Press Start 2P、VT323）。
-- **图标**：自绘像素 PNG（16×16 / 32×32），由仓库内脚本生成，不依赖外部图标库。
+- **图标**：自绘像素 PNG（16×16 / 32×32）；脚本生成 16 个图标，磁盘另有 1 个遗留 `rat.png` 未引用、未由脚本生成，不依赖外部图标库。
 - **数据**：静态 JSON + `fetch`，无后端。
 - **部署**：GitHub Pages（通过仓库 Settings > Pages 开启）。
 
@@ -34,13 +34,16 @@ piaoshu.soul/
 │   ├── payroll.json            # 分红数据源
 │   └── status.json             # 监视器数据源（面板墙全部内容）
 ├── assets/
-│   ├── icons/                  # 17 个 16x16 像素图标
+│   ├── icons/                  # 脚本生成 16 个 16x16 图标 + 遗留 rat.png 1 个（未引用）
 │   └── images/
-│       └── piaoshu-hero.png    # 32x32 主视觉
+│       ├── piaoshu-hero.png    # 32x32 主视觉
+│       └── piaoshu-hero-256.png # OG 分享图（主视觉放大版）
 ├── tools/
 │   ├── gen-pixel-icons.py      # 图标生成脚本（零依赖，--preview 出拼版图）
 │   ├── icon-preview.png        # 拼版预览图（生成产物，便于 review）
-│   └── mock-solana-rpc.py      # 本地 mock RPC，离线验证链上分支
+│   ├── mock-solana-rpc.py      # 本地 mock RPC，离线验证链上分支
+│   ├── kb-test.html            # 键盘可访问性 + 768px 断点回归断言页
+│   └── run-checks.py           # 一键静态检查（JS / JSON / 断言 / 断点）
 ├── DESIGN_SPEC.md
 ├── TECH_SPEC.md
 └── README.md
@@ -115,12 +118,15 @@ reset → variables → win9x → desktop → windows → status → pixel-icons
 | 断点 | 行为 |
 |---|---|
 | `> 1024px` | 完整桌面，窗口可拖拽 / 并排 / 最大化 |
-| `≤ 1024px` | 窗口宽度收敛到 `calc(100vw - 32px)`；Status 面板墙 4 列退 2 列 |
+| `≤ 1024px` | 窗口宽度收敛到 `calc(100vw - 32px)` |
+| `769–1023px` | 侧栏保持纵向图标列；窗口保留浮窗与拖拽；`body.is-mobile` 不添加，JS 仍按桌面处理 |
+| `≤ 1000px` | Status 面板墙 4 列退 2 列 |
 | `≤ 768px` | 窗口全屏堆叠；侧栏变自适应图标网格；任务栏只留图标；Barkley 层级压到窗口层之下 |
+| `≤ 720px` | Status 面板墙 2 列退 1 列 |
 | `≤ 480px` | 图标列更窄、字号更小、hero 缩到 96px |
 | `hover: none` | 取消 hover 态，改用 `:active` 反馈，避免触摸设备"粘住" |
 
-**JS 断点必须与 CSS 对齐**：`js/windows.js` 的 `MOBILE_BREAKPOINT = 768` 与 `responsive.css` 的 `max-width: 768px` 一致。若不一致，768–1024 区间会出现「CSS 还是桌面布局、JS 却按移动端跳过居中」的错位。
+**JS 断点必须与 CSS 对齐**：`js/windows.js` 的 `MOBILE_BREAKPOINT = 768` 与 `responsive.css` 的 `max-width: 768px` 一致。若不一致，769–1023 区间会出现「CSS 还是桌面布局、JS 却按移动端处理」的错位。
 
 侧栏网格用 `repeat(auto-fill, minmax(104px, 1fr))` 而非固定列数，任何宽度都不会溢出。
 
@@ -133,6 +139,7 @@ reset → variables → win9x → desktop → windows → status → pixel-icons
 
 ### 3.10 深链接
 - `index.html#window-payroll` 可直接打开指定窗口。
+- `#payroll` 等价于 `#window-payroll`。
 - 只匹配真实存在的 `.win9x-window`，`#buy` 之类的锚点不受影响。
 
 ## 4. 依赖
@@ -145,7 +152,7 @@ reset → variables → win9x → desktop → windows → status → pixel-icons
 1. 本地直接用浏览器打开 `index.html` 预览（`fetch` 需要 HTTP，数据表格建议用服务器方式）。
 2. GitHub Pages：仓库 Settings > Pages > Source: Deploy from a branch > main / root。
 3. 域名绑定：在仓库 Settings > Pages > Custom domain 添加域名，并配置 DNS。
-4. 当前线上地址：https://mirromeme-dot.github.io/piaoshu.soul/
+4. 演示地址（CA 为占位符）：https://mirromeme-dot.github.io/piaoshu.soul/
 
 > `.soul` / `.web4` 均不是真实 TLD（品牌口径），正式上线前需换用可注册域名。
 

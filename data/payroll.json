@@ -7,7 +7,7 @@
     "currency": "SOL",
     "network": "solana",
     "source": "local",
-    "note": "Replace this file (or point PAYROLL_SOURCE at a live endpoint) to feed real distribution data."
+    "note": "DEMO: 钱包、金额与 tx 均为示例，不代表真实分红；分红口径见 data/payroll.json。替换本文件或接入真实数据源后方为真实数据。"
   },
   "holders": [
     {
