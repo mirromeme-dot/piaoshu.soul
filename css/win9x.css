@@ -1,0 +1,350 @@
+/* =====================================================================
+   win9x.css — 可复用 Windows 95/98 经典组件
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   窗口外壳
+   --------------------------------------------------------------------- */
+.win9x-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  background: var(--win-gray);
+  padding: 3px;
+  border: var(--border-outline);
+  box-shadow: var(--bevel-window), var(--window-shadow);
+  color: var(--text-dark);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  z-index: var(--z-windows);
+  animation: win-appear var(--t-base) var(--ease-out-back) both;
+}
+
+@keyframes win-appear {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.win9x-window__inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--win-gray);
+  border: 1px solid var(--win-light);
+  border-right-color: var(--win-dark);
+  border-bottom-color: var(--win-dark);
+}
+
+.win9x-window.is-focused {
+  box-shadow: var(--bevel-window), var(--window-shadow), 0 0 0 1px rgba(139, 61, 255, 0.5);
+  z-index: calc(var(--z-windows) + 10);
+}
+
+.win9x-window.is-dragging {
+  box-shadow: var(--bevel-window), 10px 10px 0 rgba(0, 0, 0, 0.6);
+  cursor: grabbing;
+}
+
+.win9x-window.is-minimized,
+.win9x-window.is-closed,
+.win9x-window[hidden] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------
+   标题栏
+   --------------------------------------------------------------------- */
+.win9x-window__titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--titlebar-h);
+  padding: 0 2px 0 3px;
+  background: linear-gradient(90deg, var(--titlebar-active-start) 0%, var(--titlebar-active-end) 100%);
+  cursor: grab;
+}
+
+.win9x-window__titlebar--gradient {
+  background: linear-gradient(90deg, var(--accent-pink) 0%, var(--accent-purple) 55%, var(--accent-cyan) 100%);
+}
+
+.win9x-window__titlebar:active {
+  cursor: grabbing;
+}
+
+.win9x-window:not(.is-focused) .win9x-window__titlebar {
+  background: linear-gradient(90deg, var(--titlebar-inactive-start) 0%, var(--titlebar-inactive-end) 100%);
+}
+
+.win9x-window__icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.4));
+}
+
+.win9x-window__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-light);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.win9x-window__controls {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.win9x-window__btn {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 15px;
+  padding: 0;
+  background: var(--win-gray);
+  color: var(--text-dark);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  border: var(--border-outline);
+  box-shadow: var(--bevel-raised);
+  cursor: pointer;
+}
+
+.win9x-window__btn:hover {
+  background: var(--win-gray-light);
+}
+
+.win9x-window__btn:active {
+  box-shadow: var(--bevel-pressed);
+  padding-top: 1px;
+  padding-left: 1px;
+}
+
+.win9x-window__btn--min {
+  padding-bottom: 4px;
+  line-height: 0.8;
+}
+
+.win9x-window__btn--max.is-maximized {
+  box-shadow: var(--bevel-pressed);
+}
+
+.win9x-window__btn--close:hover {
+  background: #f04444;
+  color: var(--win-light);
+}
+
+/* ---------------------------------------------------------------------
+   内容区
+   --------------------------------------------------------------------- */
+.win9x-window__content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--win-gray);
+  border-top: 1px solid var(--win-dark);
+}
+
+/* ---------------------------------------------------------------------
+   按钮
+   --------------------------------------------------------------------- */
+.win9x-button,
+.win9x-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 26px;
+  padding: 3px 12px;
+  background: var(--win-gray);
+  color: var(--text-dark);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  border: var(--border-outline);
+  box-shadow: var(--bevel-raised);
+  cursor: pointer;
+  transition: box-shadow var(--t-fast) ease, background var(--t-fast) ease;
+}
+
+.win9x-button:hover,
+.win9x-btn:hover {
+  background: var(--win-gray-light);
+}
+
+.win9x-button:active,
+.win9x-button.is-active,
+.win9x-btn:active,
+.win9x-btn.is-active {
+  box-shadow: var(--bevel-pressed);
+  padding-top: 4px;
+  padding-bottom: 2px;
+}
+
+.win9x-button:focus-visible,
+.win9x-btn:focus-visible {
+  outline: 1px dotted var(--text-dark);
+  outline-offset: -4px;
+}
+
+.win9x-button--primary,
+.win9x-btn--primary {
+  background: var(--accent-purple);
+  color: var(--win-light);
+  font-weight: 700;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.win9x-button--primary:hover,
+.win9x-btn--primary:hover {
+  background: #9d5bff;
+  box-shadow: var(--bevel-raised), var(--neon-glow-purple);
+}
+
+.win9x-button--primary:active,
+.win9x-button--primary.is-active,
+.win9x-btn--primary:active,
+.win9x-btn--primary.is-active {
+  background: #6c2bc7;
+  box-shadow: var(--bevel-pressed);
+}
+
+.win9x-button.is-copied,
+.win9x-btn.is-copied {
+  background: var(--accent-cyan);
+  color: var(--text-dark);
+  animation: copied-shake 0.36s ease;
+}
+
+@keyframes copied-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+
+/* ---------------------------------------------------------------------
+   输入框
+   --------------------------------------------------------------------- */
+.win9x-input,
+.ca-box__input {
+  width: 100%;
+  padding: 4px 6px;
+  background: var(--win-light);
+  color: var(--text-dark);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: var(--border-outline);
+  box-shadow: var(--bevel-inset);
+}
+
+.win9x-input::placeholder,
+.ca-box__input::placeholder {
+  color: #8a8a8a;
+}
+
+.win9x-input:focus,
+.ca-box__input:focus {
+  outline: none;
+  box-shadow: var(--bevel-inset), 0 0 0 1px var(--accent-purple);
+}
+
+/* ---------------------------------------------------------------------
+   状态栏
+   --------------------------------------------------------------------- */
+.win9x-status-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 3px var(--space-2);
+  background: var(--win-gray);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--text-dark);
+  border-top: 1px solid var(--win-light);
+  box-shadow: inset 0 1px 0 var(--win-dark);
+}
+
+.win9x-status-bar__item {
+  padding: 1px 6px;
+  border: var(--border-outline);
+  box-shadow: var(--bevel-inset);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win9x-status-bar__item--right {
+  margin-left: auto;
+}
+
+/* ---------------------------------------------------------------------
+   状态灯（呼吸脉冲）
+   --------------------------------------------------------------------- */
+.win9x-status-bar__dot,
+.statusbar__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-1);
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: var(--neon-glow-cyan);
+  vertical-align: middle;
+  animation: light-pulse 1.8s ease-in-out infinite;
+}
+
+.win9x-status-bar__dot--live,
+.statusbar__dot--live {
+  background: #2ecc71;
+  box-shadow: 0 0 6px #2ecc71;
+}
+
+@keyframes light-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+/* ---------------------------------------------------------------------
+   通用霓虹文字
+   --------------------------------------------------------------------- */
+.win9x-neon {
+  color: var(--accent-cyan);
+  text-shadow: var(--neon-glow-cyan);
+}
+
+.win9x-neon--pink {
+  color: var(--accent-pink);
+  text-shadow: var(--neon-glow-pink);
+}
+
+/* ---------------------------------------------------------------------
+   抖动动画（复制成功 feedback）
+   --------------------------------------------------------------------- */
+.shake {
+  animation: shake 0.36s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}

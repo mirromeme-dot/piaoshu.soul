@@ -1,0 +1,588 @@
+/* =====================================================================
+   windows.css — 各窗口具体外观
+   ===================================================================== */
+
+/* =====================================================================
+   1. 主窗口 Piaoshu.exe (#window-main)
+   ===================================================================== */
+#window-main {
+  width: 720px;
+  max-width: calc(100vw - 48px);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#window-main.is-focused {
+  box-shadow:
+    var(--bevel-window),
+    var(--window-shadow),
+    0 0 0 1px rgba(139, 61, 255, 0.6),
+    0 0 40px rgba(139, 61, 255, 0.35);
+}
+
+#window-main.is-dragging {
+  transform: none;
+}
+
+#window-main .win9x-window__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: linear-gradient(180deg, var(--bg-purple) 0%, var(--bg-deep) 100%);
+  color: var(--text-light);
+  overflow: auto;
+}
+
+.main-window__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: 6px 10px;
+  background: var(--text-dark);
+  color: var(--accent-cyan);
+  font-family: var(--font-pixel-ui);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  border: var(--border-outline);
+  box-shadow: var(--bevel-inset);
+}
+
+.main-window__hero {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-5);
+}
+
+.main-window__intro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.main-window__avatar {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  background: var(--bg-deep);
+  border: 2px solid var(--accent-purple);
+  box-shadow: var(--neon-glow-purple);
+  image-rendering: pixelated;
+}
+
+.main-window__subtitle {
+  font-family: var(--font-pixel-ui);
+  font-size: 18px;
+  color: var(--accent-cyan);
+  text-shadow: var(--neon-glow-cyan);
+}
+
+.main-window__title {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, var(--accent-pink), var(--accent-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgba(255, 0, 212, 0.5));
+}
+
+.main-window__slogan {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  color: var(--accent-pink);
+  text-shadow: var(--neon-glow-pink);
+}
+
+.main-window__tagline {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-light);
+  opacity: 0.86;
+}
+
+.main-window__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.main-window__actions .win9x-button {
+  flex: 1 1 auto;
+  min-width: 110px;
+}
+
+.main-window__art {
+  flex: 0 0 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--bg-deep);
+  border: 2px solid var(--win-dark);
+  box-shadow: var(--bevel-inset);
+}
+
+.hero-image__placeholder {
+  font-size: 80px;
+  line-height: 1;
+  filter: drop-shadow(0 0 18px var(--accent-purple));
+}
+
+.hero-image__caption {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  font-family: var(--font-pixel-ui);
+  font-size: 10px;
+  color: var(--accent-cyan);
+  text-align: center;
+  text-shadow: 0 0 6px var(--accent-cyan);
+}
+
+/* CA 复制框 */
+.ca-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+.ca-box__label {
+  font-family: var(--font-pixel-ui);
+  font-size: 14px;
+  color: var(--accent-cyan);
+}
+
+.ca-box__row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.ca-box__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ca-box__copy {
+  flex-shrink: 0;
+}
+
+/* =====================================================================
+   2. 记事本 About.txt (#window-about)
+   ===================================================================== */
+#window-about {
+  width: 520px;
+  max-width: calc(100vw - 48px);
+}
+
+#window-about .win9x-window__content {
+  display: flex;
+  flex-direction: column;
+  background: var(--win-light);
+  color: var(--text-dark);
+  padding: 0;
+}
+
+.menubar {
+  display: flex;
+  gap: 2px;
+  padding: 1px 2px;
+  background: var(--win-gray);
+  border-bottom: 1px solid var(--win-dark);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--text-dark);
+}
+
+.menubar__item {
+  padding: 2px 8px;
+  cursor: default;
+  background: transparent;
+  border: none;
+  font: inherit;
+  color: inherit;
+}
+
+.menubar__item:hover {
+  background: var(--select-blue);
+  color: var(--win-light);
+}
+
+.notepad__text {
+  flex: 1;
+  min-height: 220px;
+  max-height: 50vh;
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--win-light);
+  color: var(--text-dark);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border: 2px solid;
+  border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+  margin: 2px;
+}
+
+#window-about .win9x-status-bar {
+  justify-content: flex-end;
+}
+
+/* =====================================================================
+   3. 表格 Payroll.xls (#window-payroll)
+   ===================================================================== */
+#window-payroll {
+  width: 560px;
+  max-width: calc(100vw - 48px);
+}
+
+#window-payroll .win9x-window__content {
+  display: flex;
+  flex-direction: column;
+  background: var(--win-light);
+  color: var(--text-dark);
+  padding: 0;
+}
+
+.excel__header {
+  display: flex;
+  gap: var(--space-2);
+  padding: 3px 6px;
+  background: var(--win-gray);
+  border-bottom: 1px solid var(--win-dark);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dark);
+}
+
+.excel__cell-name {
+  padding: 1px 6px;
+  border: var(--border-outline);
+  box-shadow: var(--bevel-inset);
+  background: var(--win-light);
+}
+
+.excel__fx {
+  color: var(--accent-purple);
+  font-weight: 700;
+}
+
+.excel__formula {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.excel__table-wrap {
+  flex: 1;
+  min-height: 180px;
+  max-height: 46vh;
+  overflow: auto;
+  padding: 2px;
+}
+
+.excel__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.excel__row--head .excel__cell {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #1f7a3d;
+  color: var(--win-light);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-color: #145a2b;
+}
+
+.excel__cell {
+  padding: 5px 8px;
+  border: 1px solid #b7c9bb;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.excel__row:nth-child(even) {
+  background: #eef6ef;
+}
+
+.excel__row:hover {
+  background: #d7efdc;
+}
+
+.excel__row--total {
+  background: #cfe9d6;
+  font-weight: 700;
+}
+
+.excel__row--total .excel__cell {
+  border-top: 2px solid #1f7a3d;
+}
+
+/* =====================================================================
+   4. 文档 Onboarding.doc (#window-onboarding)
+   ===================================================================== */
+#window-onboarding {
+  width: 500px;
+  max-width: calc(100vw - 48px);
+}
+
+#window-onboarding .win9x-window__content {
+  display: flex;
+  flex-direction: column;
+  background: var(--win-gray);
+  overflow: auto;
+  padding: 0;
+}
+
+.word__page {
+  max-height: 56vh;
+  overflow: auto;
+  margin: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  background: var(--win-light);
+  color: #1a1a1a;
+  border: 1px solid var(--win-dark);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.word__title {
+  margin-bottom: var(--space-3);
+  font-size: 22px;
+  border-bottom: 2px solid var(--text-dark);
+  padding-bottom: var(--space-1);
+}
+
+.word__subtitle {
+  font-style: italic;
+  margin-bottom: var(--space-4);
+  color: #555;
+}
+
+.word__steps {
+  margin: 0 0 var(--space-3) var(--space-4);
+  padding-left: var(--space-3);
+  list-style: decimal;
+}
+
+.word__step {
+  margin-bottom: var(--space-3);
+}
+
+.word__step strong {
+  color: #5a1a9a;
+}
+
+.word__step p {
+  margin-top: var(--space-1);
+}
+
+.word__fineprint {
+  font-size: 12px;
+  color: #666;
+}
+
+/* =====================================================================
+   5. Barkley 聊天弹窗 (#barkley)
+   ===================================================================== */
+#barkley {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--taskbar-h) + var(--space-3));
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  z-index: var(--z-barkley);
+  background: #fff8b0;
+  border: 2px solid var(--text-dark);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  color: var(--text-dark);
+  font-family: var(--font-ui);
+  animation: barkley-in 0.4s var(--ease-out-back) 1s both;
+}
+
+@keyframes barkley-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#barkley.is-hidden,
+#barkley[hidden] {
+  display: none !important;
+}
+
+.barkley__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 8px;
+  background: #ffd23f;
+  border-bottom: 2px solid var(--text-dark);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: grab;
+}
+
+.barkley__header:active {
+  cursor: grabbing;
+}
+
+.barkley__avatar {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  background: var(--bg-deep);
+  border: 1px solid var(--accent-purple);
+  border-radius: 50%;
+  box-shadow: var(--neon-glow-purple);
+}
+
+.barkley__name {
+  flex: 1;
+}
+
+.barkley__meta {
+  font-size: 10px;
+  opacity: 0.7;
+  font-weight: 400;
+}
+
+.barkley__close {
+  width: 18px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  background: #f04444;
+  color: var(--win-light);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--text-dark);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.barkley__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  max-height: 320px;
+  overflow: auto;
+}
+
+.barkley__bubble {
+  padding: var(--space-2) var(--space-3);
+  background: var(--win-light);
+  border: 2px solid var(--text-dark);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.barkley__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.barkley__actions .win9x-button {
+  flex: 1 1 auto;
+  min-width: 80px;
+  min-height: 22px;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+/* ---------------------------------------------------------------------
+   响应式微调
+   --------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .main-window__hero {
+    flex-direction: column;
+  }
+
+  .main-window__art {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .hero-image {
+    aspect-ratio: 16 / 7;
+  }
+
+  .hero-image__placeholder {
+    font-size: 48px;
+  }
+
+  #barkley {
+    right: 8px;
+    bottom: calc(var(--taskbar-h) + 8px);
+    width: 240px;
+  }
+
+  .word__page,
+  .notepad__text,
+  .excel__table-wrap {
+    max-height: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #window-main .win9x-window__content {
+    padding: var(--space-3);
+  }
+
+  .main-window__title {
+    font-size: 16px;
+  }
+
+  .main-window__slogan {
+    font-size: 9px;
+  }
+
+  .main-window__actions .win9x-button {
+    min-width: 100%;
+  }
+
+  #barkley {
+    display: none;
+  }
+}
