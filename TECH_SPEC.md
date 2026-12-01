@@ -35,7 +35,9 @@ piaoshu.web4/
 │   └── images/
 │       └── piaoshu-hero.png    # 32x32 主视觉
 ├── tools/
-│   └── gen-pixel-icons.py      # 图标生成脚本（零依赖）
+│   ├── gen-pixel-icons.py      # 图标生成脚本（零依赖，--preview 出拼版图）
+│   ├── icon-preview.png        # 拼版预览图（生成产物，便于 review）
+│   └── mock-solana-rpc.py      # 本地 mock RPC，离线验证链上分支
 ├── DESIGN_SPEC.md
 ├── TECH_SPEC.md
 └── README.md
@@ -75,14 +77,27 @@ reset → variables → win9x → desktop → windows → pixel-icons → respon
 - 源图 16×16（主视觉 32×32），CSS 尺寸只取整数倍，配合 `image-rendering: pixelated`。
 - 生成脚本 `tools/gen-pixel-icons.py` 用字符网格描述图案，内置最小 PNG 编码器（`zlib` + `struct`），无第三方依赖。
 - 网格宽度不一致会抛异常，防止静默生成歪图。
+- `--preview` 输出拼版预览图（每格带网格线，便于判断 16×16 轮廓）；`--preview-only` 只重建预览；`--scale` / `--cols` / `--no-hero` 控制版式。
 - 任务栏按钮图标由 `WindowManager` 从标题栏 `<img src>` 读取，不再依赖 `textContent`。
 
 ### 3.6 数据驱动渲染
-- `js/payroll.js` 暴露 `Piaoshu.Payroll`，`init()` 时读取 `data/payroll.json`。
-- **三级降级**：`REMOTE_SOURCE`（可配置）→ 本地 JSON → 保留 HTML 已有内容。
+- `js/payroll.js` 暴露 `Piaoshu.Payroll`，`init()` 时按优先级尝试数据源：
+
+  ```
+  Solana RPC → REMOTE_SOURCE → data/payroll.json → 保留 HTML 已有内容
+  ```
+
+- 链上分支：
+  1. `getTokenSupply` 拿总供应量
+  2. `getTokenLargestAccounts` 拿前 N 大 token account
+  3. `getMultipleAccounts(encoding: base64)` 解析 owner —— SPL Token account 布局为 `mint[0..32] owner[32..64] amount[64..72]`，取 owner 后 base58 编码成钱包地址
+  4. 按 `uiAmount / totalSupply` 折算 `poolSol` 的分摊
+- 每次 RPC 带 `AbortController` 超时（默认 8s），任何一层抛错自动降级。
 - 全部用 DOM API 逐节点构建，文本一律 `textContent`，避免外部数据注入 HTML。
 - 合计、`=SUM(D2:Dn)`、状态栏 `Sum` 由数据推导，页面不写死任何数字。
 - 排序：点击表头切换升降序，空值永远沉底（不随方向翻转）。
+- 长钱包地址截断为 `So11…1112`，完整值放 `title`，避免表格被撑破。
+- 离线验证：`tools/mock-solana-rpc.py` 提供符合真实响应格式的本地 RPC，owner 用真实 base58 地址解码的字节，可端到端验证 bs58 实现。
 
 ### 3.7 响应式断点
 

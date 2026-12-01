@@ -477,6 +477,13 @@
 }
 
 /* 有钱包 tx 可悬停的行给一点提示 */
+.excel__cell--wallet {
+  /* 链上地址 44 字符，必须限宽 + 省略号，否则会把表格撑到窗口外 */
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .excel__cell--wallet.has-tx {
   cursor: help;
   text-decoration: underline dotted rgba(31, 122, 61, 0.6);

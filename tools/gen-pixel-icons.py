@@ -8,9 +8,24 @@ Each icon is declared as a character grid. Characters map to palette entries.
 Grids are validated for width/height, so a typo fails loudly instead of
 silently producing a skewed sprite.
 
-Usage:  python tools/gen-pixel-icons.py
+Usage
+-----
+    python tools/gen-pixel-icons.py
+        Write every icon to assets/icons/ and the hero to assets/images/.
+
+    python tools/gen-pixel-icons.py --preview
+        Also write a contact sheet (tools/icon-preview.png) showing every
+        icon scaled up on one canvas, so you can eyeball the whole set
+        without opening each 16x16 file individually.
+
+    python tools/gen-pixel-icons.py --preview-only --scale 12 --cols 4
+        Only rebuild the contact sheet, bigger cells, 4 per row.
+
+    python tools/gen-pixel-icons.py --list
+        Print the icon inventory and exit.
 """
 
+import argparse
 import os
 import struct
 import zlib
@@ -18,6 +33,8 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICON_DIR = os.path.join(ROOT, "assets", "icons")
 IMAGE_DIR = os.path.join(ROOT, "assets", "images")
+TOOLS_DIR = os.path.join(ROOT, "tools")
+DEFAULT_PREVIEW = os.path.join(TOOLS_DIR, "icon-preview.png")
 
 # ---------------------------------------------------------------- palette ----
 PALETTE = {
@@ -41,45 +58,115 @@ PALETTE = {
 
 
 # ------------------------------------------------------------------- png -----
-def write_png(path, grid, scale=1):
-    """Render a character grid to an RGBA PNG, scaled up with nearest-neighbour."""
-    height = len(grid)
+def validate(grid, label):
+    """Every row must be the same width, and every char must be in the palette."""
+    if not grid:
+        raise ValueError("%s: empty grid" % label)
     width = len(grid[0])
-
     for y, row in enumerate(grid):
         if len(row) != width:
             raise ValueError(
                 "%s: row %d has %d chars, expected %d\n  %r"
-                % (os.path.basename(path), y, len(row), width, row)
+                % (label, y, len(row), width, row)
             )
-
-    out_w, out_h = width * scale, height * scale
-    raw = bytearray()
-    for y in range(height):
-        row = grid[y]
-        line = bytearray()
-        for x in range(width):
-            ch = row[x]
+        for x, ch in enumerate(row):
             if ch not in PALETTE:
                 raise ValueError("%s: unknown palette char %r at (%d,%d)"
-                                 % (os.path.basename(path), ch, x, y))
-            line.extend(PALETTE[ch] * scale)
-        for _ in range(scale):
-            raw.append(0)          # filter type 0 (None)
-            raw.extend(line)
+                                 % (label, ch, x, y))
+    return width, len(grid)
+
+
+def encode_png(path, pixels, width, height):
+    """pixels: list of rows, each row a list of (r,g,b,a) tuples."""
+    raw = bytearray()
+    for row in pixels:
+        raw.append(0)              # filter type 0 (None)
+        for px in row:
+            raw.extend(px)
 
     def chunk(tag, data):
         return (struct.pack(">I", len(data)) + tag + data
                 + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
 
     png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", out_w, out_h, 8, 6, 0, 0, 0))
+    png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
     png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
     png += chunk(b"IEND", b"")
 
     with open(path, "wb") as fh:
         fh.write(png)
-    return out_w, out_h, len(png)
+    return width, height, len(png)
+
+
+def write_png(path, grid, scale=1):
+    """Render a character grid to an RGBA PNG, scaled up with nearest-neighbour."""
+    label = os.path.basename(path)
+    width, height = validate(grid, label)
+
+    out_w, out_h = width * scale, height * scale
+    pixels = []
+    for row in grid:
+        line = []
+        for ch in row:
+            line.extend([PALETTE[ch]] * scale)
+        for _ in range(scale):
+            pixels.append(line)
+
+    return encode_png(path, pixels, out_w, out_h)
+
+
+def write_preview(path, icons, hero=None, scale=8, cols=6, pad=10,
+                  bg=(24, 4, 36, 255), grid=(52, 16, 78, 255)):
+    """
+    Contact sheet: every icon scaled up and laid out on one canvas.
+
+    Each cell gets a faint grid square behind it so you can judge the 16x16
+    silhouette — a sprite that reads well on a busy background may turn to
+    mush once you see its actual footprint.
+    """
+    names = sorted(icons)
+    cell = 16 * scale
+    rows = (len(names) + cols - 1) // cols
+
+    hero_scale = max(1, scale // 2)
+    hero_size = 32 * hero_scale if hero else 0
+
+    width = cols * (cell + pad) + pad
+    height = rows * (cell + pad) + pad + (hero_size + pad if hero else 0)
+
+    canvas = [[bg] * width for _ in range(height)]
+
+    def blit(grid_rows, ox, oy, s, draw_grid=True):
+        gw = len(grid_rows[0])
+        gh = len(grid_rows)
+        if draw_grid:
+            for y in range(gh * s):
+                for x in range(gw * s):
+                    if (x // s) % 4 == 0 or (y // s) % 4 == 0:
+                        py, px = oy + y, ox + x
+                        if 0 <= py < height and 0 <= px < width:
+                            canvas[py][px] = grid
+        for y, row in enumerate(grid_rows):
+            for x, ch in enumerate(row):
+                color = PALETTE[ch]
+                if color[3] == 0:
+                    continue
+                for dy in range(s):
+                    for dx in range(s):
+                        py, px = oy + y * s + dy, ox + x * s + dx
+                        if 0 <= py < height and 0 <= px < width:
+                            canvas[py][px] = color
+
+    for i, name in enumerate(names):
+        ox = pad + (i % cols) * (cell + pad)
+        oy = pad + (i // cols) * (cell + pad)
+        blit(icons[name], ox, oy, scale)
+
+    if hero:
+        hy = pad + rows * (cell + pad)
+        blit(hero, pad, hy, hero_scale, draw_grid=False)
+
+    return encode_png(path, canvas, width, height)
 
 
 # ----------------------------------------------------------------- icons -----
@@ -424,7 +511,7 @@ HERO = [
 ]
 
 
-def main():
+def build_icons():
     os.makedirs(ICON_DIR, exist_ok=True)
     os.makedirs(IMAGE_DIR, exist_ok=True)
 
@@ -433,14 +520,70 @@ def main():
         path = os.path.join(ICON_DIR, name + ".png")
         w, h, size = write_png(path, grid, scale=1)
         total += size
-        print("  %-12s %2dx%-2d  %5d B" % (name + ".png", w, h, size))
+        print("  %-16s %2dx%-2d  %5d B" % (name + ".png", w, h, size))
 
     path = os.path.join(IMAGE_DIR, "piaoshu-hero.png")
     w, h, size = write_png(path, HERO, scale=1)
     total += size
-    print("  %-12s %2dx%-2d  %5d B" % ("piaoshu-hero.png", w, h, size))
+    print("  %-16s %2dx%-2d  %5d B" % ("piaoshu-hero.png", w, h, size))
 
     print("\n%d files, %.1f KB total" % (len(ICONS) + 1, total / 1024.0))
+    return total
+
+
+def build_preview(path, scale, cols, include_hero):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    w, h, size = write_preview(
+        path,
+        ICONS,
+        hero=HERO if include_hero else None,
+        scale=scale,
+        cols=cols,
+    )
+    rel = os.path.relpath(path, ROOT)
+    print("\npreview -> %s  (%dx%d, %d cells, %.1f KB)"
+          % (rel, w, h, len(ICONS), size / 1024.0))
+    return path
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Generate piaoshu.web4 pixel icons.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__,
+    )
+    parser.add_argument("--preview", nargs="?", const=DEFAULT_PREVIEW,
+                        metavar="PATH",
+                        help="also write a contact sheet (default: tools/icon-preview.png)")
+    parser.add_argument("--preview-only", action="store_true",
+                        help="skip writing the individual icons, only build the sheet")
+    parser.add_argument("--scale", type=int, default=8,
+                        help="preview magnification per source pixel (default: 8)")
+    parser.add_argument("--cols", type=int, default=6,
+                        help="icons per preview row (default: 6)")
+    parser.add_argument("--no-hero", action="store_true",
+                        help="leave the 32x32 hero out of the contact sheet")
+    parser.add_argument("--list", action="store_true",
+                        help="print the icon inventory and exit")
+    args = parser.parse_args()
+
+    if args.list:
+        print("%d icons + hero" % len(ICONS))
+        for name in sorted(ICONS):
+            w, h = validate(ICONS[name], name)
+            print("  %-16s %dx%d" % (name, w, h))
+        print("  %-16s %dx%d" % ("piaoshu-hero", len(HERO[0]), len(HERO)))
+        return
+
+    want_preview = args.preview is not None or args.preview_only
+
+    if not args.preview_only:
+        build_icons()
+
+    if want_preview:
+        path = args.preview if args.preview is not None else DEFAULT_PREVIEW
+        build_preview(os.path.abspath(path), args.scale, args.cols,
+                      not args.no_hero)
 
 
 if __name__ == "__main__":

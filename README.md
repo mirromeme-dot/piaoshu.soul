@@ -69,7 +69,8 @@ piaoshu.web4/
 │   └── images/
 │       └── piaoshu-hero.png  # 32x32 像素主视觉
 ├── tools/
-│   └── gen-pixel-icons.py  # 图标生成脚本（无依赖，手写 PNG 编码）
+│   ├── gen-pixel-icons.py  # 图标生成脚本（无依赖，手写 PNG 编码，支持 --preview）
+│   └── mock-solana-rpc.py  # 本地 mock RPC，离线验证链上分支
 ├── DESIGN_SPEC.md
 ├── TECH_SPEC.md
 └── README.md
@@ -82,8 +83,20 @@ piaoshu.web4/
 所有图标都是手绘的像素网格，由 `tools/gen-pixel-icons.py` 生成，**不依赖任何第三方库**——脚本里自带一个 `zlib + struct` 的最小 PNG 编码器。
 
 ```bash
+# 生成全部图标
 python tools/gen-pixel-icons.py
+
+# 顺便输出一张拼版预览图（tools/icon-preview.png）
+python tools/gen-pixel-icons.py --preview
+
+# 只重建预览图，不覆盖图标文件
+python tools/gen-pixel-icons.py --preview-only --scale 12 --cols 4
+
+# 看图标清单
+python tools/gen-pixel-icons.py --list
 ```
+
+`--preview` 会把所有图标放大 8 倍铺在一张图上，每个格子背后有淡淡的网格线，方便直接判断 16×16 的实际轮廓——省掉逐个打开小图看的麻烦。
 
 源图统一 16×16 逻辑像素（主视觉 32×32），因此 CSS 尺寸必须取整数倍，才能让 `image-rendering: pixelated` 得到干净的方块放大：
 
@@ -100,7 +113,39 @@ python tools/gen-pixel-icons.py
 
 ## 📊 Payroll.xls 数据驱动
 
-工资表不再是写死的 HTML，而是从 `data/payroll.json` 读取后渲染：
+工资表不再是写死的 HTML，而是按优先级依次尝试四个数据源，任何一层失败自动落到下一层：
+
+```
+Solana RPC  →  自定义 HTTP 接口  →  data/payroll.json  →  HTML 里已有的内容
+```
+
+### 接到链上真实持币
+
+打开 `js/payroll.js`，改三行：
+
+```js
+var SOLANA = {
+  rpc: 'https://api.mainnet-beta.solana.com',  // 公共节点有限流，生产建议换自己的
+  mint: '<你的 $PIAOSHU mint 地址>',            // 填了才会启用链上查询
+  poolSol: 50,                                  // 本期要分的 SOL 总量
+  limit: 20,
+  resolveOwners: true,
+  timeoutMs: 8000
+};
+```
+
+填完之后，表格会自动变成：查 `getTokenSupply` 拿总量 → 查 `getTokenLargestAccounts` 拿前 N 大持币账户 → 查 `getMultipleAccounts` 解析出真实钱包地址（SPL Token account 的 owner 在 offset 32..64，用 base58 编码回来）→ 按持币占比折算每人应得的 SOL。
+
+`mint` 留空则完全跳过链上查询，走本地 JSON —— 默认就是这个状态。
+
+> 调试技巧：不用改文件，浏览器控制台直接改配置再重载：
+> ```js
+> Piaoshu.Payroll.config.mint = '<mint>'
+> Piaoshu.Payroll.config.poolSol = 50
+> Piaoshu.Payroll.load()
+> ```
+
+### 本地静态数据格式
 
 ```json
 {
@@ -116,8 +161,17 @@ python tools/gen-pixel-icons.py
 - 合计、`=SUM(D2:Dn)` 公式、状态栏 `Sum` 全部由数据推导。
 - 点击表头可按钱包 / 角色 / 金额 / 状态排序，空值永远沉底。
 - 状态栏 `↻ reload` 可重新拉取，不刷新页面。
+- 长地址自动截断成 `So11…1112`，完整值在 `title` 里，鼠标悬停可见。
 
-**接真实数据**：把 `js/payroll.js` 顶部的 `REMOTE_SOURCE` 改成你的接口地址即可。加载顺序是「远程 → 本地 JSON → 保留页面已有内容」，任何一层失败都不会让表格变成空白。
+### 离线验证链上分支
+
+真实 RPC 在部分网络环境下不可达，所以仓库带了一个 mock 服务：
+
+```bash
+python tools/mock-solana-rpc.py --port 8799
+```
+
+它按真实响应格式返回 8 个持币账户，owner 用的是真实 base58 地址解码出的字节——前端解析回来后必须逐字一致，等于顺带验证了 base58 实现的正确性。
 
 ---
 
