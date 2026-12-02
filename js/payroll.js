@@ -554,12 +554,25 @@
     if (Payroll.els.sum) Payroll.els.sum.textContent = txt('payroll.sum', 'Sum:') + ' — SOL';
   }
 
+  /** 更新 reload 按钮显示文字：只改内部 span，保留 data-i18n 节点，避免覆写后语言切换无节点可更新。 */
+  function setReloadLabel(busy) {
+    var btn = Payroll.els.reload;
+    if (!btn) return;
+    var span = btn.querySelector('[data-i18n]');
+    if (!span) {
+      span = document.createElement('span');
+      btn.appendChild(span);
+    }
+    var key = busy ? 'status.busy' : 'payroll.reload';
+    var fallback = busy ? '↻ loading…' : '↻ reload';
+    span.setAttribute('data-i18n', key);
+    span.textContent = txt(key, fallback);
+  }
+
   function setBusy(busy) {
     if (Payroll.els.reload) {
       Payroll.els.reload.disabled = busy;
-      Payroll.els.reload.textContent = busy
-        ? txt('status.busy', '↻ loading…')
-        : txt('payroll.reload', '↻ reload');
+      setReloadLabel(busy);
     }
   }
 
@@ -618,9 +631,10 @@
   Payroll.render = render;
   Payroll.sumPaid = sumPaid;
 
-  /** 语言切换后用当前数据重渲染表格文案。 */
+  /** 语言切换后用当前数据重渲染表格文案，并同步 reload 按钮文字。 */
   Payroll.reloadLabels = function () {
     if (Payroll.rows && Payroll.rows.length) render();
+    setReloadLabel(!!(Payroll.els.reload && Payroll.els.reload.disabled));
   };
 
   /* 暴露配置，方便在控制台里临时改：

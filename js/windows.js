@@ -501,5 +501,21 @@
 
   WindowManager.prototype.isMobile = isMobile;
 
+  /** 语言切换后刷新窗口标题与任务栏按钮文案（标题栏 DOM 由 data-i18n 已就地更新）。 */
+  WindowManager.prototype.refreshTitles = function () {
+    var self = this;
+    this.windows.forEach(function (record) {
+      var titleEl = record.el.querySelector('.win9x-window__title');
+      if (titleEl) {
+        var t = titleEl.textContent.trim();
+        if (t) record.title = t;
+      }
+      if (record.taskbarBtn) {
+        var label = record.taskbarBtn.querySelector('.taskbar-item__label');
+        if (label) label.textContent = record.title;
+      }
+    });
+  };
+
   Piaoshu.WindowManager = WindowManager;
 })(window);

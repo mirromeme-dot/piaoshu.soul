@@ -6,6 +6,12 @@
 
   var Piaoshu = (global.Piaoshu = global.Piaoshu || {});
 
+  /** i18n 桥接：字典未就绪时用英文兜底。 */
+  function txt(key, fallback, vars) {
+    var i18n = Piaoshu.i18n;
+    return (i18n && i18n.t) ? i18n.t(key, vars) : fallback;
+  }
+
   var App = {
     wm: null,
 
@@ -45,6 +51,11 @@
       this.bindKeyboard();
       this.bindBarkley();
       this.bindEasterEgg(desktop || document.body);
+    },
+
+    /** 语言切换后同步窗口标题/任务栏按钮文案（标题栏 DOM 由 i18n.applyNodes 已就地更新）。 */
+    onLanguageChange: function () {
+      if (this.wm && this.wm.refreshTitles) this.wm.refreshTitles();
     },
 
     /** 通过 data-window 打开窗口（侧边栏图标、Barkley 按钮等） */
@@ -185,7 +196,7 @@
             original = btn.textContent;
             btn.setAttribute('data-demo-original', original);
           }
-          btn.textContent = 'DEMO 占位';
+          btn.textContent = txt('ca.demoBtn', 'DEMO placeholder');
           btn._demoTimer = global.setTimeout(function () {
             btn.textContent = original;
             btn.removeAttribute('data-demo-original');
@@ -197,7 +208,7 @@
         if (utils && utils.copyToClipboard) {
           utils.copyToClipboard(value, btn);
         } else {
-          btn.textContent = 'Copied!';
+          btn.textContent = txt('ca.copied', 'Copied!');
         }
       });
 
@@ -215,7 +226,9 @@
       var barkley = document.getElementById('barkley');
       if (!barkley) return;
 
-      var bubbles = [
+      // 气泡文案走字典：点击时用 t() 取当前语言，切换后立即生效。
+      var bubbleKeys = ['barkley.bubble1', 'barkley.bubble2', 'barkley.bubble3', 'barkley.bubble4'];
+      var bubbleFallbacks = [
         'Barkley: "Piaoshu clocked in at 09:00. It is now 09:01. He is already employee of the month."',
         'Barkley: "Benefits include: one (1) ticket, unlimited vibes, zero health insurance."',
         'Barkley: "Woof. (Translation: NFA, DYOR, WAGMI, and please clock in on time.)"',
@@ -256,15 +269,16 @@
 
         var action = btn.getAttribute('data-barkley-action');
         if (action === 'hire') {
-          reply(
-            '',
-            'You\'re hired! 🎉 Employee #' + (4200 + Math.floor(Math.random() * 700)) +
-              ' — your badge is a ticket. See you at the clock-in machine.'
-          );
+          var n = 4200 + Math.floor(Math.random() * 700);
+          reply('', txt('barkley.replyHire',
+            'You\'re hired! 🎉 Employee #' + n + ' — your badge is a ticket. See you at the clock-in machine.',
+            { n: n }));
         } else if (action === 'decline') {
-          reply('', 'Respect. piaoshu will be here whenever you change your mind. Probably. Hopefully.');
+          reply('', txt('barkley.replyDecline',
+            'Respect. piaoshu will be here whenever you change your mind. Probably. Hopefully.'));
         } else {
-          reply('', bubbles[idx % bubbles.length]);
+          var i = idx % bubbleKeys.length;
+          reply('', txt(bubbleKeys[i], bubbleFallbacks[i]));
           idx += 1;
         }
       });

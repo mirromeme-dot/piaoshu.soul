@@ -3,7 +3,6 @@
     "lang": "en",
     "note": "piaoshu.soul UI dictionary. Keys mirror data/i18n.zh.json. DEMO is a protected token and stays as-is; program-name suffixes (.exe/.doc/.xls) are never translated; slogan is a brand asset kept in English."
   },
-
   "meta.title": "Piaoshu.soul — Status Monitor",
   "meta.description": "A read-only display of everything there is to know about piaoshu: one dog, one ticket, one payroll sheet, and a Win9x monitoring station.",
   "meta.ogTitle": "Piaoshu.soul — Status Monitor",
@@ -11,7 +10,6 @@
   "meta.jsonldDescription": "A read-only Win9x monitoring station: one dog, one ticket, one payroll sheet.",
   "meta.locale": "en_US",
   "meta.identity": "piaoshu's public information window — one dog, one ticket, a read-only monitoring station.",
-
   "sidebar.desktopShortcuts": "Desktop shortcuts",
   "sidebar.status": "Status.exe",
   "sidebar.rewards": "Rewards",
@@ -26,12 +24,10 @@
   "sidebar.help": "Help",
   "sidebar.contact": "Contact",
   "sidebar.project": "Project",
-
   "window.minimize": "Minimize",
   "window.maximize": "Maximize",
   "window.close": "Close",
   "window.closeChat": "Close chat",
-
   "main.title": "Piaoshu.exe",
   "main.statusOnShift": "STATUS: ON SHIFT",
   "main.holders": "HOLDERS",
@@ -52,19 +48,16 @@
   "main.ready": "ready",
   "main.heroCaption": "PIAOSHU — EMPLOYEE OF THE MONTH",
   "main.heroAlt": "Pixel art portrait of Piaoshu the ticket dog",
-
   "ca.label": "CONTRACT ADDRESS",
   "ca.ariaLabel": "Contract address (DEMO placeholder)",
   "ca.copy": "Copy",
   "ca.copied": "Copied!",
   "ca.demoBadge": "placeholder — not a transferable address",
   "ca.demoNotice": "演示占位，不可转账 · Sample only, do not send funds",
-
   "demo.main": "sample figure",
   "demo.payroll": "data · sample transactions",
   "demo.status": "DEMO FEED · sample data",
   "demo.caNotice": "演示占位，不可转账 · Sample only, do not send funds",
-
   "status.title": "Status.exe — System Monitor",
   "status.monitoring": "MONITORING",
   "status.source": "SOURCE",
@@ -77,7 +70,6 @@
   "status.loadingSub": "Reading data/status.json",
   "status.errorTitle": "Status.exe could not read data/status.json",
   "status.errorSub": "Check that the file exists and the page is served over HTTP (not file://).",
-
   "panel.network": "NETWORK",
   "panel.progress": "progress",
   "panel.shift": "SHIFT CLOCK",
@@ -89,7 +81,6 @@
   "panel.phases": "phases",
   "panel.events": "events",
   "panel.top": "top",
-
   "net.rpcLatency": "RPC LATENCY",
   "net.slot": "SLOT",
   "net.epoch": "EPOCH",
@@ -98,7 +89,6 @@
   "net.finality": "FINALITY",
   "net.cluster": "CLUSTER",
   "net.chain": "CHAIN",
-
   "shift.onShift": "on shift, non-stop",
   "shift.local": "local",
   "shift.station": "station",
@@ -106,7 +96,6 @@
   "shift.badge": "badge",
   "shift.breaks": "breaks",
   "shift.since": "since",
-
   "pay.epoch": "epoch",
   "pay.interval": "interval",
   "pay.total": "total",
@@ -118,20 +107,16 @@
   "pay.recipients": "recipients",
   "pay.nextPayout": "next payout",
   "pay.cutoff": "cutoff",
-
   "token.supply": "SUPPLY",
   "token.mint": "MINT",
   "token.decimals": "decimals",
   "token.holders": "holders",
   "token.created": "created",
   "token.standard": "standard",
-
   "road.done": "done",
   "road.ongoing": "ongoing",
   "road.tbd": "TBD",
-
   "activity.info": "INFO",
-
   "payroll.title": "Payroll.xls - Microsoft Excel",
   "payroll.caption": "Piaoshu weekly rewards distribution",
   "payroll.colIndex": "#",
@@ -156,7 +141,6 @@
   "payroll.status.clock-in": "clock in",
   "payroll.status.unknown": "unknown",
   "payroll.role.holder": "Holder #",
-
   "onboard.title": "Onboarding.doc - WordPad",
   "onboard.docTitle": "🐀 PIAOSHU 入职指南",
   "onboard.subtitle": "Welcome to the team. You're hired. Probably. Here's the roadmap.",
@@ -168,7 +152,6 @@
   "onboard.fineprint": "* 所有阶段均为「努力目标」，不构成任何承诺。狗很努力，但狗只是狗。",
   "onboard.langNote": "Narrative chapters keep their original Chinese text; an English edition is pending.",
   "onboard.page": "Page 1",
-
   "about.title": "About.txt - Notepad",
   "about.file": "File",
   "about.edit": "Edit",
@@ -179,20 +162,18 @@
   "about.help": "Help",
   "about.ln": "Ln 1, Col 1",
   "about.encoding": "UTF-8",
-
   "barkley.name": "Barkley",
   "barkley.meta": "HRbot · online",
   "barkley.greeting": "Hey! 👋 You look like someone who'd clock in for a dog wif a ticket. Want a job? It pays in memes. And sometimes SOL.",
   "barkley.hire": "Yes, hire me",
   "barkley.onboarding": "Show onboarding",
   "barkley.decline": "No thanks",
-  "barkley.replyHire": "You're hired! 🎉 Employee #4200 — your badge is a ticket. See you at the clock-in machine.",
+  "barkley.replyHire": "You're hired! 🎉 Employee #{n} — your badge is a ticket. See you at the clock-in machine.",
   "barkley.replyDecline": "Respect. piaoshu will be here whenever you change your mind. Probably. Hopefully.",
   "barkley.bubble1": "Barkley: \"Piaoshu clocked in at 09:00. It is now 09:01. He is already employee of the month.\"",
   "barkley.bubble2": "Barkley: \"Benefits include: one (1) ticket, unlimited vibes, zero health insurance.\"",
   "barkley.bubble3": "Barkley: \"Woof. (Translation: NFA, DYOR, WAGMI, and please clock in on time.)\"",
   "barkley.bubble4": "Barkley: \"HR has no comment on the chart. HR only has a ball. Fetch?\"",
-
   "taskbar.start": "Start",
   "taskbar.taskbar": "Taskbar",
   "taskbar.openWindows": "Open windows",
@@ -201,9 +182,7 @@
   "taskbar.shutdown": "⚠️ You cannot clock out. piaoshu still owes you a paycheck.",
   "taskbar.installing": "This program is still being installed by piaoshu...",
   "taskbar.langSwitch": "Switch language / 切换语言",
-
   "start.installing": "This program is still being installed by piaoshu...",
-
   "contact.title": "Contact.txt - Notepad",
   "contact.heading": "CONTACT.TXT :: piaoshu",
   "contact.lead": "Reach the human behind the ticket dog. This is a read-only information window — no forms, no transactions.",
@@ -216,7 +195,6 @@
   "contact.deLabel": "DEX screener",
   "contact.deNote": "General Solana board, not a token page.",
   "contact.footer": "read-only · no messages are stored",
-
   "project.title": "Project.doc - WordPad",
   "project.heading": "🐀 PIAOSHU 项目路线",
   "project.subtitle": "Five onboarding phases — the same roadmap shown in Onboarding.doc. No new projects or partnerships are claimed.",
@@ -227,8 +205,13 @@
   "project.phase5": "Phase 5 — World Domination (?).",
   "project.fineprint": "* 所有阶段均为「努力目标」，不构成任何承诺。",
   "project.page": "Page 1",
-
   "notice.demo": "DEMO: wallets, amounts and transactions are sample data, not real payouts.",
   "notice.statusDemo": "DEMO: static display data; ticker is simulated, not on-chain.",
-  "notice.disclaimer": "$PIAOSHU is a meme coin with no intrinsic value and is not investment advice. This site is for information display only and provides no trading entry. The contract address is a placeholder."
+  "notice.disclaimer": "$PIAOSHU is a meme coin with no intrinsic value and is not investment advice. This site is for information display only and provides no trading entry. The contract address is a placeholder.",
+  "start.shutdown": "Shut Down...",
+  "word.status": "At 0.0\"  Ln 1  Col 1",
+  "ca.demoBtn": "DEMO placeholder",
+  "notepad.menuAria": "Notepad menu",
+  "excel.menuAria": "Excel menu",
+  "wordpad.menuAria": "WordPad menu"
 }

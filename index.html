@@ -182,7 +182,7 @@
                 <p class="main-window__subtitle">$PIAOSHU · SPL TOKEN ON SOLANA</p>
                 <h2 class="main-window__title">PIAOSHU.SOUL</h2>
                 <p class="main-window__slogan">IT'S LITERALLY JUST A DOG WIF A TICKET.</p>
-                <p class="main-window__tagline">
+                <p class="main-window__tagline" data-i18n="main.tagline">
                   A dog. A ticket. A payroll sheet that nobody asked for.<br>
                   This build is read-only — every number is pulled from
                   <code>data/status.json</code> and shown as-is.
@@ -194,20 +194,20 @@
                 <!-- Quick read-out -->
                 <div class="main-window__stats">
                   <div class="main-stat">
-                    <span class="main-stat__k">HOLDERS</span>
+                    <span class="main-stat__k" data-i18n="main.holders">HOLDERS</span>
                     <strong class="main-stat__v" data-stat="holders">4,218</strong>
                   </div>
                   <div class="main-stat">
-                    <span class="main-stat__k">SUPPLY</span>
+                    <span class="main-stat__k" data-i18n="main.supply">SUPPLY</span>
                     <strong class="main-stat__v" data-stat="supply">1,000,000,000</strong>
                   </div>
                   <div class="main-stat">
-                    <span class="main-stat__k">PAID OUT</span>
+                    <span class="main-stat__k" data-i18n="main.paidOut">PAID OUT</span>
                     <strong class="main-stat__v" data-stat="paid">69.42 SOL</strong>
                     <span class="demo-flag demo-chip"><span class="demo-chip__tag">DEMO</span><span class="demo-chip__sep" aria-hidden="true"></span><span class="demo-chip__desc" data-i18n="demo.main">sample figure</span></span>
                   </div>
                   <div class="main-stat">
-                    <span class="main-stat__k">ON SHIFT</span>
+                    <span class="main-stat__k" data-i18n="main.onShift">ON SHIFT</span>
                     <strong class="main-stat__v" data-stat="uptime">—</strong>
                   </div>
                 </div>
@@ -228,7 +228,7 @@
                   <div class="ca-box__row">
                     <input class="ca-box__input win9x-input" id="ca-input" type="text" readonly
                            value="P1A0shuXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-                           aria-label="Contract address (DEMO placeholder)">
+                           data-i18n-attr="aria-label" data-i18n="ca.ariaLabel" aria-label="Contract address (DEMO placeholder)">
                     <button class="ca-box__copy win9x-button" type="button" data-copy="#ca-input" data-i18n="ca.copy">Copy</button>
                   </div>
                   <p class="ca-box__notice" id="ca-demo-notice" role="status" aria-live="polite" hidden data-i18n="ca.demoNotice">
@@ -238,7 +238,7 @@
               </div>
 
               <div class="main-window__art">
-                <div class="hero-image" role="img" aria-label="Pixel art portrait of Piaoshu the ticket dog">
+                <div class="hero-image" role="img" data-i18n-attr="aria-label" data-i18n="main.heroAlt" aria-label="Pixel art portrait of Piaoshu the ticket dog">
                   <img class="hero-image__portrait pixel-icon" src="assets/images/piaoshu-hero.png"
                        alt="" width="32" height="32" aria-hidden="true">
                   <img class="hero-image__ticket pixel-icon" src="assets/icons/ticket.png"
@@ -268,9 +268,9 @@
             <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true">
             <h2 class="win9x-window__title" id="status-title" data-i18n="status.title">Status.exe — System Monitor</h2>
             <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" aria-label="Close">✕</button>
+              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
+              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
+              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
             </div>
           </header>
 
@@ -313,21 +313,21 @@
         <div class="win9x-window__inner">
           <header class="win9x-window__titlebar" data-drag-handle>
             <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/doc.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="about-title">About.txt - Notepad</h2>
+            <h2 class="win9x-window__title" id="about-title" data-i18n="about.title">About.txt - Notepad</h2>
             <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" aria-label="Close">✕</button>
+              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
+              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
+              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
             </div>
           </header>
 
           <div class="win9x-window__content">
-            <nav class="notepad__menubar menubar" aria-label="Notepad menu">
-              <button class="menubar__item" type="button">File</button>
-              <button class="menubar__item" type="button">Edit</button>
-              <button class="menubar__item" type="button">Format</button>
-              <button class="menubar__item" type="button">View</button>
-              <button class="menubar__item" type="button">Help</button>
+            <nav class="notepad__menubar menubar" data-i18n-attr="aria-label" data-i18n="notepad.menuAria" aria-label="Notepad menu">
+              <button class="menubar__item" type="button" data-i18n="about.file">File</button>
+              <button class="menubar__item" type="button" data-i18n="about.edit">Edit</button>
+              <button class="menubar__item" type="button" data-i18n="about.format">Format</button>
+              <button class="menubar__item" type="button" data-i18n="about.view">View</button>
+              <button class="menubar__item" type="button" data-i18n="about.help">Help</button>
             </nav>
 
             <pre class="notepad__text" tabindex="0">
@@ -390,7 +390,7 @@
           </div>
 
           <footer class="notepad__statusbar win9x-status-bar">
-            <span class="win9x-status-bar__item">Ln 1, Col 1</span>
+            <span class="win9x-status-bar__item" data-i18n="about.ln">Ln 1, Col 1</span>
             <span class="win9x-status-bar__item">100%  Windows (98)</span>
             <span class="win9x-status-bar__item">UTF-8</span>
           </footer>
@@ -407,22 +407,22 @@
         <div class="win9x-window__inner">
           <header class="win9x-window__titlebar" data-drag-handle>
             <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/sheet.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="payroll-title">Payroll.xls - Microsoft Excel</h2>
+            <h2 class="win9x-window__title" id="payroll-title" data-i18n="payroll.title">Payroll.xls - Microsoft Excel</h2>
             <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" aria-label="Close">✕</button>
+              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
+              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
+              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
             </div>
           </header>
 
           <div class="win9x-window__content">
-            <nav class="menubar" aria-label="Excel menu">
-              <button class="menubar__item" type="button">File</button>
-              <button class="menubar__item" type="button">Edit</button>
-              <button class="menubar__item" type="button">View</button>
-              <button class="menubar__item" type="button">Insert</button>
-              <button class="menubar__item" type="button">Tools</button>
-              <button class="menubar__item" type="button">Help</button>
+            <nav class="menubar" data-i18n-attr="aria-label" data-i18n="excel.menuAria" aria-label="Excel menu">
+              <button class="menubar__item" type="button" data-i18n="about.file">File</button>
+              <button class="menubar__item" type="button" data-i18n="about.edit">Edit</button>
+              <button class="menubar__item" type="button" data-i18n="about.view">View</button>
+              <button class="menubar__item" type="button" data-i18n="about.insert">Insert</button>
+              <button class="menubar__item" type="button" data-i18n="about.tools">Tools</button>
+              <button class="menubar__item" type="button" data-i18n="about.help">Help</button>
             </nav>
 
             <div class="excel__header">
@@ -435,19 +435,19 @@
 
             <div class="excel__table-wrap">
               <table class="excel__table">
-                <caption class="visually-hidden">Piaoshu weekly rewards distribution</caption>
+                <caption class="visually-hidden" data-i18n="payroll.caption">Piaoshu weekly rewards distribution</caption>
                 <thead>
                   <tr class="excel__row excel__row--head">
                     <th scope="col" class="excel__cell" data-sort="index">#</th>
-                    <th scope="col" class="excel__cell" data-sort="wallet">Wallet / Holder</th>
-                    <th scope="col" class="excel__cell" data-sort="role">Role</th>
-                    <th scope="col" class="excel__cell excel__cell--num" data-sort="sol">SOL Paid</th>
-                    <th scope="col" class="excel__cell" data-sort="status">Status</th>
+                    <th scope="col" class="excel__cell" data-sort="wallet" data-i18n="payroll.colWallet">Wallet / Holder</th>
+                    <th scope="col" class="excel__cell" data-sort="role" data-i18n="payroll.colRole">Role</th>
+                    <th scope="col" class="excel__cell excel__cell--num" data-sort="sol" data-i18n="payroll.colSol">SOL Paid</th>
+                    <th scope="col" class="excel__cell" data-sort="status" data-i18n="payroll.colStatus">Status</th>
                   </tr>
                 </thead>
                 <tbody id="payroll-tbody">
                   <tr class="excel__row">
-                    <td class="excel__cell" colspan="5">Loading data/payroll.json…</td>
+                    <td class="excel__cell" colspan="5" data-i18n="payroll.loading">Loading data/payroll.json…</td>
                   </tr>
                 </tbody>
               </table>
@@ -458,7 +458,7 @@
             <span class="win9x-status-bar__item">Sheet1</span>
             <span class="win9x-status-bar__item" id="payroll-sum">Sum: — SOL</span>
             <span class="win9x-status-bar__item" id="payroll-updated">—</span>
-            <button class="win9x-status-bar__item excel__reload" id="payroll-reload" type="button" title="Re-read data/payroll.json">↻ reload</button>
+            <button class="win9x-status-bar__item excel__reload" id="payroll-reload" type="button" data-i18n-attr="title" data-i18n="payroll.reloadTitle" title="Re-read data/payroll.json"><span data-i18n="payroll.reload">↻ reload</span></button>
           </footer>
         </div>
       </section>
@@ -473,46 +473,46 @@
         <div class="win9x-window__inner">
           <header class="win9x-window__titlebar" data-drag-handle>
             <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/badge.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="onboarding-title">Onboarding.doc - WordPad</h2>
+            <h2 class="win9x-window__title" id="onboarding-title" data-i18n="onboard.title">Onboarding.doc - WordPad</h2>
             <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" aria-label="Close">✕</button>
+              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
+              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
+              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
             </div>
           </header>
 
           <div class="win9x-window__content">
-            <nav class="menubar" aria-label="WordPad menu">
-              <button class="menubar__item" type="button">File</button>
-              <button class="menubar__item" type="button">Edit</button>
-              <button class="menubar__item" type="button">View</button>
-              <button class="menubar__item" type="button">Insert</button>
-              <button class="menubar__item" type="button">Help</button>
+            <nav class="menubar" data-i18n-attr="aria-label" data-i18n="wordpad.menuAria" aria-label="WordPad menu">
+              <button class="menubar__item" type="button" data-i18n="about.file">File</button>
+              <button class="menubar__item" type="button" data-i18n="about.edit">Edit</button>
+              <button class="menubar__item" type="button" data-i18n="about.view">View</button>
+              <button class="menubar__item" type="button" data-i18n="about.insert">Insert</button>
+              <button class="menubar__item" type="button" data-i18n="about.help">Help</button>
             </nav>
 
             <article class="word__page">
-              <h3 class="word__title">🐀 PIAOSHU 入职指南</h3>
-              <p class="word__subtitle">Welcome to the team. You're hired. Probably. Here's the roadmap.</p>
+              <h3 class="word__title" data-i18n="onboard.docTitle">🐀 PIAOSHU 入职指南</h3>
+              <p class="word__subtitle" data-i18n="onboard.subtitle">Welcome to the team. You're hired. Probably. Here's the roadmap.</p>
 
               <ol class="word__steps">
                 <li class="word__step">
-                  <strong>Phase 1 — Clock In.</strong>
+                  <strong data-i18n="onboard.phase1">Phase 1 — Clock In.</strong>
                   <p>买一张票，加入队伍。狗会检查你的工牌。</p>
                 </li>
                 <li class="word__step">
-                  <strong>Phase 2 — Get Paid.</strong>
+                  <strong data-i18n="onboard.phase2">Phase 2 — Get Paid.</strong>
                   <p>每周奖励发放给持有者。piaoshu 管这叫「工资」。</p>
                 </li>
                 <li class="word__step">
-                  <strong>Phase 3 — Community Shift.</strong>
+                  <strong data-i18n="onboard.phase3">Phase 3 — Community Shift.</strong>
                   <p>行情图、表情包、以及各种你妈会担心的东西。</p>
                 </li>
                 <li class="word__step">
-                  <strong>Phase 4 — CEX Listings.</strong>
+                  <strong data-i18n="onboard.phase4">Phase 4 — CEX Listings.</strong>
                   <p>狗伸手够向更大的交易所。或者至少是那个小的。</p>
                 </li>
                 <li class="word__step">
-                  <strong>Phase 5 — World Domination (?).</strong>
+                  <strong data-i18n="onboard.phase5">Phase 5 — World Domination (?).</strong>
                   <p>详情待定。请咨询你的直属领导 (一只狗)。</p>
                 </li>
               </ol>
@@ -525,7 +525,7 @@
           <footer class="win9x-status-bar">
             <span class="win9x-status-bar__item" data-i18n="onboard.page">Page 1</span>
             <span class="win9x-status-bar__item">1/1</span>
-            <span class="win9x-status-bar__item">At 0.0"  Ln 1  Col 1</span>
+            <span class="win9x-status-bar__item" data-i18n="word.status">At 0.0"  Ln 1  Col 1</span>
           </footer>
         </div>
       </section>
@@ -623,7 +623,7 @@
           <footer class="win9x-status-bar">
             <span class="win9x-status-bar__item" data-i18n="project.page">Page 1</span>
             <span class="win9x-status-bar__item">1/1</span>
-            <span class="win9x-status-bar__item">At 0.0"  Ln 1  Col 1</span>
+            <span class="win9x-status-bar__item" data-i18n="word.status">At 0.0"  Ln 1  Col 1</span>
           </footer>
         </div>
       </section>
@@ -652,13 +652,13 @@
     </aside>
 
     <!-- ================= TASKBAR ================= -->
-    <nav class="taskbar" id="taskbar" aria-label="Taskbar">
+    <nav class="taskbar" id="taskbar" data-i18n-attr="aria-label" data-i18n="taskbar.taskbar" aria-label="Taskbar">
       <button class="taskbar__start" id="start-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">
         <span class="taskbar__start-logo" aria-hidden="true">⊞</span>
         <span class="taskbar__start-text">Start</span>
       </button>
 
-      <div class="taskbar__items" id="taskbar-items" aria-label="Open windows"></div>
+      <div class="taskbar__items" id="taskbar-items" data-i18n-attr="aria-label" data-i18n="taskbar.openWindows" aria-label="Open windows"></div>
 
       <div class="taskbar__tray">
         <!-- 语言切换键：托盘一处控制全站（7号稿面 §1）。EN 用像素字，中用 CJK label 字。 -->
@@ -678,24 +678,24 @@
           <span class="start-menu__banner-text">piaoshu<span>soul</span></span>
         </div>
         <ul class="start-menu__list" role="menu">
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="main" data-window="window-main"><img class="pixel-icon pixel-icon--16" src="assets/icons/dog.png" alt="" width="16" height="16" aria-hidden="true"> Piaoshu.exe</button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="contact" data-window="window-contact"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> Contact</button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="status" data-window="window-status"><img class="pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true"> Status.exe</button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/coin.png" alt="" width="16" height="16" aria-hidden="true"> Rewards</button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="main" data-window="window-main"><img class="pixel-icon pixel-icon--16" src="assets/icons/dog.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="main.title">Piaoshu.exe</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="contact" data-window="window-contact"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.contact">Contact</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="status" data-window="window-status"><img class="pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.status">Status.exe</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/coin.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.rewards">Rewards</span></button></li>
           <li role="none"><div class="start-menu__separator"></div></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/doc.png" alt="" width="16" height="16" aria-hidden="true"> About.txt</button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="onboarding" data-window="window-onboarding"><img class="pixel-icon pixel-icon--16" src="assets/icons/briefcase.png" alt="" width="16" height="16" aria-hidden="true"> Careers</button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/sheet.png" alt="" width="16" height="16" aria-hidden="true"> Payroll.xls</button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="onboarding" data-window="window-onboarding"><img class="pixel-icon pixel-icon--16" src="assets/icons/badge.png" alt="" width="16" height="16" aria-hidden="true"> Onboarding.doc</button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="project" data-window="window-project"><img class="pixel-icon pixel-icon--16" src="assets/icons/briefcase.png" alt="" width="16" height="16" aria-hidden="true"> Project</button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/inbox.png" alt="" width="16" height="16" aria-hidden="true"> Inbox</button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/doc.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.about">About.txt</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="onboarding" data-window="window-onboarding"><img class="pixel-icon pixel-icon--16" src="assets/icons/briefcase.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.careers">Careers</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/sheet.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.payroll">Payroll.xls</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="onboarding" data-window="window-onboarding"><img class="pixel-icon pixel-icon--16" src="assets/icons/badge.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.onboarding">Onboarding.doc</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="project" data-window="window-project"><img class="pixel-icon pixel-icon--16" src="assets/icons/briefcase.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.project">Project</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/inbox.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.inbox">Inbox</span></button></li>
           <li role="none"><div class="start-menu__separator"></div></li>
-          <li role="none"><a class="start-menu__item" role="menuitem" href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/chart.png" alt="" width="16" height="16" aria-hidden="true"> Market</a></li>
-          <li role="none"><a class="start-menu__item" role="menuitem" href="https://t.me/piaoshu" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> Telegram</a></li>
-          <li role="none"><a class="start-menu__item" role="menuitem" href="https://x.com/PiaoshuAgent" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/x.png" alt="" width="16" height="16" aria-hidden="true"> X.com</a></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-help><img class="pixel-icon pixel-icon--16" src="assets/icons/help.png" alt="" width="16" height="16" aria-hidden="true"> Help</button></li>
+          <li role="none"><a class="start-menu__item" role="menuitem" href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/chart.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.market">Market</span></a></li>
+          <li role="none"><a class="start-menu__item" role="menuitem" href="https://t.me/piaoshu" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.telegram">Telegram</span></a></li>
+          <li role="none"><a class="start-menu__item" role="menuitem" href="https://x.com/PiaoshuAgent" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/x.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.xcom">X.com</span></a></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-help><img class="pixel-icon pixel-icon--16" src="assets/icons/help.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.help">Help</span></button></li>
           <li role="none"><div class="start-menu__separator"></div></li>
-          <li role="none"><button class="start-menu__item start-menu__item--danger" role="menuitem" type="button" data-shutdown><img class="pixel-icon pixel-icon--16" src="assets/icons/power.png" alt="" width="16" height="16" aria-hidden="true"> Shut Down...</button></li>
+          <li role="none"><button class="start-menu__item start-menu__item--danger" role="menuitem" type="button" data-shutdown><img class="pixel-icon pixel-icon--16" src="assets/icons/power.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="start.shutdown">Shut Down...</span></button></li>
         </ul>
       </div>
     </nav>

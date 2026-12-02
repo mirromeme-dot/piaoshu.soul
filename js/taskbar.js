@@ -103,6 +103,8 @@
         if (!self.isOpen()) return;
         if (self.menu && self.menu.contains(e.target)) return;
         if (self.startBtn && self.startBtn.contains(e.target)) return;
+        // 点语言切换键不关菜单：菜单文本就地翻译后保持展开（2号硬判定 3）。
+        if (e.target.closest && e.target.closest('#lang-toggle')) return;
         self.close();
       });
 
