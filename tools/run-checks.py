@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 JS_FILES = [
     "js/utils.js",
+    "js/i18n.js",
     "js/taskbar.js",
     "js/windows.js",
     "js/payroll.js",
@@ -30,6 +31,8 @@ JS_FILES = [
 JSON_FILES = [
     "data/payroll.json",
     "data/status.json",
+    "data/i18n.en.json",
+    "data/i18n.zh.json",
 ]
 
 KB_ASSERTIONS = [
@@ -104,6 +107,32 @@ def main():
             ok = report(True, f"JSON 解析 {rel}") and ok
         except Exception as exc:
             ok = report(False, f"JSON 解析 {rel}: {exc}") and ok
+
+    print("\n== i18n 字典一致性（漏翻检测） ==")
+    try:
+        en = json.loads((ROOT / "data" / "i18n.en.json").read_text(encoding="utf-8"))
+        zh = json.loads((ROOT / "data" / "i18n.zh.json").read_text(encoding="utf-8"))
+        en_keys = {k for k in en if not k.startswith("_")}
+        zh_keys = {k for k in zh if not k.startswith("_")}
+        missing_zh = sorted(en_keys - zh_keys)
+        missing_en = sorted(zh_keys - en_keys)
+        ok = report(not missing_zh, f"中文典缺 key" + ("：" + ", ".join(missing_zh) if missing_zh else "（无）")) and ok
+        ok = report(not missing_en, f"英文典缺 key" + ("：" + ", ".join(missing_en) if missing_en else "（无）")) and ok
+        # 整串型锁文案必须含 DEMO 原词（6号 gate）；chip 型的 DEMO 由 HTML 的独立 tag 节点承载
+        demo_keys = ["demo.status", "notice.demo", "notice.statusDemo"]
+        for d, name in ((en, "en"), (zh, "zh")):
+            for k in demo_keys:
+                ok = report("DEMO" in str(d.get(k, "")), f"{name}.{k} 含 DEMO 原词") and ok
+        # chip 的 DEMO tag 节点必须存在且为原词
+        try:
+            kb_html = (ROOT / "index.html").read_text(encoding="utf-8")
+            ok = report(kb_html.count('class="demo-chip__tag">DEMO<') >= 3, "HTML 中 DEMO chip tag 节点存在（≥3）") and ok
+        except Exception:
+            ok = report(False, "读取 index.html 验证 DEMO chip tag") and ok
+        # 回退：dictionary 版本标记存在
+        ok = report(bool(en.get("_meta")) and bool(zh.get("_meta")), "字典 _meta 版本标记存在") and ok
+    except Exception as exc:
+        ok = report(False, f"i18n 字典一致性检查失败: {exc}") and ok
 
     print("\n== kb-test 断言静态存在性 ==")
     kb_path = ROOT / "tools" / "kb-test.html"

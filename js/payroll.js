@@ -28,6 +28,19 @@
 
   var P = global.Piaoshu = global.Piaoshu || {};
 
+  /** i18n 桥接：字典未就绪时用英文兜底。 */
+  function txt(key, fallback) {
+    return (P.i18n && P.i18n.t) ? P.i18n.t(key) : fallback;
+  }
+
+  /** 取 data 展示文本双语值。 */
+  function D(obj, field, fallback) {
+    if (!obj) return fallback;
+    var lang = (P.i18n && P.i18n.lang) || 'en';
+    var v = (lang === 'zh') ? obj[field + 'Zh'] : obj[field];
+    return (v === undefined || v === null || v === '') ? fallback : v;
+  }
+
   /* ---------------------------------------------------------- 数据源配置 -- */
 
   /* 自定义 HTTP 接口。返回结构同 data/payroll.json；留空则跳过。 */
@@ -268,7 +281,9 @@
     dot.setAttribute('aria-hidden', 'true');
 
     wrap.appendChild(dot);
-    wrap.appendChild(document.createTextNode(info.label));
+    // 状态分类 key 不翻，只翻 label；STATUS_MAP 的 key 作字典后缀。
+    var label = txt('payroll.status.' + status, info.label);
+    wrap.appendChild(document.createTextNode(label));
     return wrap;
   }
 
@@ -292,10 +307,14 @@
       tdWallet.classList.add('has-tx');
     }
 
-    // 角色
+    // 角色（链上 Holder #n 用字典模板，本地数据用 roleZh 并行字段）
     var tdRole = document.createElement('td');
     tdRole.className = 'excel__cell';
-    tdRole.textContent = item.role || '—';
+    if (/^Holder #\d+$/.test(item.role || '')) {
+      tdRole.textContent = txt('payroll.role.holder', 'Holder #') + (item.role || '').replace(/\D/g, '');
+    } else {
+      tdRole.textContent = D(item, 'role', item.role || '—');
+    }
 
     // 金额
     var tdSol = document.createElement('td');
@@ -322,7 +341,7 @@
     var tr = document.createElement('tr');
     tr.className = 'excel__row excel__row--total';
 
-    var cells = ['', 'TOTAL', '', fmtSol(total), label || 'weekly'];
+    var cells = ['', txt('payroll.total', 'TOTAL'), '', fmtSol(total), label || txt('payroll.weekly', 'weekly')];
     cells.forEach(function (text, i) {
       var td = document.createElement('td');
       td.className = 'excel__cell';
@@ -336,10 +355,10 @@
   /** 合计行右侧那个短标签：ep 号 > 数据来源 > 默认 weekly */
   function totalLabel() {
     var meta = Payroll.meta || {};
-    if (meta.epoch) return 'Ep ' + meta.epoch;
-    if (meta.source === 'solana-rpc') return 'on-chain';
+    if (meta.epoch) return txt('payroll.ep', 'Ep') + ' ' + meta.epoch;
+    if (meta.source === 'solana-rpc') return txt('payroll.onchain', 'on-chain');
     if (meta.source === 'remote') return 'remote';
-    return 'weekly';
+    return txt('payroll.weekly', 'weekly');
   }
 
   function render() {
@@ -389,7 +408,7 @@
     var total = sumPaid(rows);
 
     if (Payroll.els.sum) {
-      Payroll.els.sum.textContent = 'Sum: ' + fmtSol(total) + ' SOL';
+      Payroll.els.sum.textContent = txt('payroll.sum', 'Sum:') + ' ' + fmtSol(total) + ' SOL';
     }
 
     if (Payroll.els.updated) {
@@ -411,7 +430,7 @@
 
     if (Payroll.els.meta) {
       var m = Payroll.meta || {};
-      Payroll.els.meta.textContent = m.label || '';
+      Payroll.els.meta.textContent = D(m, 'label', m.label || '');
     }
 
     // 表头排序指示
@@ -442,6 +461,7 @@
         return {
           wallet: h.wallet || h.holder || h.address || '',
           role: h.role || '',
+          roleZh: h.roleZh,
           sol: h.sol === undefined ? null : h.sol,
           status: h.status || 'pending',
           tx: h.tx || null
@@ -526,18 +546,20 @@
     var td = document.createElement('td');
     td.className = 'excel__cell is-empty';
     td.colSpan = 5;
-    td.textContent = 'Could not read data/payroll.json — check that the file exists and is served over HTTP.';
+    td.textContent = txt('payroll.error', 'Could not read data/payroll.json — check that the file exists and is served over HTTP.');
     tr.appendChild(td);
     tbody.textContent = '';
     tbody.appendChild(tr);
 
-    if (Payroll.els.sum) Payroll.els.sum.textContent = 'Sum: — SOL';
+    if (Payroll.els.sum) Payroll.els.sum.textContent = txt('payroll.sum', 'Sum:') + ' — SOL';
   }
 
   function setBusy(busy) {
     if (Payroll.els.reload) {
       Payroll.els.reload.disabled = busy;
-      Payroll.els.reload.textContent = busy ? '↻ loading…' : '↻ reload';
+      Payroll.els.reload.textContent = busy
+        ? txt('status.busy', '↻ loading…')
+        : txt('payroll.reload', '↻ reload');
     }
   }
 
@@ -595,6 +617,11 @@
   Payroll.load = load;
   Payroll.render = render;
   Payroll.sumPaid = sumPaid;
+
+  /** 语言切换后用当前数据重渲染表格文案。 */
+  Payroll.reloadLabels = function () {
+    if (Payroll.rows && Payroll.rows.length) render();
+  };
 
   /* 暴露配置，方便在控制台里临时改：
        Piaoshu.Payroll.config.mint = '<mint>'

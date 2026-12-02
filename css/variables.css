@@ -65,6 +65,8 @@
   /* ---- 字体 ---- */
   --font-pixel: "Press Start 2P", "Courier New", monospace;
   --font-pixel-ui: "VT323", "Consolas", monospace;
+  --font-cjk-ui: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "Hiragino Sans GB", sans-serif;
+  --font-cjk-label: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;
   --font-ui: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
   --font-mono: "Consolas", "Courier New", var(--font-pixel-ui);
 

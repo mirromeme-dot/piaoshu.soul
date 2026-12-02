@@ -63,6 +63,19 @@
 
   function pad2(v) { return v < 10 ? '0' + v : String(v); }
 
+  /** i18n 桥接：字典未加载时用英文兜底，保证首屏与无字典环境都可读。 */
+  function txt(key, fallback) {
+    return (P.i18n && P.i18n.t) ? P.i18n.t(key) : fallback;
+  }
+
+  /** 取 data 展示文本的双语值：zh 用 fieldZh，否则用 field（英文原值）。 */
+  function D(obj, field, fallback) {
+    if (!obj) return fallback;
+    var lang = (P.i18n && P.i18n.lang) || 'en';
+    var v = (lang === 'zh') ? obj[field + 'Zh'] : obj[field];
+    return (v === undefined || v === null || v === '') ? fallback : v;
+  }
+
   function fmtStamp(iso) {
     if (!iso) return '—';
     var d = new Date(iso);
@@ -215,18 +228,18 @@
 
   function buildNetwork(d) {
     var net = d.network || {};
-    var p = makePanel('NETWORK', { span: 2, badge: net.cluster || 'mainnet' });
+    var p = makePanel(txt('panel.network', 'NETWORK'), { span: 2, badge: net.cluster || 'mainnet' });
 
     var grid = el('div', 'status-network');
     var left = el('div', 'status-network__kv');
 
     left.appendChild(kvList([
-      { k: 'chain',    v: net.chain || '—' },
-      { k: 'slot',     v: group(net.slot), id: 'st-slot', mono: true },
-      { k: 'epoch',    v: net.epoch === undefined ? '—' : String(net.epoch), id: 'st-epoch' },
-      { k: 'height',   v: group(net.blockHeight), id: 'st-height', mono: true },
-      { k: 'tps',      v: group(net.tps), id: 'st-tps', mono: true },
-      { k: 'finality', v: net.finality || '—' }
+      { k: txt('net.chain', 'chain'),    v: net.chain || '—' },
+      { k: txt('net.slot', 'slot'),     v: group(net.slot), id: 'st-slot', mono: true },
+      { k: txt('net.epoch', 'epoch'),   v: net.epoch === undefined ? '—' : String(net.epoch), id: 'st-epoch' },
+      { k: txt('net.blockHeight', 'height'), v: group(net.blockHeight), id: 'st-height', mono: true },
+      { k: txt('net.tps', 'tps'),       v: group(net.tps), id: 'st-tps', mono: true },
+      { k: txt('net.finality', 'finality'), v: net.finality || '—' }
     ]));
 
     var right = el('div', 'status-network__chart');
@@ -234,7 +247,7 @@
       ? net.latency.slice() : [40, 40];
 
     var latRow = el('div', 'status-network__lat');
-    latRow.appendChild(el('span', 'status-network__lat-label', 'RPC LATENCY'));
+    latRow.appendChild(el('span', 'status-network__lat-label', txt('net.rpcLatency', 'RPC LATENCY')));
     var latVal = el('span', 'status-network__lat-val', num(lat[lat.length - 1]) + ' ms');
     latVal.id = 'st-latency';
     latRow.appendChild(latVal);
@@ -246,7 +259,7 @@
 
     var epochWrap = el('div', 'status-network__epoch');
     var epochTop = el('div', 'status-network__epoch-top');
-    epochTop.appendChild(el('span', '', 'epoch ' + (net.epoch === undefined ? '—' : net.epoch) + ' progress'));
+    epochTop.appendChild(el('span', '', txt('net.epoch', 'epoch') + ' ' + (net.epoch === undefined ? '—' : net.epoch) + ' ' + txt('panel.progress', 'progress')));
     var epochPct = el('span', 'is-mono', Math.round((net.epochProgress || 0) * 100) + '%');
     epochPct.id = 'st-epoch-pct';
     epochTop.appendChild(epochPct);
@@ -265,27 +278,27 @@
 
   function buildShift(d) {
     var s = d.shift || {};
-    var p = makePanel('SHIFT CLOCK', { span: 1, tone: 'pink', badge: s.badge || 'EMP' });
+    var p = makePanel(txt('panel.shift', 'SHIFT CLOCK'), { span: 1, tone: 'pink', badge: s.badge || 'EMP' });
 
     var clock = el('div', 'status-clock');
     var up = el('strong', 'status-clock__value', '—');
     up.id = 'st-uptime';
     clock.appendChild(up);
-    clock.appendChild(el('span', 'status-clock__label', 'on shift, non-stop'));
+    clock.appendChild(el('span', 'status-clock__label', txt('shift.onShift', 'on shift, non-stop')));
     p.body.appendChild(clock);
 
     var now = el('div', 'status-clock__now');
-    now.appendChild(el('span', 'status-clock__now-label', 'local'));
+    now.appendChild(el('span', 'status-clock__now-label', txt('shift.local', 'local')));
     var nowVal = el('span', 'status-clock__now-val', '--:--:--');
     nowVal.id = 'st-now';
     now.appendChild(nowVal);
     p.body.appendChild(now);
 
     p.body.appendChild(kvList([
-      { k: 'station', v: s.station || '—' },
-      { k: 'mood',    v: s.mood || '—' },
-      { k: 'breaks',  v: s.breaksTaken === undefined ? '—' : String(s.breaksTaken) },
-      { k: 'since',   v: fmtStamp(s.clockedInAt) }
+      { k: txt('shift.station', 'station'), v: D(s, 'station', '—') },
+      { k: txt('shift.mood', 'mood'),    v: D(s, 'mood', '—') },
+      { k: txt('shift.breaks', 'breaks'), v: s.breaksTaken === undefined ? '—' : String(s.breaksTaken) },
+      { k: txt('shift.since', 'since'), v: fmtStamp(s.clockedInAt) }
     ]));
 
     return p.root;
@@ -293,7 +306,7 @@
 
   function buildPayroll(d) {
     var pay = d.payroll || {};
-    var p = makePanel('PAYROLL', { span: 1, tone: 'cyan', badge: 'ep ' + (pay.epoch === undefined ? '—' : pay.epoch) });
+    var p = makePanel(txt('panel.payroll', 'PAYROLL'), { span: 1, tone: 'cyan', badge: 'ep ' + (pay.epoch === undefined ? '—' : pay.epoch) });
 
     var total = Number(pay.totalSol) || 0;
     var paid = Number(pay.paidSol) || 0;
@@ -301,22 +314,22 @@
 
     var big = el('div', 'status-big');
     big.appendChild(el('strong', 'status-big__value', num(paid, 2)));
-    big.appendChild(el('span', 'status-big__unit', 'SOL paid'));
+    big.appendChild(el('span', 'status-big__unit', txt('pay.paid', 'paid') + ' SOL'));
     p.body.appendChild(big);
 
     var bar = makeBar(pct, { tone: 'green' });
     p.body.appendChild(bar.root);
 
     var legend = el('div', 'status-legend');
-    legend.appendChild(el('span', 'status-legend__item', Math.round(pct) + '% settled'));
-    legend.appendChild(el('span', 'status-legend__item', num(pay.pendingSol, 2) + ' pending'));
+    legend.appendChild(el('span', 'status-legend__item', Math.round(pct) + '% ' + txt('pay.settled', 'settled')));
+    legend.appendChild(el('span', 'status-legend__item', num(pay.pendingSol, 2) + ' ' + txt('pay.pending', 'pending')));
     p.body.appendChild(legend);
 
     p.body.appendChild(kvList([
-      { k: 'this epoch', v: num(total, 2) + ' SOL' },
-      { k: 'lifetime',   v: num(pay.lifetimeSol, 2) + ' SOL' },
-      { k: 'recipients', v: pay.recipients === undefined ? '—' : String(pay.recipients) },
-      { k: 'cutoff',     v: pay.cutoff || '—' }
+      { k: txt('pay.thisEpoch', 'this epoch'), v: num(total, 2) + ' SOL' },
+      { k: txt('pay.lifetime', 'lifetime'),   v: num(pay.lifetimeSol, 2) + ' SOL' },
+      { k: txt('pay.recipients', 'recipients'), v: pay.recipients === undefined ? '—' : String(pay.recipients) },
+      { k: txt('pay.cutoff', 'cutoff'),     v: D(pay, 'cutoff', '—') }
     ]));
 
     return p.root;
@@ -324,7 +337,7 @@
 
   function buildToken(d) {
     var t = d.token || {};
-    var p = makePanel('TOKEN', { span: 2, badge: t.standard || 'SPL' });
+    var p = makePanel(txt('panel.token', 'TOKEN'), { span: 2, badge: t.standard || 'SPL' });
 
     var top = el('div', 'status-token__top');
     var nameWrap = el('div', 'status-token__name');
@@ -333,27 +346,27 @@
     top.appendChild(nameWrap);
 
     var supplyWrap = el('div', 'status-token__supply');
-    supplyWrap.appendChild(el('span', 'status-token__supply-label', 'SUPPLY'));
+    supplyWrap.appendChild(el('span', 'status-token__supply-label', txt('token.supply', 'SUPPLY')));
     supplyWrap.appendChild(el('strong', 'status-token__supply-val', group(t.supply)));
     top.appendChild(supplyWrap);
     p.body.appendChild(top);
 
     var mintRow = el('div', 'status-mint');
-    mintRow.appendChild(el('span', 'status-mint__label', 'MINT'));
+    mintRow.appendChild(el('span', 'status-mint__label', txt('token.mint', 'MINT')));
     var mintCode = el('code', 'status-mint__value', t.mint || '—');
     mintCode.id = 'st-mint';
     mintRow.appendChild(mintCode);
 
-    var copyBtn = el('button', 'status-mint__copy', 'copy');
+    var copyBtn = el('button', 'status-mint__copy', txt('ca.copy', 'copy'));
     copyBtn.type = 'button';
     copyBtn.setAttribute('data-copy', '#st-mint');
     mintRow.appendChild(copyBtn);
     p.body.appendChild(mintRow);
 
     p.body.appendChild(kvList([
-      { k: 'decimals', v: t.decimals === undefined ? '—' : String(t.decimals) },
-      { k: 'holders',  v: group(t.holders) },
-      { k: 'created',  v: t.created || '—' }
+      { k: txt('token.decimals', 'decimals'), v: t.decimals === undefined ? '—' : String(t.decimals) },
+      { k: txt('token.holders', 'holders'),  v: group(t.holders) },
+      { k: txt('token.created', 'created'),  v: t.created || '—' }
     ]));
 
     return p.root;
@@ -361,7 +374,7 @@
 
   function buildDistribution(d) {
     var holders = Array.isArray(d.holders) ? d.holders : [];
-    var p = makePanel('HOLDER DISTRIBUTION', { span: 2, badge: 'top ' + holders.length });
+    var p = makePanel(txt('panel.distribution', 'HOLDER DISTRIBUTION'), { span: 2, badge: txt('panel.top', 'top') + ' ' + holders.length });
 
     var total = 0;
     holders.forEach(function (h) {
@@ -379,7 +392,7 @@
       row.classList.add('is-' + (h.status || 'unknown'));
 
       var label = el('span', 'status-hbar__label', shorten(h.wallet, 8, 4));
-      label.title = (h.wallet || '') + ' · ' + (h.role || '');
+      label.title = (h.wallet || '') + ' · ' + D(h, 'role', h.role || '');
       row.appendChild(label);
 
       var track = el('span', 'status-hbar__track');
@@ -400,7 +413,7 @@
 
   function buildRoadmap(d) {
     var phases = Array.isArray(d.roadmap) ? d.roadmap : [];
-    var p = makePanel('ROADMAP', { span: 4, badge: phases.length + ' phases' });
+    var p = makePanel(txt('panel.roadmap', 'ROADMAP'), { span: 4, badge: phases.length + ' ' + txt('panel.phases', 'phases') });
 
     var strip = el('ol', 'status-phases');
 
@@ -412,14 +425,14 @@
 
       var head = el('div', 'status-phase__head');
       head.appendChild(el('span', 'status-phase__no', 'P' + ph.phase));
-      head.appendChild(el('span', 'status-phase__name', ph.name || '—'));
+      head.appendChild(el('span', 'status-phase__name', D(ph, 'name', ph.name || '—')));
       li.appendChild(head);
 
       var bar = makeBar(prog * 100, { tone: prog >= 1 ? 'green' : 'purple' });
       li.appendChild(bar.root);
 
       li.appendChild(el('span', 'status-phase__note',
-        Math.round(prog * 100) + '% · ' + (ph.note || '')));
+        Math.round(prog * 100) + '% · ' + D(ph, 'note', ph.note || '')));
 
       strip.appendChild(li);
     });
@@ -438,7 +451,7 @@
 
   function buildActivity(d) {
     var entries = Array.isArray(d.activity) ? d.activity : [];
-    var p = makePanel('ACTIVITY LOG', { span: 4, badge: entries.length + ' events' });
+    var p = makePanel(txt('panel.activity', 'ACTIVITY LOG'), { span: 4, badge: entries.length + ' ' + txt('panel.events', 'events') });
 
     var feed = el('ul', 'status-feed');
 
@@ -448,11 +461,11 @@
 
       li.appendChild(el('time', 'status-feed__time', item.time || '--:--'));
 
-      var tag = el('span', 'status-feed__tag', item.tag || 'INFO');
+      var tag = el('span', 'status-feed__tag', item.tag || txt('activity.info', 'INFO'));
       tag.classList.add(TAG_CLASS[item.tag] || 'is-note');
       li.appendChild(tag);
 
-      li.appendChild(el('span', 'status-feed__text', item.text || ''));
+      li.appendChild(el('span', 'status-feed__text', D(item, 'text', item.text || '')));
       feed.appendChild(li);
     });
 
@@ -502,7 +515,10 @@
   function updateChrome() {
     var meta = (Status.data && Status.data.meta) || {};
     if (Status.els.source) {
-      var label = meta.mode === 'demo' ? 'DEMO FEED' : (meta.source || 'local');
+      // DEMO FEED 是锁文案：mode=demo 时必须保留 DEMO 字样，双语两版均带样例口径。
+      var label = meta.mode === 'demo'
+        ? txt('demo.status', 'DEMO FEED · sample data')
+        : (meta.source || 'local');
       Status.els.source.textContent = label;
       Status.els.source.classList.toggle('is-demo', meta.mode === 'demo');
     }
@@ -687,9 +703,9 @@
     if (Status.loaded) return;  // 已有数据就静默保留
 
     var box = el('div', 'status-error');
-    box.appendChild(el('strong', '', 'Status.exe could not read data/status.json'));
+    box.appendChild(el('strong', '', txt('status.errorTitle', 'Status.exe could not read data/status.json')));
     box.appendChild(el('span', '',
-      'Check that the file exists and the page is served over HTTP (not file://).'));
+      txt('status.errorSub', 'Check that the file exists and the page is served over HTTP (not file://).')));
     grid.textContent = '';
     grid.appendChild(box);
   }
@@ -697,8 +713,15 @@
   function setBusy(busy) {
     if (Status.els.reload) {
       Status.els.reload.disabled = busy;
-      Status.els.reload.textContent = busy ? '↻ loading…' : '↻ refresh';
+      Status.els.reload.textContent = busy
+        ? txt('status.busy', '↻ loading…')
+        : txt('status.refresh', '↻ refresh');
     }
+  }
+
+  /** 语言切换后按当前数据重建全部面板文案（render 内部 startTicker 幂等）。 */
+  function reloadLabels() {
+    if (Status.data) render(Status.data);
   }
 
   /* -------------------------------------------------------------- 初始化 -- */
@@ -731,6 +754,7 @@
 
   Status.load = load;
   Status.render = render;
+  Status.reloadLabels = reloadLabels;
   Status.stop = stopTicker;
   Status.config = { remote: REMOTE_SOURCE, local: LOCAL_SOURCE };
 

@@ -178,6 +178,79 @@
   margin-top: 1px;
 }
 
+/* 两段式样本标签 chip（7号稿面 §3）：DEMO 原词段 + 1px 中性分隔线 + 描述段。
+   DEMO 段沿用 --demo-badge-fg 压 --demo-badge-bg = 10.21:1；不新增图标、不用警示红。 */
+.demo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.demo-chip__tag {
+  color: var(--demo-badge-fg);
+  font-weight: 700;
+  font-family: var(--font-pixel-ui);
+}
+
+.demo-chip__sep {
+  display: inline-block;
+  width: 1px;
+  align-self: stretch;
+  min-height: 11px;
+  background: var(--win-dark);
+}
+
+.demo-chip__desc {
+  color: var(--text-light);
+}
+
+/* 身份句（7号稿面 §4）：slogan 下、四格速读上，单行可变高、左对齐、宽 100% */
+.main-window__identity {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-light);
+  text-align: left;
+  width: 100%;
+  margin: 8px 0 0;
+}
+
+/* 叙事正文语言说明：默认英文 UI 下提示正文为中文原文，避免被当成漏翻 */
+.word__lang-note {
+  margin-top: 8px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* Contact 窗的键值列表：沿用 word__page 版式，长链接允许折行，不撑破 */
+.contact-list {
+  margin: 12px 0;
+}
+
+.contact-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--win-gray-deep);
+}
+
+.contact-list__row dt {
+  font-weight: 700;
+  min-width: 92px;
+}
+
+.contact-list__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-list__note {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
 .main-window__actions .win9x-button {
   flex: 1 1 auto;
   min-width: 110px;

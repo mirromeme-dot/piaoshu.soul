@@ -255,6 +255,18 @@
     display: none;
   }
 
+  /* 切换键 ≤768：仍 24×24 命中区，只留单字 EN / 中，不新增可见标签，不碰 D9 */
+  .taskbar__tray {
+    gap: var(--space-1);
+    padding: 0 4px;
+  }
+
+  .lang-toggle {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0 4px;
+  }
+
   /* Barkley 贴边；层级压到窗口层之下，
      这样全屏窗口打开时它自动被盖住，回到桌面视图又能看见。
      必须用 #barkley：原始规则是 id 选择器，类选择器盖不住。 */

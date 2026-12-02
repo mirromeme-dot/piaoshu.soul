@@ -4,7 +4,9 @@
     "version": "1.1.0",
     "generated": "2026-12-01T15:45:00Z",
     "source": "local",
-    "note": "DEMO: 静态展示数据，ticker 为模拟实时，非链上数据。展示口径见 data/status.json；分红口径见 data/payroll.json。"
+    "note": "DEMO: 静态展示数据，ticker 为模拟实时，非链上数据。展示口径见 data/status.json；分红口径见 data/payroll.json。",
+    "noteEn": "DEMO: static display data; ticker is simulated, not on-chain. See data/status.json for display scope and data/payroll.json for payout scope.",
+    "noteZh": "DEMO: 静态展示数据，ticker 为模拟实时，非链上数据。展示口径见 data/status.json；分红口径见 data/payroll.json。"
   },
 
   "network": {
@@ -24,8 +26,10 @@
   "shift": {
     "clockedInAt": "2026-09-14T09:00:00Z",
     "station": "Ticket Booth 3",
+    "stationZh": "3 号售票亭",
     "badge": "EMP-0001",
     "mood": "tail wagging",
+    "moodZh": "尾巴摇个不停",
     "breaksTaken": 0
   },
 
@@ -44,49 +48,51 @@
     "epoch": 47,
     "interval": "weekly",
     "label": "Week 47 · Nov 24 – Nov 30",
+    "labelZh": "第 47 周 · 11 月 24 日 – 11 月 30 日",
     "totalSol": 35.65,
     "paidSol": 33.65,
     "pendingSol": 2.0,
     "lifetimeSol": 69.42,
     "recipients": 6,
     "nextPayout": "2026-12-05T14:00:00Z",
-    "cutoff": "Friday 14:00 UTC"
+    "cutoff": "Friday 14:00 UTC",
+    "cutoffZh": "周五 14:00 UTC"
   },
 
   "holders": [
-    { "rank": 1, "wallet": "piaoshu.sol",      "role": "CEO",            "sol": 12.4,  "status": "paid" },
-    { "rank": 2, "wallet": "ticket_holder_01", "role": "Shareholder",    "sol": 8.2,   "status": "paid" },
-    { "rank": 3, "wallet": "coffee_runner",    "role": "Shareholder",    "sol": 5.6,   "status": "paid" },
-    { "rank": 4, "wallet": "night_shift.sol",  "role": "Night watch",    "sol": 4.35,  "status": "paid" },
-    { "rank": 5, "wallet": "desk_mouse.sol",   "role": "Intern",         "sol": 3.1,   "status": "paid" },
-    { "rank": 6, "wallet": "intern_again",     "role": "Shareholder",    "sol": 2.0,   "status": "pending" },
-    { "rank": 7, "wallet": "breakroom_cat",    "role": "Unauthorized",   "sol": 0,     "status": "rejected" }
+    { "rank": 1, "wallet": "piaoshu.sol",      "role": "CEO",            "roleZh": "CEO",        "sol": 12.4,  "status": "paid" },
+    { "rank": 2, "wallet": "ticket_holder_01", "role": "Shareholder",    "roleZh": "股东",       "sol": 8.2,   "status": "paid" },
+    { "rank": 3, "wallet": "coffee_runner",    "role": "Shareholder",    "roleZh": "股东",       "sol": 5.6,   "status": "paid" },
+    { "rank": 4, "wallet": "night_shift.sol",  "role": "Night watch",    "roleZh": "夜班守卫",   "sol": 4.35,  "status": "paid" },
+    { "rank": 5, "wallet": "desk_mouse.sol",   "role": "Intern",         "roleZh": "实习生",     "sol": 3.1,   "status": "paid" },
+    { "rank": 6, "wallet": "intern_again",     "role": "Shareholder",    "roleZh": "股东",       "sol": 2.0,   "status": "pending" },
+    { "rank": 7, "wallet": "breakroom_cat",    "role": "Unauthorized",   "roleZh": "未授权",     "sol": 0,     "status": "rejected" }
   ],
 
   "activity": [
-    { "time": "14:41", "tag": "PAID",  "text": "2.71 SOL → 7xKX…9fQ2" },
-    { "time": "14:38", "tag": "CLOCK", "text": "night_shift.sol clocked in" },
-    { "time": "14:22", "tag": "PAID",  "text": "1.86 SOL → 3pQm…8aR4" },
-    { "time": "14:07", "tag": "SYNC",  "text": "slot 312,904,471 confirmed" },
-    { "time": "13:55", "tag": "WARN",  "text": "breakroom_cat reached for the vending machine" },
-    { "time": "13:41", "tag": "PAID",  "text": "0.94 SOL → 9fLz…2mK7" },
-    { "time": "13:26", "tag": "NOTE",  "text": "Payroll.xls re-read from disk" },
-    { "time": "13:12", "tag": "PAID",  "text": "0.61 SOL → 5tRn…7wQ1" },
-    { "time": "12:58", "tag": "CLOCK", "text": "desk_mouse.sol went to lunch (again)" },
-    { "time": "12:44", "tag": "PAID",  "text": "0.38 SOL → 8kYd…4pL9" },
-    { "time": "12:30", "tag": "SYNC",  "text": "epoch 611 progress 62%" },
-    { "time": "12:11", "tag": "NOTE",  "text": "piaoshu re-read his own About.txt" },
-    { "time": "11:49", "tag": "WARN",  "text": "RPC latency spiked to 62 ms, then recovered" },
-    { "time": "11:20", "tag": "PAID",  "text": "0.22 SOL → 2vBc…6nH3" },
-    { "time": "10:58", "tag": "CLOCK", "text": "shift handover: ticket booth 3 → ticket booth 3" },
-    { "time": "09:00", "tag": "CLOCK", "text": "piaoshu clocked in. Day 78." }
+    { "time": "14:41", "tag": "PAID",  "text": "2.71 SOL → 7xKX…9fQ2", "textZh": "2.71 SOL → 7xKX…9fQ2" },
+    { "time": "14:38", "tag": "CLOCK", "text": "night_shift.sol clocked in", "textZh": "night_shift.sol 已打卡" },
+    { "time": "14:22", "tag": "PAID",  "text": "1.86 SOL → 3pQm…8aR4", "textZh": "1.86 SOL → 3pQm…8aR4" },
+    { "time": "14:07", "tag": "SYNC",  "text": "slot 312,904,471 confirmed", "textZh": "槽位 312,904,471 已确认" },
+    { "time": "13:55", "tag": "WARN",  "text": "breakroom_cat reached for the vending machine", "textZh": "breakroom_cat 伸手去够自动售货机" },
+    { "time": "13:41", "tag": "PAID",  "text": "0.94 SOL → 9fLz…2mK7", "textZh": "0.94 SOL → 9fLz…2mK7" },
+    { "time": "13:26", "tag": "NOTE",  "text": "Payroll.xls re-read from disk", "textZh": "已从磁盘重新读取 Payroll.xls" },
+    { "time": "13:12", "tag": "PAID",  "text": "0.61 SOL → 5tRn…7wQ1", "textZh": "0.61 SOL → 5tRn…7wQ1" },
+    { "time": "12:58", "tag": "CLOCK", "text": "desk_mouse.sol went to lunch (again)", "textZh": "desk_mouse.sol 去吃午饭了（又一次）" },
+    { "time": "12:44", "tag": "PAID",  "text": "0.38 SOL → 8kYd…4pL9", "textZh": "0.38 SOL → 8kYd…4pL9" },
+    { "time": "12:30", "tag": "SYNC",  "text": "epoch 611 progress 62%", "textZh": "纪元 611 进度 62%" },
+    { "time": "12:11", "tag": "NOTE",  "text": "piaoshu re-read his own About.txt", "textZh": "piaoshu 重读了自己的 About.txt" },
+    { "time": "11:49", "tag": "WARN",  "text": "RPC latency spiked to 62 ms, then recovered", "textZh": "RPC 延迟一度升到 62 毫秒，随后恢复" },
+    { "time": "11:20", "tag": "PAID",  "text": "0.22 SOL → 2vBc…6nH3", "textZh": "0.22 SOL → 2vBc…6nH3" },
+    { "time": "10:58", "tag": "CLOCK", "text": "shift handover: ticket booth 3 → ticket booth 3", "textZh": "交接班：3 号售票亭 → 3 号售票亭" },
+    { "time": "09:00", "tag": "CLOCK", "text": "piaoshu clocked in. Day 78.", "textZh": "piaoshu 已打卡。第 78 天。" }
   ],
 
   "roadmap": [
-    { "phase": 1, "name": "Clock In",          "progress": 1.0,  "note": "done" },
-    { "phase": 2, "name": "Get Paid",          "progress": 1.0,  "note": "weekly, running" },
-    { "phase": 3, "name": "Community Shift",   "progress": 0.72, "note": "ongoing" },
-    { "phase": 4, "name": "CEX Listings",      "progress": 0.15, "note": "in talks" },
-    { "phase": 5, "name": "World Domination",  "progress": 0.02, "note": "TBD" }
+    { "phase": 1, "name": "Clock In",          "nameZh": "打卡上班",   "progress": 1.0,  "note": "done",           "noteZh": "完成" },
+    { "phase": 2, "name": "Get Paid",          "nameZh": "领工资",     "progress": 1.0,  "note": "weekly, running","noteZh": "每周，运行中" },
+    { "phase": 3, "name": "Community Shift",   "nameZh": "社区值班",   "progress": 0.72, "note": "ongoing",        "noteZh": "进行中" },
+    { "phase": 4, "name": "CEX Listings",      "nameZh": "交易所上线", "progress": 0.15, "note": "in talks",       "noteZh": "洽谈中" },
+    { "phase": 5, "name": "World Domination",  "nameZh": "征服世界",   "progress": 0.02, "note": "TBD",            "noteZh": "待定" }
   ]
 }

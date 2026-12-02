@@ -263,9 +263,24 @@ npx http-server . -p 8080
 
 ---
 
-## ⚠️ 免责声明
+## 免责声明 / Disclaimer
 
-`$PIAOSHU` 是一个迷因币（meme coin），没有内在价值，也不构成任何投资建议。本站只做信息展示，不提供任何交易入口。合约地址目前为占位符，请在上线前替换为真实地址。
+`$PIAOSHU` 是一个迷因币（meme coin），**没有内在价值**，**不构成任何投资建议**。本站为只读信息展示，**不提供任何交易入口**；合约地址（CA）**目前为占位符**，展示值与复制守卫均为演示样例，接入真实数据前请勿用于转账或当作可核验地址。
+
+`$PIAOSHU` is a meme coin with **no intrinsic value** and is **not investment advice**. This site is a read-only information display with **no trading entry**; the contract address is **currently a placeholder** — all shown values and the copy guard are demonstration samples and must not be used for transfers or treated as a verifiable address until real data is connected.
+
+> DEMO：钱包、金额与 tx 均为展示样例，不代表真实分红。
+> DEMO: wallets, amounts and transactions are sample data, not real payouts.
+
+---
+
+## 隐私与缓存 / Privacy & caching
+
+本站为纯静态只读页面：无 cookie、无埋点、无追踪。`localStorage` 仅保存一项语言偏好（`piaoshu-lang`），用于下次访问记住 EN/中 选择，不上传、不用于识别身份；禁用 localStorage 时自动回落到 URL `?lang=` 与默认英文。字典以 `cache: no-store` 读取。
+
+This is a static, read-only page: no cookies, no analytics, no tracking. `localStorage` stores only one language preference (`piaoshu-lang`) to remember EN/中 on the next visit; it is never uploaded or used to identify you. If localStorage is unavailable, the site falls back to the `?lang=` URL parameter and the English default. Dictionaries are fetched with `cache: no-store`.
+
+**缓存版本号约定**：静态资源（CSS/JS/字典）以文件名与内容更新发布；若浏览器命中旧缓存，可在 URL 追加任意版本查询串（如 `?v=1.1.1`）强制刷新，不影响页面逻辑。
 
 ---
 

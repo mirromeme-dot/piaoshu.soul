@@ -7,6 +7,12 @@
 
   var Piaoshu = (global.Piaoshu = global.Piaoshu || {});
 
+  /** i18n 桥接：字典未就绪时用英文兜底。 */
+  function txt(key, fallback, vars) {
+    var i18n = Piaoshu.i18n;
+    return (i18n && i18n.t) ? i18n.t(key, vars) : fallback;
+  }
+
   var StartMenu = {
     startBtn: null,
     menu: null,
@@ -88,7 +94,7 @@
         this.wm.open(id);
         return;
       }
-      global.alert('This program is still being installed by piaoshu...');
+      global.alert(txt('taskbar.installing', 'This program is still being installed by piaoshu...'));
     },
 
     _bindOutsideClose: function () {
@@ -114,18 +120,17 @@
         if (help) {
           e.preventDefault();
           global.alert(
-            '❓ PIAOSHU.SOUL Help\n\n' +
-              '• Drag windows by the titlebar\n' +
-              '• Double-click a titlebar to maximize\n' +
-              '• Status.exe shows every number the site knows\n' +
-              '• Double-click the desktop for a surprise 🎟️'
+            '❓ ' + txt('taskbar.helpTitle', 'PIAOSHU.SOUL Help') + '\n\n' +
+              txt('taskbar.helpBody',
+                '• Drag windows by the titlebar\n• Double-click a titlebar to maximize\n' +
+                '• Status.exe shows every number the site knows\n• Double-click the desktop for a surprise 🎟️')
           );
           self.close();
           return;
         }
         if (shutdown) {
           e.preventDefault();
-          global.alert('⚠️ You cannot clock out. piaoshu still owes you a paycheck.');
+          global.alert(txt('taskbar.shutdown', '⚠️ You cannot clock out. piaoshu still owes you a paycheck.'));
           self.close();
         }
       });

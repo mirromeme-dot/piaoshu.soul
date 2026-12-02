@@ -3,16 +3,20 @@
     "sheet": "Sheet1",
     "epoch": 47,
     "label": "Week 47 · Nov 24 – Nov 30",
+    "labelZh": "第 47 周 · 11 月 24 日 – 11 月 30 日",
     "updatedAt": "2026-11-30T23:00:00Z",
     "currency": "SOL",
     "network": "solana",
     "source": "local",
-    "note": "DEMO: 钱包、金额与 tx 均为示例，不代表真实分红；分红口径见 data/payroll.json。替换本文件或接入真实数据源后方为真实数据。"
+    "note": "DEMO: 钱包、金额与 tx 均为示例，不代表真实分红；分红口径见 data/payroll.json。替换本文件或接入真实数据源后方为真实数据。",
+    "noteEn": "DEMO: wallets, amounts and transactions are sample data, not real payouts. This file must be replaced or backed by a real source before the figures are real.",
+    "noteZh": "DEMO: 钱包、金额与 tx 均为示例，不代表真实分红；分红口径见 data/payroll.json。替换本文件或接入真实数据源后方为真实数据。"
   },
   "holders": [
     {
       "wallet": "piaoshu.sol",
       "role": "CEO (the dog)",
+      "roleZh": "CEO（这只狗）",
       "sol": 12.4,
       "status": "paid",
       "tx": "4kR9…p1ao"
@@ -20,6 +24,7 @@
     {
       "wallet": "ticket_holder_01",
       "role": "Shareholder",
+      "roleZh": "股东",
       "sol": 8.2,
       "status": "paid",
       "tx": "7mQ2…tkt1"
@@ -27,6 +32,7 @@
     {
       "wallet": "desk_mouse.sol",
       "role": "Intern",
+      "roleZh": "实习生",
       "sol": 3.1,
       "status": "paid",
       "tx": "2vB8…dskm"
@@ -34,6 +40,7 @@
     {
       "wallet": "coffee_runner",
       "role": "Shareholder",
+      "roleZh": "股东",
       "sol": 5.6,
       "status": "paid",
       "tx": "9zL4…cfrn"
@@ -41,6 +48,7 @@
     {
       "wallet": "night_shift.sol",
       "role": "Night watch",
+      "roleZh": "夜班守卫",
       "sol": 4.35,
       "status": "paid",
       "tx": "6hT1…ngts"
@@ -48,6 +56,7 @@
     {
       "wallet": "intern_again",
       "role": "Shareholder",
+      "roleZh": "股东",
       "sol": 2.0,
       "status": "pending",
       "tx": null
@@ -55,6 +64,7 @@
     {
       "wallet": "breakroom_cat",
       "role": "Unauthorized",
+      "roleZh": "未授权",
       "sol": 0,
       "status": "rejected",
       "tx": null
@@ -62,6 +72,7 @@
     {
       "wallet": "you",
       "role": "Future employee",
+      "roleZh": "未来员工",
       "sol": null,
       "status": "clock-in",
       "tx": null

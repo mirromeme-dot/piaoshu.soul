@@ -376,6 +376,58 @@ img.taskbar-item__icon {
   white-space: nowrap;
 }
 
+/* 语言切换键（7号稿面 §1）：托盘一处控制全站，24×24 命中区，不碰 D9。 */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  height: 24px;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-outline);
+  background: var(--win-gray);
+  color: var(--text-dark);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  font-family: var(--font-pixel-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 中文态用 CJK label 字族，避免 VT323/Consolas 无中文字形落方框 */
+.lang-toggle.is-zh .lang-toggle__label {
+  font-family: var(--font-cjk-label);
+}
+
+.lang-toggle.is-current,
+.lang-toggle[aria-pressed="true"] {
+  color: var(--accent-purple);
+}
+
+.lang-toggle:hover {
+  color: var(--accent-cyan);
+}
+
+.lang-toggle:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.lang-toggle:active {
+  box-shadow: var(--bevel-pressed);
+}
+
+@media (hover: none) {
+  .lang-toggle:hover {
+    color: var(--text-dark);
+  }
+  .lang-toggle:active {
+    color: var(--accent-cyan);
+  }
+}
+
 /* ---------------------------------------------------------------------
    开始菜单
    --------------------------------------------------------------------- */
