@@ -401,13 +401,17 @@ img.taskbar-item__icon {
   font-family: var(--font-cjk-label);
 }
 
-.lang-toggle.is-current,
-.lang-toggle[aria-pressed="true"] {
-  color: var(--accent-purple);
+/* 当前语言态（EN/ZH 两态对称）：7号 §2 纠错稿面——深底亮字 + 凹压，
+   不用 accent-purple 字（#8b3dff 压 win-gray 仅 2.74:1 不达标）。15.99:1。 */
+.lang-toggle.is-current {
+  background: var(--bg-purple);
+  color: var(--text-light);
+  box-shadow: var(--bevel-pressed);
 }
 
+/* hover：保持当前语言底色不变，仅加凹压，不改字色 */
 .lang-toggle:hover {
-  color: var(--accent-cyan);
+  box-shadow: var(--bevel-pressed);
 }
 
 .lang-toggle:focus-visible {
@@ -421,10 +425,10 @@ img.taskbar-item__icon {
 
 @media (hover: none) {
   .lang-toggle:hover {
-    color: var(--text-dark);
+    box-shadow: none;
   }
-  .lang-toggle:active {
-    color: var(--accent-cyan);
+  .lang-toggle.is-current:hover {
+    box-shadow: var(--bevel-pressed);
   }
 }
 
@@ -584,4 +588,35 @@ img.taskbar-item__icon {
   .taskbar__clock {
     display: none;
   }
+}
+
+/* 中文态 CJK 字族（7号稿面 §2 / 低优先项③）：
+   中文 UI 文案、双语 DEMO 描述段、data 展示文本、About/Onboarding 中文正文
+   用 --font-cjk-ui；拉丁文本继续用既有像素/等宽字族。token 值与顺序不动，
+   --font-cjk-label 仍只用于切换键「中」与徽章短标签。 */
+html[data-lang="zh"] .main-window__identity,
+html[data-lang="zh"] .main-window__tagline,
+html[data-lang="zh"] .main-window__intro p,
+html[data-lang="zh"] .word__subtitle,
+html[data-lang="zh"] .barkley__bubble,
+html[data-lang="zh"] .start-menu__item,
+html[data-lang="zh"] .sidebar__label,
+html[data-lang="zh"] .taskbar-item__label,
+html[data-lang="zh"] .win9x-window__title,
+html[data-lang="zh"] .menubar__item,
+html[data-lang="zh"] .status-panel__title,
+html[data-lang="zh"] .status-kv__k,
+html[data-lang="zh"] .status-feed__text,
+html[data-lang="zh"] .status-phase__name,
+html[data-lang="zh"] .status-phase__note,
+html[data-lang="zh"] .status-hbar__label,
+html[data-lang="zh"] .win9x-status-bar__item,
+html[data-lang="zh"] .word__step,
+html[data-lang="zh"] .word__fineprint,
+html[data-lang="zh"] .notepad__text,
+html[data-lang="zh"] .word__page,
+html[data-lang="zh"] .demo-chip__desc,
+html[data-lang="zh"] .contact-list__row dt,
+html[data-lang="zh"] .contact-list__note {
+  font-family: var(--font-cjk-ui);
 }

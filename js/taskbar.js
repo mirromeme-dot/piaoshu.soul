@@ -10,7 +10,7 @@
   /** i18n 桥接：字典未就绪时用英文兜底。 */
   function txt(key, fallback, vars) {
     var i18n = Piaoshu.i18n;
-    return (i18n && i18n.t) ? i18n.t(key, vars) : fallback;
+    return (i18n && i18n.t) ? i18n.t(key, vars, fallback) : fallback;
   }
 
   var StartMenu = {

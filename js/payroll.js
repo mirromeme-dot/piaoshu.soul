@@ -30,7 +30,7 @@
 
   /** i18n 桥接：字典未就绪时用英文兜底。 */
   function txt(key, fallback) {
-    return (P.i18n && P.i18n.t) ? P.i18n.t(key) : fallback;
+    return (P.i18n && P.i18n.t) ? P.i18n.t(key, undefined, fallback) : fallback;
   }
 
   /** 取 data 展示文本双语值。 */
