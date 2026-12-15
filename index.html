@@ -1,714 +1,1083 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-i18n="meta.title">Piaoshu.soul — Status Monitor</title>
-  <meta name="description" data-i18n-attr="content" data-i18n="meta.description" content="A read-only display of everything there is to know about piaoshu: one dog, one ticket, one payroll sheet, and a Win9x monitoring station.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title data-i18n="meta.title">飄叔 · Web4.0/Web5主权协议构建者</title>
+  <meta name="description" data-i18n-attr="content" data-i18n="meta.description" content="飄叔的个人品牌桌面：Web4.0/Web5主权协议构建者，AA2P数字分身网络架构师。">
   <meta name="theme-color" content="#0d0015">
 
-  <!-- canonical 指向默认英文；中文用 ?lang=zh 入口，hreflang 由 i18n.js 动态写入 -->
-  <link rel="canonical" href="https://mirromeme-dot.github.io/piaoshu.soul/">
-  <link rel="alternate" hreflang="en" href="https://mirromeme-dot.github.io/piaoshu.soul/">
-  <link rel="alternate" hreflang="zh" href="https://mirromeme-dot.github.io/piaoshu.soul/?lang=zh">
-
-  <!-- 极简语言 bootstrap：默认 en（HTML 已是英文，供无 JS 回退）；
-       判定顺序与 i18n.js 一致：localStorage → ?lang= → 默认 en（不参考浏览器语言）。 -->
+  <!-- 语言 bootstrap：首帧就定好 lang，避免中文文案闪一下英文。
+       判定顺序与 i18n.js 一致：localStorage → ?lang= → 默认 zh。 -->
   <script>
   (function () {
-    var lang = 'en';
+    var lang = 'zh';
     try {
-      var saved = localStorage.getItem('piaoshu-lang');
+      var saved = localStorage.getItem('piaoshu-portfolio-lang');
       var q = new URLSearchParams(location.search).get('lang');
-      if (saved === 'en' || saved === 'zh') lang = saved;
-      else if (q === 'en' || q === 'zh') lang = q;
-      // 默认英文：无显式偏好时不参考 navigator.language。
+      if (saved === 'zh' || saved === 'en') lang = saved;
+      else if (q === 'zh' || q === 'en') lang = q;
     } catch (e) {}
-    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
     document.documentElement.setAttribute('data-lang', lang);
   })();
   </script>
 
-  <!-- favicon：直接用 16x16 像素狗头，缺了它浏览器标签页就只剩默认图标 -->
-  <link rel="icon" type="image/png" href="assets/icons/dog.png">
+  <!-- 站点规范地址：自定义域名生效后固定为此，避免 github.io 与域名双份收录 -->
+  <link rel="canonical" href="https://driftwalker.xyz/">
 
-  <!-- Open Graph / social -->
-  <meta property="og:title" data-i18n-attr="content" data-i18n="meta.ogTitle" content="Piaoshu.soul — Status Monitor">
-  <meta property="og:description" data-i18n-attr="content" data-i18n="meta.ogDescription" content="IT'S LITERALLY JUST A DOG WIF A TICKET.">
-  <meta property="og:locale" content="en_US">
+  <!-- 图标：直接用同一套像素图里的票 -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="piaoshu.soul">
-  <meta property="og:image" content="https://mirromeme-dot.github.io/piaoshu.soul/assets/images/piaoshu-hero-256.png">
+  <meta property="og:url" content="https://driftwalker.xyz/">
+  <meta property="og:site_name" content="PIAOSHU.SOUL">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" data-i18n-attr="content" data-i18n="meta.title" content="飄叔 · Web4.0/Web5主权协议构建者">
+  <meta property="og:description" data-i18n-attr="content" data-i18n="meta.description" content="飄叔的个人品牌桌面：Web4.0/Web5主权协议构建者，AA2P数字分身网络架构师。">
+  <meta property="og:image" content="https://driftwalker.xyz/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PIAOSHU.SOUL — 复古桌面风格的个人主页">
 
-  <!-- 结构化数据：信息展示站的自我描述 -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "piaoshu.soul",
-    "alternateName": "Piaoshu the Ticket Dog",
-    "description": "A read-only Win9x monitoring station: one dog, one ticket, one payroll sheet.",
-    "inLanguage": "en",
-    "about": {
-      "@type": "Thing",
-      "name": "$PIAOSHU"
-    }
-  }
-  </script>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" data-i18n-attr="content" data-i18n="meta.title" content="飄叔 · Web4.0/Web5主权协议构建者">
+  <meta name="twitter:description" data-i18n-attr="content" data-i18n="meta.description" content="飄叔的个人品牌桌面：Web4.0/Web5主权协议构建者，AA2P数字分身网络架构师。">
+  <meta name="twitter:image" content="https://driftwalker.xyz/assets/og.png">
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <!-- 像素字体自托管：两个 woff2 合计约 30 KB，不再依赖 Google Fonts。
+       断网、内网、CDN 被墙时，标题仍然是 1998 年的样子。 -->
+  <link rel="stylesheet" href="css/fonts.css?v=20261210c">
 
-  <!-- Styles -->
-  <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/win9x.css">
-  <link rel="stylesheet" href="css/desktop.css">
-  <link rel="stylesheet" href="css/windows.css">
-  <link rel="stylesheet" href="css/status.css">
-  <link rel="stylesheet" href="css/pixel-icons.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <!-- 样式加载顺序：重置 → 令牌 → 组件 → 桌面 → 窗口 → 断点 -->
+  <link rel="stylesheet" href="css/reset.css?v=20261210c">
+  <link rel="stylesheet" href="css/variables.css?v=20261210c">
+  <link rel="stylesheet" href="css/win9x.css?v=20261210c">
+  <link rel="stylesheet" href="css/desktop.css?v=20261210c">
+  <link rel="stylesheet" href="css/windows.css?v=20261210c">
+  <link rel="stylesheet" href="css/responsive.css?v=20261210c">
 </head>
 <body>
 
-  <!-- ================= DESKTOP ================= -->
-  <div class="desktop" id="desktop">
+<!-- =====================================================================
+     DESKTOP
+     ===================================================================== -->
+<div class="desktop" id="desktop">
 
-    <!-- Background layers -->
-    <div class="desktop__bg" aria-hidden="true"></div>
-    <div class="desktop__stars" aria-hidden="true"></div>
-    <div class="desktop__grid" aria-hidden="true"></div>
+  <!-- 背景层 -->
+  <div class="desktop__bg" aria-hidden="true"></div>
+  <div class="desktop__stars" aria-hidden="true"></div>
+  <div class="desktop__grid" aria-hidden="true"></div>
+  <div class="crt-overlay" aria-hidden="true"></div>
 
-    <!-- CRT scanline overlay (fixed over the whole desktop) -->
-    <div class="crt-overlay" aria-hidden="true"></div>
+  <!-- ================= 左侧快捷方式 ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="桌面快捷方式" data-i18n-attr="aria-label" data-i18n="sidebar.shortcuts">
 
-    <!-- Left icon sidebar -->
-    <aside class="sidebar" id="sidebar" aria-label="Desktop shortcuts" data-i18n-attr="aria-label" data-i18n="sidebar.desktopShortcuts">
-      <button class="sidebar__icon" type="button" data-open="main" data-window="window-main">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/dog.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Piaoshu.exe</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="status" data-window="window-status">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/monitor.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Status.exe</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="payroll" data-window="window-payroll">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/coin.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label" data-i18n="sidebar.rewards">Rewards</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="payroll" data-window="window-payroll">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/sheet.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Payroll.xls</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="about" data-window="window-about">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/doc.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">About.txt</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="onboarding" data-window="window-onboarding">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/badge.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Onboarding.doc</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="onboarding" data-window="window-onboarding">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/briefcase.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label" data-i18n="sidebar.careers">Careers</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="about" data-window="window-about">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/inbox.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label" data-i18n="sidebar.inbox">Inbox</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="contact" data-window="window-contact">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/telegram.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label" data-i18n="sidebar.contact">Contact</span>
-      </button>
-      <button class="sidebar__icon" type="button" data-open="project" data-window="window-project">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/briefcase.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label" data-i18n="sidebar.project">Project</span>
-      </button>
-      <a class="sidebar__icon" href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/chart.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label" data-i18n="sidebar.market">Market</span>
-      </a>
-      <a class="sidebar__icon" href="https://t.me/piaoshu" target="_blank" rel="noopener noreferrer">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/telegram.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">Telegram</span>
-      </a>
-      <a class="sidebar__icon" href="https://x.com/PiaoshuAgent" target="_blank" rel="noopener noreferrer">
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/x.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label">X.com</span>
-      </a>
-      <button class="sidebar__icon" type="button" data-help>
-        <img class="sidebar__glyph pixel-icon pixel-icon--32" src="assets/icons/help.png" alt="" width="32" height="32" aria-hidden="true">
-        <span class="sidebar__label" data-i18n="sidebar.help">Help</span>
-      </button>
-    </aside>
+    <button class="sidebar__icon" type="button" data-open="main">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-ticket"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.me">Me.exe</span>
+    </button>
 
-    <!-- ================= WINDOW LAYER ================= -->
-    <div class="windows-layer" id="windows-layer">
+    <button class="sidebar__icon sidebar__icon--biz" type="button" data-open="pricing">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-sheet"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.pricing">Quote.xls</span>
+    </button>
 
-      <!-- ---------- Piaoshu.exe main window ---------- -->
-      <section class="win9x-window window--main is-focused"
-               id="window-main"
-               data-window="main"
-               role="dialog"
-               aria-labelledby="main-title"
-               aria-modal="false">
-        <div class="win9x-window__inner">
-          <header class="win9x-window__titlebar win9x-window__titlebar--gradient" data-drag-handle>
-            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/dog.png" alt="" width="16" height="16" aria-hidden="true">
-            <h1 class="win9x-window__title" id="main-title">Piaoshu.exe</h1>
-            <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
+    <button class="sidebar__icon" type="button" data-open="works">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-folder"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.works">Works.folder</span>
+    </button>
+
+    <button class="sidebar__icon" type="button" data-open="column">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-folder"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.column">piaoshu1001</span>
+    </button>
+
+    <button class="sidebar__icon" type="button" data-open="library">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-folder"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.library">Library.folder</span>
+    </button>
+
+    <button class="sidebar__icon" type="button" data-open="timeline">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-sheet"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.timeline">Timeline.xls</span>
+    </button>
+
+    <button class="sidebar__icon" type="button" data-open="now">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-monitor"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.now">Now.txt</span>
+    </button>
+
+    <button class="sidebar__icon" type="button" data-open="about">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-doc"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.about">About.txt</span>
+    </button>
+
+    <button class="sidebar__icon" type="button" data-open="contact">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-mail"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.contact">Contact.txt</span>
+    </button>
+
+    <button class="sidebar__icon" type="button" data-open="lab">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-flask"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.lab">Lab.txt</span>
+    </button>
+
+    <button class="sidebar__icon" type="button" data-open="help">
+      <svg class="sidebar__glyph pixel-icon pixel-icon--32" aria-hidden="true"><use href="#i-help"></use></svg>
+      <span class="sidebar__label sidebar__label--en" data-i18n="sidebar.help">Help.chm</span>
+    </button>
+
+  </aside>
+
+  <!-- ================= 窗口层 ================= -->
+  <div class="windows-layer" id="windows-layer">
+
+    <!-- ---------- Me.exe ---------- -->
+    <section class="win9x-window window--main is-focused"
+             id="window-main"
+             data-window="main"
+             role="dialog"
+             aria-labelledby="main-title"
+             aria-modal="false">
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar win9x-window__titlebar--gradient" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+          <h2 class="win9x-window__title" id="main-title" data-i18n="main.title">Me.exe</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content">
+          <div class="win9x-status-bar main-window__status" role="status">
+            <span class="win9x-status-bar__item">
+              <span class="win9x-status-bar__dot" aria-hidden="true"></span>
+              <span data-i18n="main.status">在线 · 可接新项目</span>
+            </span>
+            <span class="win9x-status-bar__item"><span data-i18n="main.statWorks">作品</span> <span data-stat="works">10</span></span>
+            <span class="win9x-status-bar__item"><span data-i18n="main.statSince">起始</span> 2022</span>
+            <span class="win9x-status-bar__item win9x-status-bar__item--right" data-i18n="main.version">v4.0.5 · 只读展示</span>
+          </div>
+
+          <div class="main-ticker" id="main-ticker" aria-live="off">
+            <div class="main-ticker__item">
+              <span class="main-ticker__k" data-ticker-label="settle">Flyx402 累计结算</span>
+              <strong class="main-ticker__v main-ticker__v--pink" data-ticker="settle">$128,443.70</strong>
             </div>
-          </header>
-
-          <div class="win9x-window__content">
-            <!-- Status strip -->
-            <div class="win9x-status-bar main-window__status" role="status">
-              <span class="win9x-status-bar__item">
-                <span class="win9x-status-bar__dot" aria-hidden="true"></span> <span data-i18n="main.statusOnShift">STATUS: ON SHIFT</span>
-              </span>
-              <span class="win9x-status-bar__item"><span data-i18n="main.holders">HOLDERS</span> <span data-stat="holders">4,218</span></span>
-              <span class="win9x-status-bar__item"><span data-i18n="main.epoch">EPOCH</span> <span data-stat="epoch">47</span></span>
-              <span class="win9x-status-bar__item win9x-status-bar__item--right" data-i18n="main.version">v1.1.0 · display only</span>
+            <div class="main-ticker__item">
+              <span class="main-ticker__k" data-ticker-label="resolve">answeb4 解析请求</span>
+              <strong class="main-ticker__v" data-ticker="resolve">3,812,406</strong>
             </div>
+            <div class="main-ticker__item">
+              <span class="main-ticker__k" data-ticker-label="agents">Web5 在线 Agent</span>
+              <strong class="main-ticker__v" data-ticker="agents">1287</strong>
+            </div>
+            <span class="main-ticker__sim" data-ticker-label="sim">模拟</span>
+          </div>
 
-            <div class="main-window__hero">
-              <div class="main-window__intro">
-                <img class="main-window__avatar pixel-icon" src="assets/icons/dog.png" alt="" width="32" height="32" aria-hidden="true">
-                <p class="main-window__subtitle">$PIAOSHU · SPL TOKEN ON SOLANA</p>
-                <h2 class="main-window__title">PIAOSHU.SOUL</h2>
-                <p class="main-window__slogan">IT'S LITERALLY JUST A DOG WIF A TICKET.</p>
-                <p class="main-window__tagline" data-i18n="main.tagline">
-                  A dog. A ticket. A payroll sheet that nobody asked for.<br>
-                  This build is read-only — every number is pulled from
-                  <code>data/status.json</code> and shown as-is.
-                </p>
+          <!-- ============ 首屏：一句话定位 + 主按钮 ============
+               新访客第一眼看到的区域。只留「我是谁」一句 + 「去哪」四个按钮，
+               长履历折进下面的 <details>，避免首屏被文案吃满。 -->
+          <div class="main-window__lead">
+            <p class="main-window__lead-eyebrow" data-i18n="main.leadEyebrow">PIAOSHU.SOUL · 一人公司</p>
+            <p class="main-window__lead-dog">
+              <svg class="main-window__lead-paw pixel-icon" aria-hidden="true"><use href="#i-paw"></use></svg>
+              <span data-i18n="main.dogLine">属狗的，像狗一样自己接活：不谈融资，只谈交付。</span>
+            </p>
+            <h1 class="main-window__lead-title" data-i18n="main.leadTitle">25+ 年系统架构经验，一个人把协议、信号和建站工具跑到生产环境。</h1>
 
-                <!-- 身份句：L1 读3–5s 即知「谁的窗口 / 做什么」。口径=主人的对外信息窗，Slogan 保留 -->
-                <p class="main-window__identity" data-i18n="meta.identity">piaoshu's public information window — one dog, one ticket, a read-only monitoring station.</p>
-
-                <!-- Quick read-out -->
-                <div class="main-window__stats">
-                  <div class="main-stat">
-                    <span class="main-stat__k" data-i18n="main.holders">HOLDERS</span>
-                    <strong class="main-stat__v" data-stat="holders">4,218</strong>
-                  </div>
-                  <div class="main-stat">
-                    <span class="main-stat__k" data-i18n="main.supply">SUPPLY</span>
-                    <strong class="main-stat__v" data-stat="supply">1,000,000,000</strong>
-                  </div>
-                  <div class="main-stat">
-                    <span class="main-stat__k" data-i18n="main.paidOut">PAID OUT</span>
-                    <strong class="main-stat__v" data-stat="paid">69.42 SOL</strong>
-                    <span class="demo-flag demo-chip"><span class="demo-chip__tag">DEMO</span><span class="demo-chip__sep" aria-hidden="true"></span><span class="demo-chip__desc" data-i18n="demo.main">sample figure</span></span>
-                  </div>
-                  <div class="main-stat">
-                    <span class="main-stat__k" data-i18n="main.onShift">ON SHIFT</span>
-                    <strong class="main-stat__v" data-stat="uptime">—</strong>
-                  </div>
-                </div>
-
-                <div class="main-window__actions">
-                  <button class="win9x-button win9x-button--primary" type="button" data-open="contact" data-window="window-contact"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="main.openContact">Contact</span></button>
-                  <button class="win9x-button" type="button" data-open="status" data-window="window-status"><img class="pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="main.openStatus">Open Status.exe</span></button>
-                  <button class="win9x-button" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/doc.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="main.about">About.txt</span></button>
-                  <button class="win9x-button" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/sheet.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="main.payroll">Payroll.xls</span></button>
-                </div>
-
-                <!-- CA copy field -->
-                <div class="ca-box">
-                  <div class="ca-box__heading">
-                    <label class="ca-box__label" for="ca-input" data-i18n="ca.label">CONTRACT ADDRESS</label>
-                    <span class="demo-badge demo-chip"><span class="demo-chip__tag">DEMO</span><span class="demo-chip__sep" aria-hidden="true"></span><span class="demo-chip__desc" data-i18n="ca.demoBadge">placeholder — not a transferable address</span></span>
-                  </div>
-                  <div class="ca-box__row">
-                    <input class="ca-box__input win9x-input" id="ca-input" type="text" readonly
-                           value="P1A0shuXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-                           data-i18n-attr="aria-label" data-i18n="ca.ariaLabel" aria-label="Contract address (DEMO placeholder)">
-                    <button class="ca-box__copy win9x-button" type="button" data-copy="#ca-input" data-i18n="ca.copy">Copy</button>
-                  </div>
-                  <p class="ca-box__notice" id="ca-demo-notice" role="status" aria-live="polite" hidden data-i18n="ca.demoNotice">
-                    演示占位，不可转账 · Sample only, do not send funds
-                  </p>
-                </div>
-              </div>
-
-              <div class="main-window__art">
-                <div class="hero-image" role="img" data-i18n-attr="aria-label" data-i18n="main.heroAlt" aria-label="Pixel art portrait of Piaoshu the ticket dog">
-                  <img class="hero-image__portrait pixel-icon" src="assets/images/piaoshu-hero.png"
-                       alt="" width="32" height="32" aria-hidden="true">
-                  <img class="hero-image__ticket pixel-icon" src="assets/icons/ticket.png"
-                       alt="" width="16" height="16" aria-hidden="true">
-                  <span class="hero-image__caption" data-i18n="main.heroCaption">PIAOSHU — EMPLOYEE OF THE MONTH</span>
-                </div>
-              </div>
+            <div class="main-window__actions">
+              <button class="win9x-button win9x-button--primary" type="button" data-open="pricing">
+                <svg class="pixel-icon" aria-hidden="true"><use href="#i-star"></use></svg>
+                <span data-i18n="main.openPricing">看服务与报价</span>
+              </button>
+              <button class="win9x-button" type="button" data-open="works">
+                <svg class="pixel-icon" aria-hidden="true"><use href="#i-folder"></use></svg>
+                <span data-i18n="main.openWorks">打开作品集</span>
+              </button>
+              <button class="win9x-button" type="button" data-open="about">
+                <svg class="pixel-icon" aria-hidden="true"><use href="#i-doc"></use></svg>
+                <span data-i18n="main.openAbout">关于我</span>
+              </button>
+              <button class="win9x-button" type="button" data-open="contact">
+                <svg class="pixel-icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+                <span data-i18n="main.openContact">联系我</span>
+              </button>
             </div>
           </div>
 
-          <footer class="win9x-status-bar">
-            <span class="win9x-status-bar__item">💼 <span data-i18n="main.ready">ready</span></span>
-            <span class="win9x-status-bar__item">🕒 <span data-clock>--:--</span></span>
-          </footer>
+          <!-- ============ 商业捷径：陌生访客十几秒内要知道的三件事 ============
+               位置刻意放在 Me.exe 首屏靠上（紧贴主按钮下方），
+               新访客不用滚动、不用开任何窗口就能看到「能买什么」。
+               结构写死在 HTML，文案与链接由 data/biz.js + js/biz.js 注入，
+               改服务/改价格不需要碰这一段。 -->
+          <section class="biz-paths" id="biz-paths" aria-labelledby="biz-paths-title">
+            <header class="biz-paths__head">
+              <h3 class="biz-paths__title" id="biz-paths-title" data-i18n="biz.pathsTitle">想直接开始合作？走这三条路</h3>
+              <p class="biz-paths__sub" data-i18n="biz.pathsSub">不用翻遍所有窗口。选一条，剩下的我带你走完。</p>
+            </header>
+            <div class="biz-paths__grid" id="biz-paths-grid">
+              <noscript><p class="biz-paths__fallback" data-i18n="biz.noscript">需要开启 JavaScript 才能看到服务入口。</p></noscript>
+            </div>
+            <p class="biz-paths__foot">
+              <button class="win9x-button" type="button" data-open="pricing" data-i18n="biz.allPlans">全部服务与收款方式</button>
+              <a class="biz-paths__tg" id="biz-tg-link" href="https://t.me/piaoshu1001" target="_blank" rel="noopener noreferrer">
+                <span aria-hidden="true">↗</span>
+                <span data-i18n="biz.tgCta">直接找我谈</span>
+              </a>
+            </p>
+          </section>
+
+          <!-- ============ 履历与数据：默认折叠 ============
+               首屏留给「能买什么」，长文案折起来。
+               用原生 <details>，不写 JS 也能展开；无 JS 环境下同样可用。 -->
+          <details class="main-window__more" id="main-more">
+            <summary class="main-window__more-summary">
+              <span class="main-window__more-mark" aria-hidden="true">+</span>
+              <span data-i18n="main.moreSummary">展开看履历、数据与身份说明</span>
+            </summary>
+
+            <div class="main-window__more-body">
+              <div class="main-window__hero">
+                <div class="main-window__intro">
+                  <p class="main-window__eyebrow" data-i18n="main.eyebrow">PORTFOLIO · 2026</p>
+                  <h1 class="main-window__title">PIAOSHU.SOUL</h1>
+                  <p class="main-window__slogan" data-i18n="main.slogan">一只狗。一张票。一屋子没关的窗口。</p>
+                  <p class="main-window__tagline" data-i18n="main.tagline">这里放我做过的东西、正在做的事，以及一些还没想清楚为什么做的东西。</p>
+                </div>
+
+                <div class="main-window__art">
+                  <div class="hero-image" role="img" data-i18n-attr="aria-label" data-i18n="main.heroAlt" aria-label="飄叔的像素头像">
+                    <svg class="hero-image__portrait pixel-icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                    <span class="hero-image__caption" data-i18n="main.heroCaption">PIAOSHU — 窗口常开</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="main-window__stats">
+                <div class="main-stat">
+                  <span class="main-stat__k" data-i18n="main.statWorks">作品</span>
+                  <strong class="main-stat__v" data-stat="works">10</strong>
+                </div>
+                <div class="main-stat">
+                  <span class="main-stat__k" data-i18n="main.statSince">起始</span>
+                  <strong class="main-stat__v">2022</strong>
+                </div>
+                <div class="main-stat">
+                  <span class="main-stat__k" data-i18n="main.statRole">身份</span>
+                  <strong class="main-stat__v" data-i18n="main.roleValue">设计 / 前端</strong>
+                </div>
+                <div class="main-stat">
+                  <span class="main-stat__k" data-i18n="main.statStatus">档期</span>
+                  <strong class="main-stat__v" data-i18n="main.slotsValue">2 个空位</strong>
+                </div>
+              </div>
+
+              <p class="main-window__tagline" data-i18n="meta.identity" style="font-size:12px;opacity:.7">
+                piaoshu 的个人作品桌面 —— 一个窗口一个项目。
+              </p>
+            </div>
+          </details>
         </div>
-      </section>
 
-      <!-- ---------- Status.exe monitoring window ---------- -->
-      <section class="win9x-window"
-               id="window-status"
-               data-window="status"
-               role="dialog"
-               aria-labelledby="status-title"
-               hidden>
-        <div class="win9x-window__inner">
-          <header class="win9x-window__titlebar" data-drag-handle>
-            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="status-title" data-i18n="status.title">Status.exe — System Monitor</h2>
-            <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item">▣ <span data-i18n="main.title">Me.exe</span></span>
+          <span class="win9x-status-bar__item">🕒 <span data-clock>--:--</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Works.folder ---------- -->
+    <section class="win9x-window"
+             id="window-works"
+             data-window="works"
+             role="dialog"
+             aria-labelledby="works-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-folder"></use></svg>
+          <h2 class="win9x-window__title" id="works-title" data-i18n="works.title">Works.folder</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content">
+          <div class="works-toolbar">
+            <span class="works-toolbar__path" data-i18n="works.path">C:\PIAOSHU\WORKS\</span>
+            <span class="works-toolbar__count" id="works-count">10 个作品</span>
+          </div>
+
+          <p class="works-note" data-i18n="works.demo">协议细节以各自站点为准 · 数量与年份按实际进展更新</p>
+
+          <div class="works-filters" id="works-filters"></div>
+          <div class="works-grid" id="works-grid">
+            <div class="works-empty" data-i18n="ui.loading">读取中…</div>
+          </div>
+        </div>
+
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="works.footer">双击标题栏最大化 · Esc 关闭</span>
+          <span class="win9x-status-bar__item win9x-status-bar__item--right">🕒 <span data-clock>--:--</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- piaoshu1001.folder（飘客行专栏） ---------- -->
+    <section class="win9x-window"
+             id="window-column"
+             data-window="column"
+             role="dialog"
+             aria-labelledby="column-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-folder"></use></svg>
+          <h2 class="win9x-window__title" id="column-title" data-i18n="column.title">piaoshu1001.folder</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content column-window">
+          <div class="works-toolbar">
+            <span class="works-toolbar__path">C:\PIAOSHU\PIAOSHU1001\</span>
+            <span class="works-toolbar__count" data-i18n="column.count">1001 篇 · 整理中</span>
+          </div>
+
+          <div class="column-hero">
+            <p class="column-hero__kicker" data-i18n="column.kicker">飘客行 · 一千零一篇</p>
+            <p class="column-hero__creed" data-i18n="column.creed">代码是向外构建秩序，写文章是向内安顿灵魂，两者合二为一，就是你。</p>
+            <p class="column-hero__note" data-i18n="column.note">三卷手记：飘是离开既定坐标，客是作为旁观者进入世界，行是把判断落回行动。内容整理中，后期迁往独立站点。</p>
+          </div>
+
+          <div class="column-volumes">
+            <article class="column-volume column-volume--piao">
+              <span class="column-volume__index">I</span>
+              <h3 class="column-volume__name" data-i18n="column.volPiao">飘</h3>
+              <p class="column-volume__desc" data-i18n="column.volPiaoDesc">离开既定坐标 · 时代浪潮与商业起伏中的历练</p>
+              <span class="column-volume__state" data-i18n="column.pending">整理中</span>
+            </article>
+            <article class="column-volume column-volume--ke">
+              <span class="column-volume__index">II</span>
+              <h3 class="column-volume__name" data-i18n="column.volKe">客</h3>
+              <p class="column-volume__desc" data-i18n="column.volKeDesc">独立于喧嚣之外的思想观察者</p>
+              <span class="column-volume__state" data-i18n="column.pending">整理中</span>
+            </article>
+            <article class="column-volume column-volume--xing">
+              <span class="column-volume__index">III</span>
+              <h3 class="column-volume__name" data-i18n="column.volXing">行</h3>
+              <p class="column-volume__desc" data-i18n="column.volXingDesc">写文章、敲代码、在真实市场里真金白银搏杀的知行合一</p>
+              <span class="column-volume__state" data-i18n="column.pending">整理中</span>
+            </article>
+          </div>
+
+          <div class="column-foot">
+            <a class="win9x-button works-detail__site" href="https://piaoshu1001.xyz/" target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">↗</span> <span data-i18n="column.visitDomain">piaoshu1001.xyz · 独立站</span>
+            </a>
+            <span class="column-foot__hint" data-i18n="column.migrateHint">专栏正在整理，届时迁往独立站点</span>
+          </div>
+        </div>
+
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="column.footer">共 1001 篇 · 上中下三卷 · 内容整理中</span>
+          <span class="win9x-status-bar__item win9x-status-bar__item--right">🕒 <span data-clock>--:--</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Quote.xls（服务 · 报价 · 收款 · 开通） ----------
+         文件名沿用 dogwifjob 的「办公软件」命名法：Quote.xls 比
+         Pricing.exe 更像一份要填的单据，访客也更清楚它会干什么。
+         内容全部由 data/biz.js 驱动（见 js/biz.js）。这里只留骨架，
+         这样改价格 / 换收款地址不用碰 HTML。 -->
+    <section class="win9x-window window--pricing"
+             id="window-pricing"
+             data-window="pricing"
+             role="dialog"
+             aria-labelledby="pricing-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-sheet"></use></svg>
+          <h2 class="win9x-window__title" id="pricing-title" data-i18n="pricing.title">Quote.xls — 服务 · 报价 · 开通</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content pricing">
+          <div class="works-toolbar">
+            <span class="works-toolbar__path">C:\PIAOSHU\PRICING\</span>
+            <span class="works-toolbar__count" id="pricing-count" data-i18n="pricing.count">3 类服务</span>
+          </div>
+
+          <!-- 定位 + 硬背书 -->
+          <div class="pricing__hero" id="pricing-hero"></div>
+
+          <!-- 服务矩阵 -->
+          <div class="pricing__services" id="pricing-services">
+            <p class="pricing__loading" data-i18n="ui.loading">读取中…</p>
+          </div>
+
+          <!-- 收款 + 订单凭条 -->
+          <div class="pricing__pay-wrap">
+            <section class="pricing__pay" aria-labelledby="pricing-pay-title">
+              <h4 class="pricing__h" id="pricing-pay-title" data-i18n="pricing.payTitle">收款方式</h4>
+              <p class="pricing__note" id="pricing-pay-note"></p>
+              <div class="pay-list" id="pay-list"></div>
+            </section>
+
+            <section class="pricing__order" aria-labelledby="pricing-order-title">
+              <h4 class="pricing__h" id="pricing-order-title" data-i18n="pricing.orderTitle">下单凭条</h4>
+              <p class="pricing__note" data-i18n="pricing.orderNote">选好套餐后这里会自动生成订单号，复制整段发给我是最省事的对账方式。</p>
+              <div class="order-ticket" id="order-ticket">
+                <p class="order-ticket__empty" data-i18n="pricing.orderEmpty">还没有选择套餐。点上方任意档位。</p>
+              </div>
+              <div class="order-ticket__actions">
+                <button class="win9x-button win9x-button--primary" type="button" id="order-copy" disabled data-i18n="pricing.copyOrder">复制下单文本</button>
+                <a class="win9x-button order-ticket__send" id="order-send" href="https://t.me/piaoshu1001" target="_blank" rel="noopener noreferrer">
+                  <span aria-hidden="true">↗</span> <span data-i18n="pricing.sendOrder">发给我</span>
+                </a>
+              </div>
+            </section>
+          </div>
+
+          <!-- 开通流程 -->
+          <section class="pricing__flow" aria-labelledby="pricing-flow-title">
+            <h4 class="pricing__h" id="pricing-flow-title" data-i18n="pricing.flowTitle">从付款到拿到服务</h4>
+            <ol class="flow-list" id="flow-list"></ol>
+            <p class="pricing__hours" id="pricing-hours"></p>
+          </section>
+
+          <p class="pricing__disclaimer" id="pricing-disclaimer"></p>
+        </div>
+
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="pricing.footer">报价与地址以本窗口为准 · 改价只动 data/biz.js</span>
+          <span class="win9x-status-bar__item win9x-status-bar__item--right">🕒 <span data-clock>--:--</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Library.folder（作品专栏，内容由 books.js 填充） ---------- -->
+    <section class="win9x-window"
+             id="window-library"
+             data-window="library"
+             role="dialog"
+             aria-labelledby="library-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-folder"></use></svg>
+          <h2 class="win9x-window__title" id="library-title" data-i18n="library.title">Library.folder - 作品专栏</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content library-window">
+          <div class="works-toolbar">
+            <span class="works-toolbar__path">C:\PIAOSHU\LIBRARY\</span>
+            <span class="works-toolbar__count" id="library-count">09 部</span>
+          </div>
+
+          <div class="library-hero">
+            <p class="library-hero__kicker" data-i18n="library.kicker">作品专栏 · 九部著述</p>
+            <p class="library-hero__creed" data-i18n="library.creed">代码向外构建秩序，写文章向内安顿灵魂。</p>
+            <p class="library-hero__note" data-i18n="library.note">九部著述，目录先行；章节按卷编排，勾选标记已完成。正文内容分阶段补充。</p>
+          </div>
+
+          <div class="library-split">
+            <div class="library-pane library-pane--list">
+              <div class="works-toolbar works-toolbar--sub">
+                <span class="works-toolbar__path" data-i18n="library.listLabel">书目</span>
+              </div>
+              <div class="works-filters library-filters" id="library-filters"></div>
+              <div class="library-list" id="library-list"></div>
             </div>
-          </header>
-
-          <div class="win9x-window__content">
-            <div class="status-toolbar">
-              <span class="status-toolbar__item">
-                <span class="status-toolbar__led" aria-hidden="true"></span> <span data-i18n="status.monitoring">MONITORING</span>
-              </span>
-              <span class="status-toolbar__item"><span data-i18n="status.source">SOURCE</span> <span class="status-toolbar__src" id="status-source">—</span></span>
-              <span class="status-toolbar__item"><span data-i18n="status.snapshot">SNAPSHOT</span> <span id="status-updated">—</span></span>
-              <span class="status-toolbar__item status-toolbar__item--right">
-                <span id="status-version">v—</span>
-                <button class="win9x-button status-toolbar__reload" id="status-reload" type="button" data-i18n="status.refresh">↻ refresh</button>
-              </span>
+            <div class="library-pane library-pane--detail">
+              <div class="library-detail" id="library-detail"></div>
             </div>
+          </div>
+        </div>
 
-            <!-- 面板墙由 js/status.js 从 data/status.json 构建 -->
-            <div class="status-grid" id="status-grid">
-              <div class="status-error">
-                <strong data-i18n="status.loadingTitle">Status.exe is loading…</strong>
-                <span data-i18n="status.loadingSub">Reading data/status.json</span>
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="library.footer">九部著述 · 目录先行 · 正文分阶段补充</span>
+          <span class="win9x-status-bar__item win9x-status-bar__item--right">🕒 <span data-clock>--:--</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Project.doc（详情，内容由 works.js 填充） ---------- -->
+    <section class="win9x-window"
+             id="window-detail"
+             data-window="detail"
+             role="dialog"
+             aria-labelledby="detail-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-doc"></use></svg>
+          <h2 class="win9x-window__title" id="detail-title" data-i18n="detail.title">Project.doc</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content" id="detail-body">
+          <div class="works-empty" data-i18n="ui.loading">读取中…</div>
+        </div>
+
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item">Project.doc</span>
+          <span class="win9x-status-bar__item win9x-status-bar__item--right">◀ ▶ <span data-i18n="detail.prev">上一件</span> / <span data-i18n="detail.next">下一件</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Preview.exe ---------- -->
+    <section class="win9x-window"
+             id="window-preview"
+             data-window="preview"
+             role="dialog"
+             aria-labelledby="preview-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-image"></use></svg>
+          <h2 class="win9x-window__title" id="preview-title" data-i18n="preview.title">Preview.exe</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+        <div class="win9x-window__content" id="preview-body"></div>
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="preview.hint">点击画面任意处关闭</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Timeline.xls ---------- -->
+    <section class="win9x-window window--excel"
+             id="window-timeline"
+             data-window="timeline"
+             role="dialog"
+             aria-labelledby="timeline-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-sheet"></use></svg>
+          <h2 class="win9x-window__title" id="timeline-title" data-i18n="timeline.title">Timeline.xls - 表格</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content">
+          <nav class="menubar" aria-label="表格菜单" data-i18n-attr="aria-label" data-i18n="menu.sheetLabel">
+            <button class="menubar__item" type="button" data-i18n="menu.file">文件</button>
+            <button class="menubar__item" type="button" data-i18n="menu.edit">编辑</button>
+            <button class="menubar__item" type="button" data-i18n="menu.view">视图</button>
+            <button class="menubar__item" type="button" data-i18n="menu.insert">插入</button>
+            <button class="menubar__item" type="button" data-i18n="menu.tools">工具</button>
+            <button class="menubar__item" type="button" data-i18n="menu.help">帮助</button>
+          </nav>
+
+          <div class="excel__header">
+            <span class="excel__cell-name">A1</span>
+            <span class="excel__fx">fx</span>
+            <span class="excel__formula">=COUNTIF(status,"done")</span>
+          </div>
+
+          <div class="excel__table-wrap">
+            <table class="excel__table">
+              <caption class="visually-hidden" data-i18n="timeline.caption">创作与工作记录</caption>
+              <thead id="timeline-head"></thead>
+              <tbody id="timeline-tbody">
+                <tr class="excel__row"><td class="excel__cell" colspan="5" data-i18n="ui.loading">读取中…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="timeline.sheet">Sheet1</span>
+          <span class="win9x-status-bar__item" id="timeline-sum">—</span>
+          <span class="win9x-status-bar__item" id="timeline-meta">—</span>
+          <button class="win9x-status-bar__item excel__reload" id="timeline-reload" type="button" data-i18n-attr="title" data-i18n="timeline.reloadTitle" title="重新读取 data/timeline.json"><span data-i18n="timeline.reload">↻ 重读</span></button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Now.exe ---------- -->
+    <section class="win9x-window"
+             id="window-now"
+             data-window="now"
+             role="dialog"
+             aria-labelledby="now-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-monitor"></use></svg>
+          <h2 class="win9x-window__title" id="now-title" data-i18n="now.title">Now.exe — 状态监视器</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content">
+          <div class="status-toolbar">
+            <span class="status-toolbar__item">
+              <span class="status-toolbar__led" aria-hidden="true"></span>
+              <span data-i18n="now.monitoring">监视中</span>
+            </span>
+            <span class="status-toolbar__item"><span data-i18n="now.source">来源</span> <span class="status-toolbar__src">now.json</span></span>
+            <span class="status-toolbar__item"><span data-i18n="now.snapshot">快照</span> <span class="status-toolbar__time" id="now-meta">—</span></span>
+            <span class="status-toolbar__item status-toolbar__item--right">
+              <button class="win9x-button" id="now-reload" type="button" data-i18n="now.refresh">↻ 刷新</button>
+            </span>
+          </div>
+
+          <div class="status-grid" id="now-grid">
+            <div class="status-panel"><span class="status-panel__k" data-i18n="ui.loading">读取中…</span></div>
+          </div>
+
+          <p class="status-note" data-i18n="now.note">全部数值手动维护在 data/now.json。</p>
+        </div>
+
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="main.version">v4.0.5 · 只读展示</span>
+          <span class="win9x-status-bar__item win9x-status-bar__item--right">🕒 <span data-clock>--:--</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- About.txt ---------- -->
+    <section class="win9x-window window--notepad"
+             id="window-about"
+             data-window="about"
+             role="dialog"
+             aria-labelledby="about-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-doc"></use></svg>
+          <h2 class="win9x-window__title" id="about-title" data-i18n="about.title">About.txt - 记事本</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content">
+          <nav class="menubar" aria-label="记事本菜单" data-i18n-attr="aria-label" data-i18n="menu.notepadLabel">
+            <button class="menubar__item" type="button" data-i18n="menu.file">文件</button>
+            <button class="menubar__item" type="button" data-i18n="menu.edit">编辑</button>
+            <button class="menubar__item" type="button" data-i18n="menu.format">格式</button>
+            <button class="menubar__item" type="button" data-i18n="menu.look">查看</button>
+            <button class="menubar__item" type="button" data-i18n="menu.help">帮助</button>
+          </nav>
+
+          <pre class="notepad__text" tabindex="0" data-i18n="about.text"></pre>
+        </div>
+
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="about.ln">第 1 行，第 1 列</span>
+          <span class="win9x-status-bar__item" data-i18n="about.zoom">100%</span>
+          <span class="win9x-status-bar__item" data-i18n="about.encoding">UTF-8</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Contact.txt ---------- -->
+    <section class="win9x-window window--notepad"
+             id="window-contact"
+             data-window="contact"
+             role="dialog"
+             aria-labelledby="contact-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+          <h2 class="win9x-window__title" id="contact-title" data-i18n="contact.title">Contact.txt - 记事本</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content">
+          <article class="word__page">
+            <h3 class="word__title" data-i18n="contact.heading">CONTACT.TXT :: piaoshu</h3>
+            <p class="word__subtitle" data-i18n="contact.lead">只读信息窗口：没有表单，没有客服机器人。</p>
+
+            <dl class="contact-list">
+              <div class="contact-list__row">
+                <dt>answeb4.xyz</dt>
+                <dd><a href="https://answeb4.xyz" target="_blank" rel="noopener" data-i18n="contact.descAnsweb4">去中心化域名解析系统</a></dd>
+              </div>
+              <div class="contact-list__row">
+                <dt>0xsoul.xyz</dt>
+                <dd><a href="https://0xsoul.xyz" target="_blank" rel="noopener" data-i18n="contact.desc0xsoul">主权身份层</a></dd>
+              </div>
+              <div class="contact-list__row">
+                <dt>Flyx402.xyz</dt>
+                <dd><a href="https://flyx402.xyz/" target="_blank" rel="noopener" data-i18n="contact.descFlyx402">HTTP 402 微支付网关</a></dd>
+              </div>
+              <div class="contact-list__row">
+                <dt>Web5.blog</dt>
+                <dd><a href="https://web5.blog" target="_blank" rel="noopener" data-i18n="contact.descWeb5">去中心化智能体雇佣市场</a></dd>
+              </div>
+              <div class="contact-list__row">
+                <dt>Telegram</dt>
+                <dd><a href="https://t.me/piaoshu1001" target="_blank" rel="noopener">@piaoshu1001</a></dd>
+              </div>
+            </dl>
+
+            <p class="word__fineprint" data-i18n="contact.footer">只读 · 不收集任何数据</p>
+          </article>
+        </div>
+
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item" data-i18n="contact.title">Contact.txt - 记事本</span>
+          <span class="win9x-status-bar__item" data-i18n="about.encoding">UTF-8</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- Lab.txt ---------- -->
+    <section class="win9x-window window--word"
+             id="window-lab"
+             data-window="lab"
+             role="dialog"
+             aria-labelledby="lab-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-flask"></use></svg>
+          <h2 class="win9x-window__title" id="lab-title" data-i18n="lab.title">Lab.txt - 写字板</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
+          </div>
+        </header>
+
+        <div class="win9x-window__content">
+          <article class="word__page">
+            <h3 class="word__title" data-i18n="lab.heading">LAB.TXT :: 还没做完的东西</h3>
+            <p class="word__subtitle" data-i18n="lab.subtitle">这一页故意保留在半成品状态。</p>
+
+            <div class="lab-list">
+              <div class="lab-row">
+                <span class="lab-row__state" data-state="live" data-i18n="lab.stateLive">已上线</span>
+                <div><span class="lab-row__name" data-i18n="lab.row1name">窗口吸附</span><br>
+                  <span class="lab-row__desc" data-i18n="lab.row1desc">拖到屏幕边缘自动对齐。</span></div>
+              </div>
+              <div class="lab-row">
+                <span class="lab-row__state" data-state="building" data-i18n="lab.stateBuilding">在做</span>
+                <div><span class="lab-row__name" data-i18n="lab.row2name">桌面便签</span><br>
+                  <span class="lab-row__desc" data-i18n="lab.row2desc">双击桌面空白处长出便签。</span></div>
+              </div>
+              <div class="lab-row">
+                <span class="lab-row__state" data-state="building" data-i18n="lab.stateBuilding">在做</span>
+                <div><span class="lab-row__name" data-i18n="lab.row3name">像素字体</span><br>
+                  <span class="lab-row__desc" data-i18n="lab.row3desc">8×8 中英字模。</span></div>
+              </div>
+              <div class="lab-row">
+                <span class="lab-row__state" data-state="idea" data-i18n="lab.stateIdea">想法</span>
+                <div><span class="lab-row__name" data-i18n="lab.row4name">开机音效</span><br>
+                  <span class="lab-row__desc" data-i18n="lab.row4desc">Web Audio 合成的启动音。</span></div>
+              </div>
+              <div class="lab-row">
+                <span class="lab-row__state" data-state="idea" data-i18n="lab.stateIdea">想法</span>
+                <div><span class="lab-row__name" data-i18n="lab.row5name">作品深链</span><br>
+                  <span class="lab-row__desc" data-i18n="lab.row5desc">每个作品一个 URL。</span></div>
               </div>
             </div>
-          </div>
 
-          <footer class="win9x-status-bar">
-            <span class="win9x-status-bar__item" data-i18n="status.footer">read-only · nothing here is a call to action</span>
-            <span class="win9x-status-bar__item">🕒 <span data-clock>--:--</span></span>
-          </footer>
+            <p class="word__fineprint" data-i18n="lab.fineprint">* 这一页是「发挥空间」的清单，不是承诺。</p>
+          </article>
         </div>
-      </section>
 
-      <!-- ---------- About.txt Notepad window ---------- -->
-      <section class="win9x-window window--notepad"
-               id="window-about"
-               data-window="about"
-               role="dialog"
-               aria-labelledby="about-title"
-               hidden>
-        <div class="win9x-window__inner">
-          <header class="win9x-window__titlebar" data-drag-handle>
-            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/doc.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="about-title" data-i18n="about.title">About.txt - Notepad</h2>
-            <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
-            </div>
-          </header>
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item">Page 1</span>
+          <span class="win9x-status-bar__item">1/1</span>
+          <span class="win9x-status-bar__item" data-i18n="about.encoding">UTF-8</span>
+        </footer>
+      </div>
+    </section>
 
-          <div class="win9x-window__content">
-            <nav class="notepad__menubar menubar" data-i18n-attr="aria-label" data-i18n="notepad.menuAria" aria-label="Notepad menu">
-              <button class="menubar__item" type="button" data-i18n="about.file">File</button>
-              <button class="menubar__item" type="button" data-i18n="about.edit">Edit</button>
-              <button class="menubar__item" type="button" data-i18n="about.format">Format</button>
-              <button class="menubar__item" type="button" data-i18n="about.view">View</button>
-              <button class="menubar__item" type="button" data-i18n="about.help">Help</button>
-            </nav>
-
-            <pre class="notepad__text" tabindex="0">
-========================================
-  ABOUT.TXT  ::  关于票狗 (piaoshu)
-========================================
-
-第一章：一张票的诞生
-  piaoshu 本来是地铁站里最普通的一只狗。
-  不是警犬，不是导盲犬，也不是那种会在短视频里
-  接飞盘的狗。就是一只没人记得名字的狗。
-  直到某天清晨，他在自动售票机下面捡到一张
-  沾着咖啡渍的纸片。上面写着：NON-REFUNDABLE。
-
-第二章：打工狗的觉醒
-  他叼着那张票看了整整三天三夜。
-  然后他做了一个所有狗都会做的决定：
-  「我要去上班。」 —— 没人知道为什么。
-  隔壁的猫说这是斯德哥尔摩综合征。
-  狗说这叫职业规划。
-
-第三章：入职第一天
-  HR 问他：「你会什么？」
-  他摇了摇尾巴，把票放在桌上。
-  「很好，」HR 说，「你被录用了。」
-  （后来才知道，这个岗位本来就不需要会什么。）
-
-第四章：关于薪水
-  piaoshu 至今没搞懂薪水是什么。
-  但它知道钱包里数字变大 = 心情变好 = 尾巴摇得更快。
-  这就是 Solana 经济学的全部了。
-
-第五章：Slogan 的由来
-  「IT'S LITERALLY JUST A DOG WIF A TICKET.」
-  这句话不是营销。是事实。
-  一只狗。一张票。仅此而已。真的。
-
-第六章：奖励发放
-  每周五，piaoshu 会把一部分 SOL 分给持有者。
-  他管这叫「发工资」。他以为是给同事的。
-  其实同事就是你。
-  （他从没问过你为什么不来上班。）
-
-第七章：关于未来
-  他在 Onboarding.doc 里写好了五个阶段。
-  大部分是空白的。少部分写着「待定」。
-  敬请期待，打工人。
-
-第八章：免责声明
-  $PIAOSHU 是一个迷因币。
-  它只是一个迷因币。
-  不要指望一只能捡票的狗给你财务建议。
-  狗连自己的零食藏哪儿都记不住。
-
-  —— 由 piaoshu 本人于凌晨 3:47 用爪子敲下
-     （所以有几个错别字，请见谅）
-
-[Cursor blinking...]
-            </pre>
+    <!-- ---------- Help.chm ---------- -->
+    <section class="win9x-window window--word"
+             id="window-help"
+             data-window="help"
+             role="dialog"
+             aria-labelledby="help-title"
+             hidden>
+      <div class="win9x-window__inner">
+        <header class="win9x-window__titlebar" data-drag-handle>
+          <svg class="win9x-window__icon pixel-icon" aria-hidden="true"><use href="#i-help"></use></svg>
+          <h2 class="win9x-window__title" id="help-title" data-i18n="help.title">Help.chm</h2>
+          <div class="win9x-window__controls">
+            <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="最小化">_</button>
+            <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="最大化">□</button>
+            <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
           </div>
+        </header>
 
-          <footer class="notepad__statusbar win9x-status-bar">
-            <span class="win9x-status-bar__item" data-i18n="about.ln">Ln 1, Col 1</span>
-            <span class="win9x-status-bar__item">100%  Windows (98)</span>
-            <span class="win9x-status-bar__item">UTF-8</span>
-          </footer>
-        </div>
-      </section>
+        <div class="win9x-window__content">
+          <article class="word__page">
+            <h3 class="word__title" data-i18n="help.heading">这个桌面怎么用</h3>
+            <p class="word__subtitle" data-i18n="help.lead">它看起来像 1998 年的系统，用起来和普通网页一样。</p>
 
-      <!-- ---------- Payroll.xls Excel window ---------- -->
-      <section class="win9x-window window--excel"
-               id="window-payroll"
-               data-window="payroll"
-               role="dialog"
-               aria-labelledby="payroll-title"
-               hidden>
-        <div class="win9x-window__inner">
-          <header class="win9x-window__titlebar" data-drag-handle>
-            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/sheet.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="payroll-title" data-i18n="payroll.title">Payroll.xls - Microsoft Excel</h2>
-            <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
-            </div>
-          </header>
-
-          <div class="win9x-window__content">
-            <nav class="menubar" data-i18n-attr="aria-label" data-i18n="excel.menuAria" aria-label="Excel menu">
-              <button class="menubar__item" type="button" data-i18n="about.file">File</button>
-              <button class="menubar__item" type="button" data-i18n="about.edit">Edit</button>
-              <button class="menubar__item" type="button" data-i18n="about.view">View</button>
-              <button class="menubar__item" type="button" data-i18n="about.insert">Insert</button>
-              <button class="menubar__item" type="button" data-i18n="about.tools">Tools</button>
-              <button class="menubar__item" type="button" data-i18n="about.help">Help</button>
-            </nav>
-
-            <div class="excel__header">
-              <span class="excel__cell-name">A1</span>
-              <span class="excel__fx">fx</span>
-              <span class="excel__formula" id="payroll-formula">=SUM(D2:D9)</span>
-              <span class="excel__meta" id="payroll-meta">—</span>
-              <span class="demo-badge demo-chip"><span class="demo-chip__tag">DEMO</span><span class="demo-chip__sep" aria-hidden="true"></span><span class="demo-chip__desc" data-i18n="demo.payroll">data · sample transactions</span></span>
-            </div>
-
-            <div class="excel__table-wrap">
-              <table class="excel__table">
-                <caption class="visually-hidden" data-i18n="payroll.caption">Piaoshu weekly rewards distribution</caption>
-                <thead>
-                  <tr class="excel__row excel__row--head">
-                    <th scope="col" class="excel__cell" data-sort="index">#</th>
-                    <th scope="col" class="excel__cell" data-sort="wallet" data-i18n="payroll.colWallet">Wallet / Holder</th>
-                    <th scope="col" class="excel__cell" data-sort="role" data-i18n="payroll.colRole">Role</th>
-                    <th scope="col" class="excel__cell excel__cell--num" data-sort="sol" data-i18n="payroll.colSol">SOL Paid</th>
-                    <th scope="col" class="excel__cell" data-sort="status" data-i18n="payroll.colStatus">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="payroll-tbody">
-                  <tr class="excel__row">
-                    <td class="excel__cell" colspan="5" data-i18n="payroll.loading">Loading data/payroll.json…</td>
-                  </tr>
+            <div class="help__section">
+              <h4 data-i18n="help.kbTitle">键盘</h4>
+              <table class="help__table">
+                <tbody>
+                  <tr><th scope="row"><span class="help__key">/</span></th><td data-i18n="help.kbSearch">搜索窗口</td></tr>
+                  <tr><th scope="row"><span class="help__key">Esc</span></th><td data-i18n="help.kbEsc">关闭最上面的窗口</td></tr>
+                  <tr><th scope="row"><span class="help__key">Alt+Tab</span></th><td data-i18n="help.kbTab">在窗口之间切换</td></tr>
+                  <tr><th scope="row"><span class="help__key">Enter</span></th><td data-i18n="help.kbOpen">打开选中的图标</td></tr>
                 </tbody>
               </table>
             </div>
-          </div>
 
-          <footer class="win9x-status-bar">
-            <span class="win9x-status-bar__item">Sheet1</span>
-            <span class="win9x-status-bar__item" id="payroll-sum">Sum: — SOL</span>
-            <span class="win9x-status-bar__item" id="payroll-updated">—</span>
-            <button class="win9x-status-bar__item excel__reload" id="payroll-reload" type="button" data-i18n-attr="title" data-i18n="payroll.reloadTitle" title="Re-read data/payroll.json"><span data-i18n="payroll.reload">↻ reload</span></button>
-          </footer>
-        </div>
-      </section>
-
-      <!-- ---------- Onboarding.doc Word window ---------- -->
-      <section class="win9x-window window--word"
-               id="window-onboarding"
-               data-window="onboarding"
-               role="dialog"
-               aria-labelledby="onboarding-title"
-               hidden>
-        <div class="win9x-window__inner">
-          <header class="win9x-window__titlebar" data-drag-handle>
-            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/badge.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="onboarding-title" data-i18n="onboard.title">Onboarding.doc - WordPad</h2>
-            <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
+            <div class="help__section">
+              <h4 data-i18n="help.mouseTitle">鼠标 / 触屏</h4>
+              <table class="help__table">
+                <tbody>
+                  <tr><th scope="row">Drag</th><td data-i18n="help.mouse1">拖标题栏移动窗口</td></tr>
+                  <tr><th scope="row">2×</th><td data-i18n="help.mouse2">双击标题栏最大化</td></tr>
+                  <tr><th scope="row">Task</th><td data-i18n="help.mouse3">点任务栏按钮最小化 / 还原</td></tr>
+                  <tr><th scope="row">Click</th><td data-i18n="help.mouse4">点作品卡片打开详情</td></tr>
+                </tbody>
+              </table>
             </div>
-          </header>
 
-          <div class="win9x-window__content">
-            <nav class="menubar" data-i18n-attr="aria-label" data-i18n="wordpad.menuAria" aria-label="WordPad menu">
-              <button class="menubar__item" type="button" data-i18n="about.file">File</button>
-              <button class="menubar__item" type="button" data-i18n="about.edit">Edit</button>
-              <button class="menubar__item" type="button" data-i18n="about.view">View</button>
-              <button class="menubar__item" type="button" data-i18n="about.insert">Insert</button>
-              <button class="menubar__item" type="button" data-i18n="about.help">Help</button>
-            </nav>
-
-            <article class="word__page">
-              <h3 class="word__title" data-i18n="onboard.docTitle">🐀 PIAOSHU 入职指南</h3>
-              <p class="word__subtitle" data-i18n="onboard.subtitle">Welcome to the team. You're hired. Probably. Here's the roadmap.</p>
-
-              <ol class="word__steps">
-                <li class="word__step">
-                  <strong data-i18n="onboard.phase1">Phase 1 — Clock In.</strong>
-                  <p>买一张票，加入队伍。狗会检查你的工牌。</p>
-                </li>
-                <li class="word__step">
-                  <strong data-i18n="onboard.phase2">Phase 2 — Get Paid.</strong>
-                  <p>每周奖励发放给持有者。piaoshu 管这叫「工资」。</p>
-                </li>
-                <li class="word__step">
-                  <strong data-i18n="onboard.phase3">Phase 3 — Community Shift.</strong>
-                  <p>行情图、表情包、以及各种你妈会担心的东西。</p>
-                </li>
-                <li class="word__step">
-                  <strong data-i18n="onboard.phase4">Phase 4 — CEX Listings.</strong>
-                  <p>狗伸手够向更大的交易所。或者至少是那个小的。</p>
-                </li>
-                <li class="word__step">
-                  <strong data-i18n="onboard.phase5">Phase 5 — World Domination (?).</strong>
-                  <p>详情待定。请咨询你的直属领导 (一只狗)。</p>
-                </li>
-              </ol>
-
-              <p class="word__fineprint">* 所有阶段均为「努力目标」，不构成任何承诺。狗很努力，但狗只是狗。</p>
-              <p class="word__lang-note" data-i18n="onboard.langNote">Narrative chapters keep their original Chinese text; an English edition is pending.</p>
-            </article>
-          </div>
-
-          <footer class="win9x-status-bar">
-            <span class="win9x-status-bar__item" data-i18n="onboard.page">Page 1</span>
-            <span class="win9x-status-bar__item">1/1</span>
-            <span class="win9x-status-bar__item" data-i18n="word.status">At 0.0"  Ln 1  Col 1</span>
-          </footer>
-        </div>
-      </section>
-
-      <!-- ---------- Contact.txt Notepad window ---------- -->
-      <section class="win9x-window window--notepad"
-               id="window-contact"
-               data-window="contact"
-               data-icon="assets/icons/telegram.png"
-               role="dialog"
-               aria-labelledby="contact-title"
-               hidden>
-        <div class="win9x-window__inner">
-          <header class="win9x-window__titlebar" data-drag-handle>
-            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="contact-title" data-i18n="contact.title">Contact.txt - Notepad</h2>
-            <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
+            <div class="help__section">
+              <h4 data-i18n="help.dataTitle">内容在哪</h4>
+              <table class="help__table">
+                <tbody>
+                  <tr><th scope="row">works</th><td data-i18n="help.data1">作品：data/works.json</td></tr>
+                  <tr><th scope="row">timeline</th><td data-i18n="help.data2">经历：data/timeline.json</td></tr>
+                  <tr><th scope="row">now</th><td data-i18n="help.data3">状态：data/now.json</td></tr>
+                  <tr><th scope="row">i18n</th><td data-i18n="help.data4">文案：js/i18n.js</td></tr>
+                </tbody>
+              </table>
             </div>
-          </header>
 
-          <div class="win9x-window__content">
-            <article class="word__page">
-              <h3 class="word__title" data-i18n="contact.heading">CONTACT.TXT :: piaoshu</h3>
-              <p class="word__subtitle" data-i18n="contact.lead">Reach the human behind the ticket dog. This is a read-only information window — no forms, no transactions.</p>
-
-              <dl class="contact-list">
-                <div class="contact-list__row">
-                  <dt data-i18n="contact.xLabel">X (official)</dt>
-                  <dd><a href="https://x.com/PiaoshuAgent" target="_blank" rel="noopener noreferrer">https://x.com/PiaoshuAgent</a></dd>
-                </div>
-                <div class="contact-list__row">
-                  <dt data-i18n="contact.tgLabel">Telegram</dt>
-                  <dd><a href="https://t.me/piaoshu" target="_blank" rel="noopener noreferrer">https://t.me/piaoshu</a> <span class="contact-list__note" data-i18n="contact.tgNote">Community link; official ownership not confirmed.</span></dd>
-                </div>
-                <div class="contact-list__row">
-                  <dt data-i18n="contact.mailLabel">Email</dt>
-                  <dd><a href="mailto:paoshuweb3@gmail.com">paoshuweb3@gmail.com</a> <span class="contact-list__note" data-i18n="contact.mailNote">For questions about this display.</span></dd>
-                </div>
-                <div class="contact-list__row">
-                  <dt data-i18n="contact.deLabel">DEX screener</dt>
-                  <dd><a href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer">https://dexscreener.com/solana</a> <span class="contact-list__note" data-i18n="contact.deNote">General Solana board, not a token page.</span></dd>
-                </div>
-              </dl>
-
-              <p class="word__fineprint" data-i18n="contact.footer">read-only · no messages are stored</p>
-            </article>
-          </div>
-
-          <footer class="win9x-status-bar">
-            <span class="win9x-status-bar__item" data-i18n="contact.title">Contact.txt - Notepad</span>
-            <span class="win9x-status-bar__item" data-i18n="about.encoding">UTF-8</span>
-          </footer>
+            <p class="word__fineprint" data-i18n="help.fineprint">窗口位置不会被记住 —— 刷新之后一切归位。</p>
+          </article>
         </div>
-      </section>
 
-      <!-- ---------- Project.doc Word window ---------- -->
-      <section class="win9x-window window--word"
-               id="window-project"
-               data-window="project"
-               data-icon="assets/icons/briefcase.png"
-               role="dialog"
-               aria-labelledby="project-title"
-               hidden>
-        <div class="win9x-window__inner">
-          <header class="win9x-window__titlebar" data-drag-handle>
-            <img class="win9x-window__icon pixel-icon pixel-icon--16" src="assets/icons/briefcase.png" alt="" width="16" height="16" aria-hidden="true">
-            <h2 class="win9x-window__title" id="project-title" data-i18n="project.title">Project.doc - WordPad</h2>
-            <div class="win9x-window__controls">
-              <button class="win9x-window__btn win9x-window__btn--min" type="button" data-win-action="minimize" data-i18n-attr="aria-label" data-i18n="window.minimize" aria-label="Minimize">_</button>
-              <button class="win9x-window__btn win9x-window__btn--max" type="button" data-win-action="maximize" data-i18n-attr="aria-label" data-i18n="window.maximize" aria-label="Maximize">□</button>
-              <button class="win9x-window__btn win9x-window__btn--close" type="button" data-win-action="close" data-i18n-attr="aria-label" data-i18n="window.close" aria-label="Close">✕</button>
-            </div>
-          </header>
+        <footer class="win9x-status-bar">
+          <span class="win9x-status-bar__item">Help.chm</span>
+          <span class="win9x-status-bar__item">4 topics</span>
+        </footer>
+      </div>
+    </section>
 
-          <div class="win9x-window__content">
-            <article class="word__page">
-              <h3 class="word__title" data-i18n="project.heading">🐀 PIAOSHU 项目路线</h3>
-              <p class="word__subtitle" data-i18n="project.subtitle">Five onboarding phases — the same roadmap shown in Onboarding.doc. No new projects or partnerships are claimed.</p>
+  </div><!-- /windows-layer -->
 
-              <ol class="word__steps">
-                <li class="word__step"><strong data-i18n="project.phase1">Phase 1 — Clock In.</strong></li>
-                <li class="word__step"><strong data-i18n="project.phase2">Phase 2 — Get Paid.</strong></li>
-                <li class="word__step"><strong data-i18n="project.phase3">Phase 3 — Community Shift.</strong></li>
-                <li class="word__step"><strong data-i18n="project.phase4">Phase 4 — CEX Listings.</strong></li>
-                <li class="word__step"><strong data-i18n="project.phase5">Phase 5 — World Domination (?).</strong></li>
-              </ol>
+  <!-- ================= 桌面助手 ================= -->
+  <aside class="barkley" id="barkley" role="dialog" aria-labelledby="barkley-name" hidden>
+    <header class="barkley__header">
+      <svg class="barkley__avatar pixel-icon" aria-hidden="true"><use href="#i-bot"></use></svg>
+      <span class="barkley__name" id="barkley-name" data-i18n="bot.name">Barkley.bot</span>
+      <span class="barkley__meta" id="barkley-meta" data-i18n="bot.meta">技术答疑 · 在线</span>
+      <button class="barkley__close win9x-window__btn win9x-window__btn--close" type="button" data-bot="close" data-i18n-attr="aria-label" data-i18n="window.closeChat" aria-label="关闭助手">✕</button>
+    </header>
+    <div class="barkley__body">
+      <div class="barkley__log" id="barkley-log" aria-live="polite" aria-atomic="false">
+        <p class="barkley__bubble barkley__bubble--bot" data-i18n="bot.greeting">嗨，我是 Barkley。问我关于这个桌面的问题，或者粘贴一个网址让我读。</p>
+      </div>
+      <div class="barkley__input-wrap">
+        <input class="barkley__input" id="barkley-input" type="text" autocomplete="off" data-i18n-attr="placeholder" data-i18n="bot.placeholder" placeholder="问点什么，或粘贴网址…">
+        <button class="win9x-button barkley__send" id="barkley-send" type="button" data-i18n-attr="aria-label" data-i18n="bot.send" aria-label="发送">⏎</button>
+      </div>
+      <div class="barkley__actions">
+        <button class="win9x-button win9x-button--primary" type="button" data-bot="next" data-i18n="bot.next">再说一句</button>
+        <button class="win9x-button" type="button" data-open="works" data-i18n="bot.works">看协议矩阵</button>
+        <button class="win9x-button" type="button" data-open="help" data-i18n="bot.help">怎么用</button>
+        <button class="win9x-button" type="button" data-bot="settings" data-i18n="bot.settings">模型</button>
+      </div>
+    </div>
+  </aside>
 
-              <p class="word__fineprint" data-i18n="project.fineprint">* 所有阶段均为「努力目标」，不构成任何承诺。</p>
-            </article>
-          </div>
+  <!-- ================= 首次访问引导 =================
+       为什么不用 WM 窗口：它是一个引导层，不是「一个可拖动的应用」。
+       走独立的遮罩 + 对话框，避免进任务栏、避免被其它窗口盖住，
+       也让「关掉」这个动作只影响它自己。
+       只对第一次访问的人出现（localStorage: piaoshu-welcome-seen），
+       带 #pricing / #work 等深链时不出现 —— 那类访客已经有明确目的地。 -->
+  <div class="welcome" id="welcome" hidden>
+    <div class="welcome__scrim" data-welcome="dismiss" aria-hidden="true"></div>
 
-          <footer class="win9x-status-bar">
-            <span class="win9x-status-bar__item" data-i18n="project.page">Page 1</span>
-            <span class="win9x-status-bar__item">1/1</span>
-            <span class="win9x-status-bar__item" data-i18n="word.status">At 0.0"  Ln 1  Col 1</span>
-          </footer>
+    <div class="welcome__dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="welcome-title"
+         aria-describedby="welcome-lead">
+      <header class="welcome__titlebar">
+        <svg class="welcome__icon pixel-icon" aria-hidden="true"><use href="#i-help"></use></svg>
+        <h2 class="welcome__title" id="welcome-title" data-i18n="welcome.title">欢迎来到 PIAOSHU.SOUL</h2>
+        <div class="welcome__controls">
+          <span class="welcome__btn welcome__btn--help" aria-hidden="true">?</span>
+          <button class="welcome__btn welcome__btn--close" type="button" data-welcome="dismiss"
+                  data-i18n-attr="aria-label" data-i18n="window.close" aria-label="关闭">✕</button>
         </div>
-      </section>
-
-    </div><!-- /windows-layer -->
-
-    <!-- ---------- Barkley chat popup ---------- -->
-    <aside class="barkley" id="barkley" role="dialog" aria-labelledby="barkley-name" aria-live="polite">
-      <header class="barkley__header" data-drag-handle>
-        <span class="barkley__avatar" aria-hidden="true"><img class="pixel-icon" src="assets/icons/bot.png" alt="" width="16" height="16"></span>
-        <span class="barkley__name" id="barkley-name">Barkley</span>
-        <span class="barkley__meta" data-i18n="barkley.meta">HRbot · online</span>
-        <button class="barkley__close win9x-window__btn win9x-window__btn--close" type="button" data-i18n-attr="aria-label" data-i18n="window.closeChat" aria-label="Close chat">✕</button>
       </header>
-      <div class="barkley__body">
-        <p class="barkley__bubble" data-i18n="barkley.greeting">
-          Hey! 👋 You look like someone who'd clock in for a dog wif a ticket.
-          Want a job? It pays in memes. And sometimes SOL.
-        </p>
-        <div class="barkley__actions">
-          <button class="win9x-button win9x-button--primary" type="button" data-barkley-action="hire" data-i18n="barkley.hire">Yes, hire me</button>
-          <button class="win9x-button" type="button" data-open="onboarding" data-window="window-onboarding" data-i18n="barkley.onboarding">Show onboarding</button>
-          <button class="win9x-button" type="button" data-barkley-action="decline" data-i18n="barkley.decline">No thanks</button>
-        </div>
-      </div>
-    </aside>
 
-    <!-- ================= TASKBAR ================= -->
-    <nav class="taskbar" id="taskbar" data-i18n-attr="aria-label" data-i18n="taskbar.taskbar" aria-label="Taskbar">
-      <button class="taskbar__start" id="start-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">
-        <span class="taskbar__start-logo" aria-hidden="true">⊞</span>
-        <span class="taskbar__start-text">Start</span>
+      <div class="welcome__body">
+        <p class="welcome__lead" id="welcome-lead" data-i18n="welcome.lead">这是一个复古桌面，但你不必把它当谜题解。三件事可以直接开始：</p>
+
+        <div class="welcome__paths" id="welcome-paths">
+          <noscript><p class="welcome__fallback" data-i18n="biz.noscript">需要开启 JavaScript 才能看到服务入口。</p></noscript>
+        </div>
+
+        <p class="welcome__hint" data-i18n="welcome.hint">不确定选哪个？直接把问题丢给我，我按你的情况给建议。</p>
+      </div>
+
+      <footer class="welcome__foot">
+        <button class="win9x-button" type="button" data-welcome="dismiss" data-i18n="welcome.dismiss">先自己逛逛</button>
+        <a class="win9x-button win9x-button--primary welcome__tg" id="welcome-tg"
+           href="https://t.me/piaoshu1001" target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true">↗</span>
+          <span data-i18n="biz.tgCta">直接找我谈</span>
+        </a>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= 任务栏 ================= -->
+  <nav class="taskbar" id="taskbar" aria-label="任务栏" data-i18n-attr="aria-label" data-i18n="taskbar.label">
+    <button class="taskbar__start" id="start-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">
+      <span class="taskbar__start-logo" aria-hidden="true">⊞</span>
+      <span class="taskbar__start-text" data-i18n="taskbar.start">开始</span>
+    </button>
+
+    <div class="taskbar__items" id="taskbar-items" aria-label="已打开的窗口" data-i18n-attr="aria-label" data-i18n="taskbar.openWindows"></div>
+
+    <div class="taskbar__tray">
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-label="切换语言" aria-pressed="false" title="Switch language / 切换语言">
+        <span class="lang-toggle__label">EN</span>
       </button>
+      <span class="taskbar__tray-icon" aria-hidden="true">🔊</span>
+      <span class="taskbar__tray-icon" aria-hidden="true">▮▮</span>
+      <time class="taskbar__clock" id="taskbar-clock" data-clock>--:--</time>
+    </div>
 
-      <div class="taskbar__items" id="taskbar-items" data-i18n-attr="aria-label" data-i18n="taskbar.openWindows" aria-label="Open windows"></div>
-
-      <div class="taskbar__tray">
-        <!-- 语言切换键：托盘一处控制全站（7号稿面 §1）。EN 用像素字，中用 CJK label 字。 -->
-        <button class="lang-toggle" id="lang-toggle" type="button"
-                aria-label="Switch language / 切换语言" aria-pressed="false"
-                title="Switch language / 切换语言">
-          <span class="lang-toggle__label">EN</span>
-        </button>
-        <span class="taskbar__tray-icon" aria-hidden="true">🔊</span>
-        <span class="taskbar__tray-icon" aria-hidden="true">📶</span>
-        <time class="taskbar__clock" id="taskbar-clock" data-clock>--:-- --</time>
+    <!-- 开始菜单 -->
+    <div class="start-menu" id="start-menu" hidden>
+      <div class="start-menu__banner" aria-hidden="true">
+        <span class="start-menu__banner-text">PIAOSHU · 98</span>
       </div>
+      <div class="start-menu__body">
+        <label class="start-menu__search">
+          <svg class="pixel-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input type="search" id="start-search" placeholder="搜索窗口…" data-i18n-attr="placeholder" data-i18n="taskbar.searchPlaceholder" aria-label="搜索窗口">
+        </label>
 
-      <!-- Start menu -->
-      <div class="start-menu" id="start-menu" hidden>
-        <div class="start-menu__banner" aria-hidden="true">
-          <span class="start-menu__banner-text">piaoshu<span>soul</span></span>
-        </div>
         <ul class="start-menu__list" role="menu">
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="main" data-window="window-main"><img class="pixel-icon pixel-icon--16" src="assets/icons/dog.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="main.title">Piaoshu.exe</span></button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="contact" data-window="window-contact"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.contact">Contact</span></button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="status" data-window="window-status"><img class="pixel-icon pixel-icon--16" src="assets/icons/monitor.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.status">Status.exe</span></button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/coin.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.rewards">Rewards</span></button></li>
-          <li role="none"><div class="start-menu__separator"></div></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/doc.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.about">About.txt</span></button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="onboarding" data-window="window-onboarding"><img class="pixel-icon pixel-icon--16" src="assets/icons/briefcase.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.careers">Careers</span></button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="payroll" data-window="window-payroll"><img class="pixel-icon pixel-icon--16" src="assets/icons/sheet.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.payroll">Payroll.xls</span></button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="onboarding" data-window="window-onboarding"><img class="pixel-icon pixel-icon--16" src="assets/icons/badge.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.onboarding">Onboarding.doc</span></button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="project" data-window="window-project"><img class="pixel-icon pixel-icon--16" src="assets/icons/briefcase.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.project">Project</span></button></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about" data-window="window-about"><img class="pixel-icon pixel-icon--16" src="assets/icons/inbox.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.inbox">Inbox</span></button></li>
-          <li role="none"><div class="start-menu__separator"></div></li>
-          <li role="none"><a class="start-menu__item" role="menuitem" href="https://dexscreener.com/solana" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/chart.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.market">Market</span></a></li>
-          <li role="none"><a class="start-menu__item" role="menuitem" href="https://t.me/piaoshu" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/telegram.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.telegram">Telegram</span></a></li>
-          <li role="none"><a class="start-menu__item" role="menuitem" href="https://x.com/PiaoshuAgent" target="_blank" rel="noopener noreferrer"><img class="pixel-icon pixel-icon--16" src="assets/icons/x.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.xcom">X.com</span></a></li>
-          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-help><img class="pixel-icon pixel-icon--16" src="assets/icons/help.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="sidebar.help">Help</span></button></li>
-          <li role="none"><div class="start-menu__separator"></div></li>
-          <li role="none"><button class="start-menu__item start-menu__item--danger" role="menuitem" type="button" data-shutdown><img class="pixel-icon pixel-icon--16" src="assets/icons/power.png" alt="" width="16" height="16" aria-hidden="true"> <span data-i18n="start.shutdown">Shut Down...</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="main"><svg class="pixel-icon" aria-hidden="true"><use href="#i-ticket"></use></svg><span data-i18n="sidebar.me">Me.exe</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="pricing"><svg class="pixel-icon" aria-hidden="true"><use href="#i-sheet"></use></svg><span data-i18n="sidebar.pricing">Quote.xls</span></button></li>
+          <li role="none"><div class="start-menu__separator" aria-hidden="true"></div></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="works"><svg class="pixel-icon" aria-hidden="true"><use href="#i-folder"></use></svg><span data-i18n="sidebar.works">Works.folder</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="column"><svg class="pixel-icon" aria-hidden="true"><use href="#i-folder"></use></svg><span data-i18n="sidebar.column">piaoshu1001</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="library"><svg class="pixel-icon" aria-hidden="true"><use href="#i-folder"></use></svg><span data-i18n="sidebar.library">Library.folder</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="timeline"><svg class="pixel-icon" aria-hidden="true"><use href="#i-sheet"></use></svg><span data-i18n="sidebar.timeline">Timeline.xls</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="now"><svg class="pixel-icon" aria-hidden="true"><use href="#i-monitor"></use></svg><span data-i18n="sidebar.now">Now.txt</span></button></li>
+          <li role="none"><div class="start-menu__separator" aria-hidden="true"></div></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="about"><svg class="pixel-icon" aria-hidden="true"><use href="#i-doc"></use></svg><span data-i18n="sidebar.about">About.txt</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="contact"><svg class="pixel-icon" aria-hidden="true"><use href="#i-mail"></use></svg><span data-i18n="sidebar.contact">Contact.txt</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="lab"><svg class="pixel-icon" aria-hidden="true"><use href="#i-flask"></use></svg><span data-i18n="sidebar.lab">Lab.txt</span></button></li>
+          <li role="none"><button class="start-menu__item" role="menuitem" type="button" data-open="help"><svg class="pixel-icon" aria-hidden="true"><use href="#i-help"></use></svg><span data-i18n="sidebar.help">Help.chm</span></button></li>
+          <li role="none"><div class="start-menu__separator" aria-hidden="true"></div></li>
+          <li role="none"><button class="start-menu__item start-menu__item--danger" role="menuitem" type="button" data-shutdown><svg class="pixel-icon" aria-hidden="true"><use href="#i-power"></use></svg><span data-i18n="start.shutdown">关机…</span></button></li>
         </ul>
+
+        <p class="start-menu__hint" id="start-hint" data-i18n="start.hint">↑↓ 选择 · Enter 打开</p>
       </div>
-    </nav>
+    </div>
+  </nav>
 
-  </div><!-- /desktop -->
+  <!-- ================= 开机自检 ================= -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <svg class="boot__logo pixel-icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+    <p class="boot__title" data-i18n="boot.title">PIAOSHU.SOUL</p>
+    <pre class="boot__log" id="boot-log"></pre>
+    <div class="boot__bar" id="boot-bar" aria-hidden="true">
+      <span class="boot__cell"></span><span class="boot__cell"></span><span class="boot__cell"></span>
+      <span class="boot__cell"></span><span class="boot__cell"></span><span class="boot__cell"></span>
+      <span class="boot__cell"></span><span class="boot__cell"></span><span class="boot__cell"></span>
+      <span class="boot__cell"></span><span class="boot__cell"></span><span class="boot__cell"></span>
+      <span class="boot__cell"></span><span class="boot__cell"></span><span class="boot__cell"></span>
+      <span class="boot__cell"></span><span class="boot__cell"></span><span class="boot__cell"></span>
+      <span class="boot__cell"></span><span class="boot__cell"></span><span class="boot__cell"></span>
+    </div>
+    <p class="boot__skip" data-i18n="boot.skip">点击任意处跳过</p>
+  </div>
 
-  <!-- Scripts：i18n 先加载，提供 t()；字典异步加载完成后触发各模块重渲染 -->
-  <script src="js/i18n.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/taskbar.js"></script>
-  <script src="js/windows.js"></script>
-  <script src="js/payroll.js"></script>
-  <script src="js/status.js"></script>
-  <script src="js/app.js"></script>
+</div><!-- /desktop -->
+
+<!-- 像素图标精灵：16×16，全部由 rect 拼成，随 HTML 一起加载，无额外请求 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ticket" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="12" height="1" fill="#8b3dff"/><rect x="14" y="3" width="1" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="1" height="1" fill="#8b3dff"/><rect x="3" y="4" width="2" height="1" fill="#ffffff"/><rect x="5" y="4" width="4" height="1" fill="#8b3dff"/><rect x="9" y="4" width="2" height="1" fill="#ffffff"/><rect x="11" y="4" width="3" height="1" fill="#8b3dff"/><rect x="14" y="4" width="1" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="1" height="1" fill="#8b3dff"/><rect x="3" y="5" width="2" height="1" fill="#ffffff"/><rect x="5" y="5" width="4" height="1" fill="#8b3dff"/><rect x="9" y="5" width="2" height="1" fill="#ffffff"/><rect x="11" y="5" width="3" height="1" fill="#8b3dff"/><rect x="14" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="12" height="1" fill="#8b3dff"/><rect x="14" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="3" height="1" fill="#8b3dff"/><rect x="5" y="7" width="6" height="1" fill="#0d0015"/><rect x="11" y="7" width="3" height="1" fill="#8b3dff"/><rect x="14" y="7" width="1" height="1" fill="#0d0015"/><rect x="1" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="12" height="1" fill="#8b3dff"/><rect x="14" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="12" height="1" fill="#8b3dff"/><rect x="14" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="12" height="1" fill="#8b3dff"/><rect x="14" y="10" width="1" height="1" fill="#0d0015"/><rect x="1" y="11" width="14" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><rect x="1" y="2" width="4" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="3" height="1" fill="#ffd23f"/><rect x="5" y="3" width="1" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="4" height="1" fill="#ffd23f"/><rect x="6" y="4" width="9" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="13" height="1" fill="#ffd23f"/><rect x="15" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="13" height="1" fill="#ffd23f"/><rect x="15" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="13" height="1" fill="#ffd23f"/><rect x="15" y="7" width="1" height="1" fill="#0d0015"/><rect x="1" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="13" height="1" fill="#ffd23f"/><rect x="15" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="13" height="1" fill="#ffd23f"/><rect x="15" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="13" height="1" fill="#ffd23f"/><rect x="15" y="10" width="1" height="1" fill="#0d0015"/><rect x="1" y="11" width="1" height="1" fill="#0d0015"/><rect x="2" y="11" width="13" height="1" fill="#ffd23f"/><rect x="15" y="11" width="1" height="1" fill="#0d0015"/><rect x="1" y="12" width="1" height="1" fill="#0d0015"/><rect x="2" y="12" width="13" height="1" fill="#c99a1e"/><rect x="15" y="12" width="1" height="1" fill="#0d0015"/><rect x="1" y="13" width="15" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 16 16"><rect x="2" y="0" width="12" height="1" fill="#0d0015"/><rect x="2" y="1" width="1" height="1" fill="#0d0015"/><rect x="3" y="1" width="10" height="1" fill="#ffffff"/><rect x="13" y="1" width="1" height="1" fill="#0d0015"/><rect x="2" y="2" width="1" height="1" fill="#0d0015"/><rect x="3" y="2" width="10" height="1" fill="#ffffff"/><rect x="13" y="2" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="1" height="1" fill="#0d0015"/><rect x="3" y="3" width="1" height="1" fill="#ffffff"/><rect x="4" y="3" width="8" height="1" fill="#0d0015"/><rect x="12" y="3" width="1" height="1" fill="#ffffff"/><rect x="13" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="1" height="1" fill="#0d0015"/><rect x="3" y="4" width="10" height="1" fill="#ffffff"/><rect x="13" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="1" height="1" fill="#0d0015"/><rect x="3" y="5" width="1" height="1" fill="#ffffff"/><rect x="4" y="5" width="6" height="1" fill="#0d0015"/><rect x="10" y="5" width="3" height="1" fill="#ffffff"/><rect x="13" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="1" height="1" fill="#0d0015"/><rect x="3" y="6" width="10" height="1" fill="#ffffff"/><rect x="13" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="1" height="1" fill="#0d0015"/><rect x="3" y="7" width="1" height="1" fill="#ffffff"/><rect x="4" y="7" width="8" height="1" fill="#0d0015"/><rect x="12" y="7" width="1" height="1" fill="#ffffff"/><rect x="13" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="1" height="1" fill="#0d0015"/><rect x="3" y="8" width="10" height="1" fill="#ffffff"/><rect x="13" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="1" height="1" fill="#0d0015"/><rect x="3" y="9" width="1" height="1" fill="#ffffff"/><rect x="4" y="9" width="6" height="1" fill="#0d0015"/><rect x="10" y="9" width="3" height="1" fill="#ffffff"/><rect x="13" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="1" height="1" fill="#0d0015"/><rect x="3" y="10" width="10" height="1" fill="#ffffff"/><rect x="13" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="11" width="1" height="1" fill="#0d0015"/><rect x="3" y="11" width="1" height="1" fill="#ffffff"/><rect x="4" y="11" width="4" height="1" fill="#0d0015"/><rect x="8" y="11" width="5" height="1" fill="#ffffff"/><rect x="13" y="11" width="1" height="1" fill="#0d0015"/><rect x="2" y="12" width="1" height="1" fill="#0d0015"/><rect x="3" y="12" width="10" height="1" fill="#ffffff"/><rect x="13" y="12" width="1" height="1" fill="#0d0015"/><rect x="2" y="13" width="12" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="1" fill="#0d0015"/><rect x="1" y="2" width="1" height="1" fill="#0d0015"/><rect x="2" y="2" width="12" height="1" fill="#1f7a3d"/><rect x="14" y="2" width="1" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="12" height="1" fill="#1f7a3d"/><rect x="14" y="3" width="1" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="12" height="1" fill="#ffffff"/><rect x="14" y="4" width="1" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="12" height="1" fill="#ffffff"/><rect x="14" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="4" height="1" fill="#ffffff"/><rect x="6" y="6" width="1" height="1" fill="#0d0015"/><rect x="7" y="6" width="5" height="1" fill="#ffffff"/><rect x="12" y="6" width="1" height="1" fill="#0d0015"/><rect x="13" y="6" width="1" height="1" fill="#ffffff"/><rect x="14" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="14" height="1" fill="#0d0015"/><rect x="1" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="12" height="1" fill="#ffffff"/><rect x="14" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="4" height="1" fill="#ffffff"/><rect x="6" y="9" width="1" height="1" fill="#0d0015"/><rect x="7" y="9" width="5" height="1" fill="#ffffff"/><rect x="12" y="9" width="1" height="1" fill="#0d0015"/><rect x="13" y="9" width="1" height="1" fill="#ffffff"/><rect x="14" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="12" height="1" fill="#ffffff"/><rect x="14" y="10" width="1" height="1" fill="#0d0015"/><rect x="1" y="11" width="14" height="1" fill="#0d0015"/><rect x="1" y="12" width="1" height="1" fill="#0d0015"/><rect x="2" y="12" width="12" height="1" fill="#ffffff"/><rect x="14" y="12" width="1" height="1" fill="#0d0015"/><rect x="1" y="13" width="1" height="1" fill="#0d0015"/><rect x="2" y="13" width="12" height="1" fill="#ffffff"/><rect x="14" y="13" width="1" height="1" fill="#0d0015"/><rect x="1" y="14" width="14" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="1" fill="#0d0015"/><rect x="1" y="2" width="1" height="1" fill="#0d0015"/><rect x="2" y="2" width="12" height="1" fill="#c0c0c0"/><rect x="14" y="2" width="1" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="3" width="10" height="1" fill="#0d0015"/><rect x="13" y="3" width="1" height="1" fill="#c0c0c0"/><rect x="14" y="3" width="1" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="4" width="1" height="1" fill="#0d0015"/><rect x="4" y="4" width="8" height="1" fill="#00f0ff"/><rect x="12" y="4" width="1" height="1" fill="#0d0015"/><rect x="13" y="4" width="1" height="1" fill="#c0c0c0"/><rect x="14" y="4" width="1" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="5" width="1" height="1" fill="#0d0015"/><rect x="4" y="5" width="1" height="1" fill="#00f0ff"/><rect x="5" y="5" width="6" height="1" fill="#0d0015"/><rect x="11" y="5" width="1" height="1" fill="#00f0ff"/><rect x="12" y="5" width="1" height="1" fill="#0d0015"/><rect x="13" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="14" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="6" width="1" height="1" fill="#0d0015"/><rect x="4" y="6" width="1" height="1" fill="#00f0ff"/><rect x="5" y="6" width="6" height="1" fill="#0d0015"/><rect x="11" y="6" width="1" height="1" fill="#00f0ff"/><rect x="12" y="6" width="1" height="1" fill="#0d0015"/><rect x="13" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="14" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="7" width="1" height="1" fill="#0d0015"/><rect x="4" y="7" width="8" height="1" fill="#00f0ff"/><rect x="12" y="7" width="1" height="1" fill="#0d0015"/><rect x="13" y="7" width="1" height="1" fill="#c0c0c0"/><rect x="14" y="7" width="1" height="1" fill="#0d0015"/><rect x="1" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="8" width="10" height="1" fill="#0d0015"/><rect x="13" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="14" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="12" height="1" fill="#c0c0c0"/><rect x="14" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="14" height="1" fill="#0d0015"/><rect x="6" y="11" width="4" height="1" fill="#0d0015"/><rect x="6" y="12" width="1" height="1" fill="#0d0015"/><rect x="7" y="12" width="2" height="1" fill="#c0c0c0"/><rect x="9" y="12" width="1" height="1" fill="#0d0015"/><rect x="4" y="13" width="8" height="1" fill="#0d0015"/><rect x="4" y="14" width="8" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="12" height="1" fill="#ffffff"/><rect x="14" y="3" width="1" height="1" fill="#0d0015"/><rect x="1" y="4" width="2" height="1" fill="#0d0015"/><rect x="3" y="4" width="10" height="1" fill="#ffffff"/><rect x="13" y="4" width="2" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="1" height="1" fill="#ffffff"/><rect x="3" y="5" width="1" height="1" fill="#0d0015"/><rect x="4" y="5" width="8" height="1" fill="#ffffff"/><rect x="12" y="5" width="1" height="1" fill="#0d0015"/><rect x="13" y="5" width="1" height="1" fill="#ffffff"/><rect x="14" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="2" height="1" fill="#ffffff"/><rect x="4" y="6" width="1" height="1" fill="#0d0015"/><rect x="5" y="6" width="6" height="1" fill="#ffffff"/><rect x="11" y="6" width="1" height="1" fill="#0d0015"/><rect x="12" y="6" width="2" height="1" fill="#ffffff"/><rect x="14" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="3" height="1" fill="#ffffff"/><rect x="5" y="7" width="1" height="1" fill="#0d0015"/><rect x="6" y="7" width="4" height="1" fill="#ffffff"/><rect x="10" y="7" width="1" height="1" fill="#0d0015"/><rect x="11" y="7" width="3" height="1" fill="#ffffff"/><rect x="14" y="7" width="1" height="1" fill="#0d0015"/><rect x="1" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="4" height="1" fill="#ffffff"/><rect x="6" y="8" width="1" height="1" fill="#0d0015"/><rect x="7" y="8" width="2" height="1" fill="#ffffff"/><rect x="9" y="8" width="1" height="1" fill="#0d0015"/><rect x="10" y="8" width="4" height="1" fill="#ffffff"/><rect x="14" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="5" height="1" fill="#ffffff"/><rect x="7" y="9" width="2" height="1" fill="#0d0015"/><rect x="9" y="9" width="5" height="1" fill="#ffffff"/><rect x="14" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="12" height="1" fill="#ffffff"/><rect x="14" y="10" width="1" height="1" fill="#0d0015"/><rect x="1" y="11" width="14" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 16 16"><rect x="6" y="1" width="4" height="1" fill="#0d0015"/><rect x="6" y="2" width="1" height="1" fill="#0d0015"/><rect x="7" y="2" width="2" height="1" fill="#00f0ff"/><rect x="9" y="2" width="1" height="1" fill="#0d0015"/><rect x="6" y="3" width="1" height="1" fill="#0d0015"/><rect x="7" y="3" width="2" height="1" fill="#00f0ff"/><rect x="9" y="3" width="1" height="1" fill="#0d0015"/><rect x="6" y="4" width="1" height="1" fill="#0d0015"/><rect x="7" y="4" width="2" height="1" fill="#00f0ff"/><rect x="9" y="4" width="1" height="1" fill="#0d0015"/><rect x="5" y="5" width="2" height="1" fill="#0d0015"/><rect x="7" y="5" width="2" height="1" fill="#00f0ff"/><rect x="9" y="5" width="2" height="1" fill="#0d0015"/><rect x="4" y="6" width="1" height="1" fill="#0d0015"/><rect x="5" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="6" y="6" width="1" height="1" fill="#0d0015"/><rect x="7" y="6" width="2" height="1" fill="#00f0ff"/><rect x="9" y="6" width="1" height="1" fill="#0d0015"/><rect x="10" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="11" y="6" width="1" height="1" fill="#0d0015"/><rect x="4" y="7" width="1" height="1" fill="#0d0015"/><rect x="5" y="7" width="2" height="1" fill="#c0c0c0"/><rect x="7" y="7" width="2" height="1" fill="#0d0015"/><rect x="9" y="7" width="2" height="1" fill="#c0c0c0"/><rect x="11" y="7" width="1" height="1" fill="#0d0015"/><rect x="4" y="8" width="1" height="1" fill="#0d0015"/><rect x="5" y="8" width="6" height="1" fill="#c0c0c0"/><rect x="11" y="8" width="1" height="1" fill="#0d0015"/><rect x="3" y="9" width="1" height="1" fill="#0d0015"/><rect x="4" y="9" width="8" height="1" fill="#c0c0c0"/><rect x="12" y="9" width="1" height="1" fill="#0d0015"/><rect x="3" y="10" width="1" height="1" fill="#0d0015"/><rect x="4" y="10" width="1" height="1" fill="#c0c0c0"/><rect x="5" y="10" width="6" height="1" fill="#00f0ff"/><rect x="11" y="10" width="1" height="1" fill="#c0c0c0"/><rect x="12" y="10" width="1" height="1" fill="#0d0015"/><rect x="3" y="11" width="1" height="1" fill="#0d0015"/><rect x="4" y="11" width="1" height="1" fill="#c0c0c0"/><rect x="5" y="11" width="6" height="1" fill="#00f0ff"/><rect x="11" y="11" width="1" height="1" fill="#c0c0c0"/><rect x="12" y="11" width="1" height="1" fill="#0d0015"/><rect x="3" y="12" width="1" height="1" fill="#0d0015"/><rect x="4" y="12" width="1" height="1" fill="#c0c0c0"/><rect x="5" y="12" width="6" height="1" fill="#00f0ff"/><rect x="11" y="12" width="1" height="1" fill="#c0c0c0"/><rect x="12" y="12" width="1" height="1" fill="#0d0015"/><rect x="4" y="13" width="8" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 16 16"><rect x="6" y="0" width="4" height="1" fill="#0d0015"/><rect x="6" y="1" width="1" height="1" fill="#0d0015"/><rect x="7" y="1" width="2" height="1" fill="#ff00d4"/><rect x="9" y="1" width="1" height="1" fill="#0d0015"/><rect x="6" y="2" width="4" height="1" fill="#0d0015"/><rect x="2" y="3" width="12" height="1" fill="#0d0015"/><rect x="2" y="4" width="1" height="1" fill="#0d0015"/><rect x="3" y="4" width="10" height="1" fill="#c0c0c0"/><rect x="13" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="1" height="1" fill="#0d0015"/><rect x="3" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="4" y="5" width="1" height="1" fill="#0d0015"/><rect x="5" y="5" width="2" height="1" fill="#00f0ff"/><rect x="7" y="5" width="2" height="1" fill="#0d0015"/><rect x="9" y="5" width="2" height="1" fill="#00f0ff"/><rect x="11" y="5" width="1" height="1" fill="#0d0015"/><rect x="12" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="13" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="1" height="1" fill="#0d0015"/><rect x="3" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="4" y="6" width="1" height="1" fill="#0d0015"/><rect x="5" y="6" width="2" height="1" fill="#00f0ff"/><rect x="7" y="6" width="2" height="1" fill="#0d0015"/><rect x="9" y="6" width="2" height="1" fill="#00f0ff"/><rect x="11" y="6" width="1" height="1" fill="#0d0015"/><rect x="12" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="13" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="1" height="1" fill="#0d0015"/><rect x="3" y="7" width="10" height="1" fill="#c0c0c0"/><rect x="13" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="1" height="1" fill="#0d0015"/><rect x="3" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="4" y="8" width="1" height="1" fill="#0d0015"/><rect x="5" y="8" width="6" height="1" fill="#ffffff"/><rect x="11" y="8" width="1" height="1" fill="#0d0015"/><rect x="12" y="8" width="1" height="1" fill="#c0c0c0"/><rect x="13" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="1" height="1" fill="#0d0015"/><rect x="3" y="9" width="1" height="1" fill="#c0c0c0"/><rect x="4" y="9" width="1" height="1" fill="#0d0015"/><rect x="5" y="9" width="1" height="1" fill="#ffffff"/><rect x="6" y="9" width="1" height="1" fill="#0d0015"/><rect x="7" y="9" width="2" height="1" fill="#ffffff"/><rect x="9" y="9" width="1" height="1" fill="#0d0015"/><rect x="10" y="9" width="1" height="1" fill="#ffffff"/><rect x="11" y="9" width="1" height="1" fill="#0d0015"/><rect x="12" y="9" width="1" height="1" fill="#c0c0c0"/><rect x="13" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="1" height="1" fill="#0d0015"/><rect x="3" y="10" width="10" height="1" fill="#c0c0c0"/><rect x="13" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="11" width="12" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-power" viewBox="0 0 16 16"><rect x="6" y="1" width="4" height="1" fill="#0d0015"/><rect x="6" y="2" width="1" height="1" fill="#0d0015"/><rect x="7" y="2" width="2" height="1" fill="#ff00d4"/><rect x="9" y="2" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="2" height="1" fill="#0d0015"/><rect x="6" y="3" width="1" height="1" fill="#0d0015"/><rect x="7" y="3" width="2" height="1" fill="#ff00d4"/><rect x="9" y="3" width="1" height="1" fill="#0d0015"/><rect x="12" y="3" width="2" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="2" height="1" fill="#c0c0c0"/><rect x="4" y="4" width="1" height="1" fill="#0d0015"/><rect x="6" y="4" width="1" height="1" fill="#0d0015"/><rect x="7" y="4" width="2" height="1" fill="#ff00d4"/><rect x="9" y="4" width="1" height="1" fill="#0d0015"/><rect x="11" y="4" width="1" height="1" fill="#0d0015"/><rect x="12" y="4" width="2" height="1" fill="#c0c0c0"/><rect x="14" y="4" width="1" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="4" y="5" width="1" height="1" fill="#0d0015"/><rect x="6" y="5" width="1" height="1" fill="#0d0015"/><rect x="7" y="5" width="2" height="1" fill="#ff00d4"/><rect x="9" y="5" width="1" height="1" fill="#0d0015"/><rect x="11" y="5" width="1" height="1" fill="#0d0015"/><rect x="12" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="14" y="5" width="1" height="1" fill="#0d0015"/><rect x="0" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="4" height="1" fill="#c0c0c0"/><rect x="5" y="6" width="2" height="1" fill="#0d0015"/><rect x="7" y="6" width="2" height="1" fill="#ff00d4"/><rect x="9" y="6" width="2" height="1" fill="#0d0015"/><rect x="11" y="6" width="4" height="1" fill="#c0c0c0"/><rect x="15" y="6" width="1" height="1" fill="#0d0015"/><rect x="0" y="7" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="4" height="1" fill="#c0c0c0"/><rect x="5" y="7" width="2" height="1" fill="#0d0015"/><rect x="7" y="7" width="2" height="1" fill="#ff00d4"/><rect x="9" y="7" width="2" height="1" fill="#0d0015"/><rect x="11" y="7" width="4" height="1" fill="#c0c0c0"/><rect x="15" y="7" width="1" height="1" fill="#0d0015"/><rect x="0" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="8" width="6" height="1" fill="#c0c0c0"/><rect x="7" y="8" width="2" height="1" fill="#ff00d4"/><rect x="9" y="8" width="6" height="1" fill="#c0c0c0"/><rect x="15" y="8" width="1" height="1" fill="#0d0015"/><rect x="0" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="14" height="1" fill="#c0c0c0"/><rect x="15" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="12" height="1" fill="#c0c0c0"/><rect x="14" y="10" width="1" height="1" fill="#0d0015"/><rect x="1" y="11" width="2" height="1" fill="#0d0015"/><rect x="3" y="11" width="10" height="1" fill="#c0c0c0"/><rect x="13" y="11" width="2" height="1" fill="#0d0015"/><rect x="3" y="12" width="1" height="1" fill="#0d0015"/><rect x="4" y="12" width="8" height="1" fill="#c0c0c0"/><rect x="12" y="12" width="1" height="1" fill="#0d0015"/><rect x="5" y="13" width="6" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-help" viewBox="0 0 16 16"><rect x="4" y="1" width="8" height="1" fill="#0d0015"/><rect x="2" y="2" width="2" height="1" fill="#0d0015"/><rect x="4" y="2" width="8" height="1" fill="#c0c0c0"/><rect x="12" y="2" width="2" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="12" height="1" fill="#c0c0c0"/><rect x="14" y="3" width="1" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="4" height="1" fill="#c0c0c0"/><rect x="6" y="4" width="4" height="1" fill="#0d0015"/><rect x="10" y="4" width="4" height="1" fill="#c0c0c0"/><rect x="14" y="4" width="1" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="3" height="1" fill="#c0c0c0"/><rect x="5" y="5" width="2" height="1" fill="#0d0015"/><rect x="7" y="5" width="2" height="1" fill="#c0c0c0"/><rect x="9" y="5" width="2" height="1" fill="#0d0015"/><rect x="11" y="5" width="3" height="1" fill="#c0c0c0"/><rect x="14" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="7" height="1" fill="#c0c0c0"/><rect x="9" y="6" width="2" height="1" fill="#0d0015"/><rect x="11" y="6" width="3" height="1" fill="#c0c0c0"/><rect x="14" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="8" height="1" fill="#c0c0c0"/><rect x="10" y="7" width="2" height="1" fill="#0d0015"/><rect x="12" y="7" width="3" height="1" fill="#c0c0c0"/><rect x="15" y="7" width="1" height="1" fill="#0d0015"/><rect x="1" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="5" height="1" fill="#c0c0c0"/><rect x="7" y="8" width="4" height="1" fill="#0d0015"/><rect x="11" y="8" width="4" height="1" fill="#c0c0c0"/><rect x="15" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="5" height="1" fill="#c0c0c0"/><rect x="7" y="9" width="2" height="1" fill="#0d0015"/><rect x="9" y="9" width="5" height="1" fill="#c0c0c0"/><rect x="14" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="12" height="1" fill="#c0c0c0"/><rect x="14" y="10" width="1" height="1" fill="#0d0015"/><rect x="1" y="11" width="1" height="1" fill="#0d0015"/><rect x="2" y="11" width="5" height="1" fill="#c0c0c0"/><rect x="7" y="11" width="2" height="1" fill="#0d0015"/><rect x="9" y="11" width="5" height="1" fill="#c0c0c0"/><rect x="14" y="11" width="1" height="1" fill="#0d0015"/><rect x="1" y="12" width="1" height="1" fill="#0d0015"/><rect x="2" y="12" width="12" height="1" fill="#c0c0c0"/><rect x="14" y="12" width="1" height="1" fill="#0d0015"/><rect x="2" y="13" width="2" height="1" fill="#0d0015"/><rect x="4" y="13" width="8" height="1" fill="#c0c0c0"/><rect x="12" y="13" width="2" height="1" fill="#0d0015"/><rect x="4" y="14" width="8" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><rect x="7" y="1" width="2" height="1" fill="#0d0015"/><rect x="6" y="2" width="1" height="1" fill="#0d0015"/><rect x="7" y="2" width="2" height="1" fill="#00f0ff"/><rect x="9" y="2" width="1" height="1" fill="#0d0015"/><rect x="6" y="3" width="1" height="1" fill="#0d0015"/><rect x="7" y="3" width="2" height="1" fill="#00f0ff"/><rect x="9" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="5" height="1" fill="#0d0015"/><rect x="7" y="4" width="2" height="1" fill="#00f0ff"/><rect x="9" y="4" width="5" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="12" height="1" fill="#00f0ff"/><rect x="14" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="12" height="1" fill="#00f0ff"/><rect x="14" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="5" height="1" fill="#0d0015"/><rect x="7" y="7" width="2" height="1" fill="#00f0ff"/><rect x="9" y="7" width="5" height="1" fill="#0d0015"/><rect x="6" y="8" width="1" height="1" fill="#0d0015"/><rect x="7" y="8" width="2" height="1" fill="#00f0ff"/><rect x="9" y="8" width="1" height="1" fill="#0d0015"/><rect x="6" y="9" width="1" height="1" fill="#0d0015"/><rect x="7" y="9" width="2" height="1" fill="#00f0ff"/><rect x="9" y="9" width="1" height="1" fill="#0d0015"/><rect x="6" y="10" width="1" height="1" fill="#0d0015"/><rect x="7" y="10" width="2" height="1" fill="#00f0ff"/><rect x="9" y="10" width="1" height="1" fill="#0d0015"/><rect x="7" y="11" width="2" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><rect x="4" y="1" width="6" height="1" fill="#0d0015"/><rect x="2" y="2" width="2" height="1" fill="#0d0015"/><rect x="4" y="2" width="6" height="1" fill="#c0c0c0"/><rect x="10" y="2" width="2" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="10" height="1" fill="#c0c0c0"/><rect x="12" y="3" width="1" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="11" height="1" fill="#c0c0c0"/><rect x="13" y="4" width="1" height="1" fill="#0d0015"/><rect x="0" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="5" width="5" height="1" fill="#c0c0c0"/><rect x="6" y="5" width="4" height="1" fill="#0d0015"/><rect x="10" y="5" width="5" height="1" fill="#c0c0c0"/><rect x="15" y="5" width="1" height="1" fill="#0d0015"/><rect x="0" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="4" height="1" fill="#c0c0c0"/><rect x="5" y="6" width="1" height="1" fill="#0d0015"/><rect x="10" y="6" width="1" height="1" fill="#0d0015"/><rect x="11" y="6" width="4" height="1" fill="#c0c0c0"/><rect x="15" y="6" width="1" height="1" fill="#0d0015"/><rect x="0" y="7" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="4" height="1" fill="#c0c0c0"/><rect x="5" y="7" width="1" height="1" fill="#0d0015"/><rect x="10" y="7" width="1" height="1" fill="#0d0015"/><rect x="11" y="7" width="4" height="1" fill="#c0c0c0"/><rect x="15" y="7" width="1" height="1" fill="#0d0015"/><rect x="0" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="8" width="5" height="1" fill="#c0c0c0"/><rect x="6" y="8" width="4" height="1" fill="#0d0015"/><rect x="10" y="8" width="5" height="1" fill="#c0c0c0"/><rect x="15" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="12" height="1" fill="#c0c0c0"/><rect x="14" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="2" height="1" fill="#0d0015"/><rect x="4" y="10" width="6" height="1" fill="#c0c0c0"/><rect x="10" y="10" width="1" height="1" fill="#0d0015"/><rect x="11" y="10" width="2" height="1" fill="#c0c0c0"/><rect x="13" y="10" width="1" height="1" fill="#0d0015"/><rect x="4" y="11" width="6" height="1" fill="#0d0015"/><rect x="10" y="11" width="2" height="1" fill="#c0c0c0"/><rect x="12" y="11" width="1" height="1" fill="#0d0015"/><rect x="9" y="12" width="1" height="1" fill="#0d0015"/><rect x="10" y="12" width="2" height="1" fill="#c0c0c0"/><rect x="12" y="12" width="1" height="1" fill="#0d0015"/><rect x="10" y="13" width="1" height="1" fill="#0d0015"/><rect x="11" y="13" width="2" height="1" fill="#c0c0c0"/><rect x="13" y="13" width="1" height="1" fill="#0d0015"/><rect x="11" y="14" width="2" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-image" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="1" fill="#0d0015"/><rect x="1" y="2" width="1" height="1" fill="#0d0015"/><rect x="2" y="2" width="12" height="1" fill="#00f0ff"/><rect x="14" y="2" width="1" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="4" height="1" fill="#00f0ff"/><rect x="6" y="3" width="2" height="1" fill="#0d0015"/><rect x="8" y="3" width="6" height="1" fill="#00f0ff"/><rect x="14" y="3" width="1" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="3" height="1" fill="#00f0ff"/><rect x="5" y="4" width="1" height="1" fill="#0d0015"/><rect x="6" y="4" width="2" height="1" fill="#ffffff"/><rect x="8" y="4" width="1" height="1" fill="#0d0015"/><rect x="9" y="4" width="5" height="1" fill="#00f0ff"/><rect x="14" y="4" width="1" height="1" fill="#0d0015"/><rect x="1" y="5" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="4" height="1" fill="#00f0ff"/><rect x="6" y="5" width="2" height="1" fill="#0d0015"/><rect x="8" y="5" width="6" height="1" fill="#00f0ff"/><rect x="14" y="5" width="1" height="1" fill="#0d0015"/><rect x="1" y="6" width="1" height="1" fill="#0d0015"/><rect x="2" y="6" width="12" height="1" fill="#00f0ff"/><rect x="14" y="6" width="1" height="1" fill="#0d0015"/><rect x="1" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="7" width="6" height="1" fill="#00f0ff"/><rect x="8" y="7" width="1" height="1" fill="#0d0015"/><rect x="9" y="7" width="5" height="1" fill="#00f0ff"/><rect x="14" y="7" width="1" height="1" fill="#0d0015"/><rect x="1" y="8" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="5" height="1" fill="#00f0ff"/><rect x="7" y="8" width="1" height="1" fill="#0d0015"/><rect x="8" y="8" width="1" height="1" fill="#ffffff"/><rect x="9" y="8" width="1" height="1" fill="#0d0015"/><rect x="10" y="8" width="4" height="1" fill="#00f0ff"/><rect x="14" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="4" height="1" fill="#00f0ff"/><rect x="6" y="9" width="1" height="1" fill="#0d0015"/><rect x="7" y="9" width="3" height="1" fill="#ffffff"/><rect x="10" y="9" width="1" height="1" fill="#0d0015"/><rect x="11" y="9" width="3" height="1" fill="#00f0ff"/><rect x="14" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="3" height="1" fill="#00f0ff"/><rect x="5" y="10" width="1" height="1" fill="#0d0015"/><rect x="6" y="10" width="5" height="1" fill="#ffffff"/><rect x="11" y="10" width="1" height="1" fill="#0d0015"/><rect x="12" y="10" width="2" height="1" fill="#00f0ff"/><rect x="14" y="10" width="1" height="1" fill="#0d0015"/><rect x="1" y="11" width="1" height="1" fill="#0d0015"/><rect x="2" y="11" width="2" height="1" fill="#00f0ff"/><rect x="4" y="11" width="1" height="1" fill="#0d0015"/><rect x="5" y="11" width="7" height="1" fill="#ffffff"/><rect x="12" y="11" width="1" height="1" fill="#0d0015"/><rect x="13" y="11" width="1" height="1" fill="#00f0ff"/><rect x="14" y="11" width="1" height="1" fill="#0d0015"/><rect x="1" y="12" width="1" height="1" fill="#0d0015"/><rect x="2" y="12" width="1" height="1" fill="#00f0ff"/><rect x="3" y="12" width="1" height="1" fill="#0d0015"/><rect x="4" y="12" width="9" height="1" fill="#ffffff"/><rect x="13" y="12" width="2" height="1" fill="#0d0015"/><rect x="1" y="13" width="14" height="1" fill="#0d0015"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 16 16"><rect x="2" y="2" width="2" height="1" fill="#0d0015"/><rect x="8" y="2" width="2" height="1" fill="#0d0015"/><rect x="1" y="3" width="1" height="1" fill="#0d0015"/><rect x="2" y="3" width="2" height="1" fill="#ff5fa8"/><rect x="4" y="3" width="1" height="1" fill="#0d0015"/><rect x="7" y="3" width="1" height="1" fill="#0d0015"/><rect x="8" y="3" width="2" height="1" fill="#ff5fa8"/><rect x="10" y="3" width="1" height="1" fill="#0d0015"/><rect x="12" y="3" width="2" height="1" fill="#0d0015"/><rect x="1" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="4" width="2" height="1" fill="#ff5fa8"/><rect x="4" y="4" width="1" height="1" fill="#0d0015"/><rect x="7" y="4" width="1" height="1" fill="#0d0015"/><rect x="8" y="4" width="2" height="1" fill="#ff5fa8"/><rect x="10" y="4" width="1" height="1" fill="#0d0015"/><rect x="12" y="4" width="1" height="1" fill="#0d0015"/><rect x="13" y="4" width="2" height="1" fill="#ff5fa8"/><rect x="15" y="4" width="1" height="1" fill="#0d0015"/><rect x="2" y="5" width="1" height="1" fill="#0d0015"/><rect x="3" y="5" width="2" height="1" fill="#ff5fa8"/><rect x="5" y="5" width="1" height="1" fill="#0d0015"/><rect x="7" y="5" width="1" height="1" fill="#0d0015"/><rect x="8" y="5" width="2" height="1" fill="#ff5fa8"/><rect x="10" y="5" width="1" height="1" fill="#0d0015"/><rect x="13" y="5" width="1" height="1" fill="#0d0015"/><rect x="14" y="5" width="2" height="1" fill="#ff5fa8"/><rect x="3" y="6" width="1" height="1" fill="#0d0015"/><rect x="4" y="6" width="2" height="1" fill="#ff5fa8"/><rect x="6" y="6" width="1" height="1" fill="#0d0015"/><rect x="7" y="6" width="2" height="1" fill="#ff5fa8"/><rect x="9" y="6" width="1" height="1" fill="#0d0015"/><rect x="14" y="6" width="2" height="1" fill="#0d0015"/><rect x="4" y="7" width="1" height="1" fill="#0d0015"/><rect x="5" y="7" width="3" height="1" fill="#ff5fa8"/><rect x="8" y="7" width="1" height="1" fill="#0d0015"/><rect x="2" y="8" width="1" height="1" fill="#0d0015"/><rect x="3" y="8" width="7" height="1" fill="#ff5fa8"/><rect x="10" y="8" width="1" height="1" fill="#0d0015"/><rect x="1" y="9" width="1" height="1" fill="#0d0015"/><rect x="2" y="9" width="10" height="1" fill="#ff5fa8"/><rect x="12" y="9" width="1" height="1" fill="#0d0015"/><rect x="1" y="10" width="1" height="1" fill="#0d0015"/><rect x="2" y="10" width="10" height="1" fill="#ff5fa8"/><rect x="12" y="10" width="1" height="1" fill="#0d0015"/><rect x="1" y="11" width="1" height="1" fill="#0d0015"/><rect x="2" y="11" width="10" height="1" fill="#ff5fa8"/><rect x="12" y="11" width="1" height="1" fill="#0d0015"/><rect x="2" y="12" width="1" height="1" fill="#0d0015"/><rect x="3" y="12" width="8" height="1" fill="#ff5fa8"/><rect x="11" y="12" width="1" height="1" fill="#0d0015"/><rect x="3" y="13" width="1" height="1" fill="#0d0015"/><rect x="4" y="13" width="6" height="1" fill="#ff5fa8"/><rect x="10" y="13" width="1" height="1" fill="#0d0015"/><rect x="4" y="14" width="6" height="1" fill="#0d0015"/></symbol>
+</svg>
+
+<script src="js/utils.js?v=20261210c"></script>
+<script src="js/i18n.js?v=20261210c"></script>
+<script src="js/windows.js?v=20261210c"></script>
+<script src="js/taskbar.js?v=20261210c"></script>
+<script src="data/works.js?v=20261210c"></script>
+<script src="data/timeline.js?v=20261210c"></script>
+<script src="data/now.js?v=20261210c"></script>
+<script src="data/books.js?v=20261210c"></script>
+<script src="data/biz.js?v=20261210c"></script>
+<script src="js/works.js?v=20261210c"></script>
+<script src="js/books.js?v=20261210c"></script>
+<script src="js/biz.js?v=20261210c"></script>
+<script src="js/welcome.js?v=20261210c"></script>
+<script src="js/ticker.js?v=20261210c"></script>
+<script src="js/app.js?v=20261210c"></script>
 </body>
 </html>

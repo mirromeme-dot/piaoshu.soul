@@ -1,0 +1,57 @@
+name: Deploy to Cloudflare Pages
+
+# =============================================================================
+# 什么时候跑：
+#   - push 到 main            → 直接部署到生产（driftwalker.xyz）
+#   - 对 main 开 PR           → 生成预览链接，不碰生产
+#   - 手动触发（workflow_dispatch）→ 方便改完配置里点一下重发
+#
+# 需要的仓库 Secrets（Settings → Secrets and variables → Actions）：
+#   CLOUDFLARE_API_TOKEN   ← 在 https://dash.cloudflare.com/profile/api-tokens 创建
+#                            模板选「Edit Cloudflare Workers」，权限含
+#                            Account / Cloudflare Pages : Edit
+#   CLOUDFLARE_ACCOUNT_ID  ← 在 Cloudflare 控制台首页右下角（Account ID）复制
+#
+# 为什么用 wrangler-action 而不是 pages-action：
+#   pages-action 已归档不再维护；wrangler 官方支持 pages deploy，
+#   命令更短、行为更透明，出错时日志可读。
+# =============================================================================
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# 同一分支只保留最新一次部署，避免并发推送互相覆盖
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # 纯静态站，无构建步骤，直接发布仓库根目录
+          command: >-
+            pages deploy .
+            --project-name=piaoshu-soul
+            --branch=${{ github.ref_name }}
+            ${{ github.event_name == 'pull_request' && '--commit-dirty=true' || '' }}
+
+      - name: Print deployment URL
+        if: always()
+        run: echo "Deployed by wrangler-action; see log above for the pages.dev URL."

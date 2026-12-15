@@ -1,127 +1,108 @@
-/* piaoshu.soul — utils.js
- * 通用工具函数：防抖、剪贴板复制、时间格式化等。
- * 以 IIFE 挂载到 window.Piaoshu 命名空间，避免全局污染。
- */
+/* =====================================================================
+   utils.js — 无依赖小工具
+   ===================================================================== */
 (function (global) {
   'use strict';
 
-  var Piaoshu = (global.Piaoshu = global.Piaoshu || {});
+  var U = {};
 
-  /** 防抖：在最后一次调用后 wait 毫秒才执行。 */
-  function debounce(fn, wait) {
-    var timer = null;
-    return function debounced() {
-      var ctx = this;
-      var args = arguments;
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(function () {
-        timer = null;
-        fn.apply(ctx, args);
-      }, wait);
-    };
-  }
+  U.$ = function (sel, root) {
+    return (root || document).querySelector(sel);
+  };
 
-  /** 降级复制：创建临时 textarea + execCommand。 */
-  function fallbackCopy(text) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '-9999px';
-    ta.style.left = '-9999px';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0, ta.value.length);
-    var ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch (e) {
-      ok = false;
+  U.$$ = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
+
+  U.on = function (el, type, fn, opts) {
+    if (el) el.addEventListener(type, fn, opts || false);
+  };
+
+  /** 移动端判定：与 responsive.css 的 768px 断点同口径 */
+  U.isMobile = function () {
+    return global.matchMedia('(max-width: 768px)').matches;
+  };
+
+  /** 取出双语字段：{zh:"", en:""} 或纯字符串 */
+  U.pick = function (field, lang) {
+    if (field == null) return '';
+    if (typeof field === 'string') return field;
+    return field[lang] || field.zh || field.en || '';
+  };
+
+  U.clamp = function (n, min, max) {
+    return Math.min(Math.max(n, min), max);
+  };
+
+  /** 只用于拼装来自 JSON 的文本，防止标签注入 */
+  U.esc = function (str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+
+  /** 当前语言，来自 <html data-lang> */
+  U.lang = function () {
+    return document.documentElement.getAttribute('data-lang') || 'zh';
+  };
+
+  /** 生成 SVG 图标引用 */
+  U.icon = function (name, cls) {
+    return '<svg class="pixel-icon ' + (cls || '') + '" aria-hidden="true" focusable="false">' +
+      '<use href="#i-' + name + '"></use></svg>';
+  };
+
+  /** 时钟：24h，可选秒 */
+  U.clock = function (withSeconds) {
+    var d = new Date();
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var s = p(d.getHours()) + ':' + p(d.getMinutes());
+    if (withSeconds) s += ':' + p(d.getSeconds());
+    return s;
+  };
+
+  /** 复制到剪贴板：优先 Clipboard API，降级 execCommand */
+  U.copy = function (text) {
+    if (navigator.clipboard && global.isSecureContext) {
+      return navigator.clipboard.writeText(text);
     }
-    document.body.removeChild(ta);
-    return ok;
-  }
-
-  /**
-   * 复制文本到剪贴板。
-   * @param {string} text
-   * @param {HTMLElement} [buttonEl] 触发按钮，成功后会短暂显示 "Copied!" 并抖动。
-   * @returns {Promise<boolean>}
-   */
-  function copyToClipboard(text, buttonEl) {
-    if (text == null) text = '';
-
-    function succeed() {
-      if (!buttonEl) return true;
-      var original = buttonEl.getAttribute('data-original-text');
-      if (original == null) {
-        original = buttonEl.textContent;
-        buttonEl.setAttribute('data-original-text', original);
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (e) {
+        reject(e);
       }
-      buttonEl.textContent = 'Copied!';
-      buttonEl.classList.add('is-copied', 'shake');
-      if (buttonEl._copyTimer) clearTimeout(buttonEl._copyTimer);
-      if (buttonEl._shakeTimer) clearTimeout(buttonEl._shakeTimer);
-
-      buttonEl._shakeTimer = setTimeout(function () {
-        buttonEl.classList.remove('shake');
-      }, 600);
-
-      buttonEl._copyTimer = setTimeout(function () {
-        buttonEl.textContent = original;
-        buttonEl.classList.remove('is-copied');
-        buttonEl._copyTimer = null;
-      }, 1600);
-      return true;
-    }
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard
-        .writeText(text)
-        .then(succeed)
-        .catch(function () {
-          return fallbackCopy(text) ? succeed() : false;
-        });
-    }
-
-    return Promise.resolve(fallbackCopy(text) ? succeed() : false);
-  }
-
-  /** 补零 */
-  function pad2(n) {
-    return n < 10 ? '0' + n : '' + n;
-  }
-
-  /** 格式化为 HH:MM（24 小时制）。 */
-  function formatTime(date) {
-    var d = date || new Date();
-    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  }
-
-  /** 格式化为 HH:MM（12 小时制，带 AM/PM）。 */
-  function formatTime12(date) {
-    var d = date || new Date();
-    var h = d.getHours();
-    var suffix = h >= 12 ? 'PM' : 'AM';
-    var hh = h % 12;
-    if (hh === 0) hh = 12;
-    return hh + ':' + pad2(d.getMinutes()) + ' ' + suffix;
-  }
-
-  /** 浏览器能力检测，供样式降级使用。 */
-  var supports = {
-    clipboard: !!(navigator.clipboard && navigator.clipboard.writeText),
-    pointer: 'PointerEvent' in global,
-    touch: 'ontouchstart' in global || navigator.maxTouchPoints > 0
+    });
   };
 
-  Piaoshu.utils = {
-    debounce: debounce,
-    copyToClipboard: copyToClipboard,
-    formatTime: formatTime,
-    formatTime12: formatTime12,
-    pad2: pad2,
-    supports: supports
+  /** 简单防抖 */
+  U.debounce = function (fn, wait) {
+    var t;
+    return function () {
+      var args = arguments, self = this;
+      clearTimeout(t);
+      t = setTimeout(function () { fn.apply(self, args); }, wait || 150);
+    };
   };
+
+  U.fetchJSON = function (url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(url + ' → HTTP ' + r.status);
+      return r.json();
+    });
+  };
+
+  global.U = U;
 })(window);

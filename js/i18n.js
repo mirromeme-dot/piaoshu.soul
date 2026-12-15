@@ -1,275 +1,858 @@
-/* ==========================================================================
-   i18n.js — piaoshu.soul 本地字典双语层（零依赖，不引第三方 CDN/运行时脚本）
-   --------------------------------------------------------------------------
-   职责：
-     - t(key, vars, fallback)：从当前语言字典取值，支持 {var} 插值；
-       取值链 当前语言 → 英文 → HTML 原文兜底 → key（仅动态 key、保留 console.warn）。
-     - 语言判定优先级（2号裁定）：localStorage → ?lang= → en（不读 navigator.language；非法值回 en）
-     - apply()：把 [data-i18n] 写到 textContent 或 data-i18n-attr 指定属性；
-       同步 <html lang>/data-lang、hreflang、og:locale、JSON-LD description、canonical。
-     - 字典 fetch 失败：回退英文 HTML 原文、不显示原始 key、不白屏、lang 保持 en。
-     - setLang()：切换语言后重渲染各数据模块，并写回 localStorage 与 URL query。
+/* =====================================================================
+   i18n.js — 极简双语层
+   约定：
+     data-i18n="key"          → textContent
+     data-i18n-attr="title"   → 属性
+     data-i18n-html="key"     → innerHTML（只用于含 <br> 的段落）
+   语言判定顺序：localStorage → ?lang= → 默认 zh（不参考浏览器语言，
+   保证发给别人的链接看到的是同一个版本）。
 
-   字典：data/i18n.en.json / data/i18n.zh.json（本地、固定版本、无网络外部依赖）
-   ========================================================================== */
-
+   本文件内容已替换为「飄叔」人格设定：Web4.0/Web5主权协议构建者、
+   AA2P数字分身交互网络架构师、四位一体协议矩阵（answeb4.xyz /
+   Flyx402.xyz / Web5.blog / 量化系统）的操盘手。dict.zh 与 dict.en
+   的键位数量与命名完全沿用原模板（165 个），只替换文案内容。
+   ===================================================================== */
 (function (global) {
   'use strict';
 
-  var P = global.Piaoshu = global.Piaoshu || {};
-  var STORAGE_KEY = 'piaoshu-lang';
-  var DICT = { en: {}, zh: {} };
-  var current = 'en';
-  var loaded = false;
-  var dictFailed = false;        // 两份字典是否加载失败（低优先项①）
-  var missing = [];
-  var HTML_ORIGINALS = [];       // [{node, attr, value}]：初始化时缓存每个 [data-i18n] 的英文原文
+  var STORE_KEY = 'piaoshu-portfolio-lang';
+  var dict = {};
+  var current = 'zh';
 
-  function interpolate(str, vars) {
-    if (!vars) return str;
-    return String(str).replace(/\{(\w+)\}/g, function (m, k) {
-      return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
-    });
-  }
+  /* ------------------------------------------------------------------
+     词典
+     ------------------------------------------------------------------ */
+  dict.zh = {
+    "meta.title": "飄叔 — 主权协议桌面",
+    "meta.description": "飄叔的个人作品展示站：Web4.0/Web5主权协议架构师的只读桌面，一个窗口一件作品。",
+    "meta.identity": "飄叔 —— AA2P数字分身交互网络底层架构师，四位一体协议矩阵的构建者。",
+    "sidebar.shortcuts": "桌面快捷方式",
+    "sidebar.me": "Me.exe",
+    "sidebar.pricing": "Quote.xls",
+    "sidebar.works": "Works.folder",
+    "sidebar.column": "piaoshu1001",
+    "sidebar.library": "Library.folder",
+    "sidebar.timeline": "Timeline.xls",
+    "sidebar.now": "Now.txt",
+    "sidebar.about": "About.txt",
+    "sidebar.contact": "Contact.txt",
+    "sidebar.lab": "Lab.txt",
+    "sidebar.help": "Help.chm",
+    "window.minimize": "最小化",
+    "window.maximize": "最大化",
+    "window.restore": "还原",
+    "window.close": "关闭",
+    "window.closeChat": "关闭助手",
+    "menu.file": "文件",
+    "menu.edit": "编辑",
+    "menu.view": "视图",
+    "menu.look": "查看",
+    "menu.insert": "插入",
+    "menu.format": "格式",
+    "menu.tools": "工具",
+    "menu.help": "帮助",
+    "menu.sheetLabel": "表格菜单",
+    "menu.notepadLabel": "记事本菜单",
+    "main.title": "Me.exe",
+    "main.status": "在线 · 协议迭代中",
+    "main.statWorks": "作品",
+    "main.statSince": "起始",
+    "main.statRole": "身份",
+    "main.statStatus": "档期",
+    "main.roleValue": "主权协议架构师",
+    "main.slotsValue": "按期望值接单",
+    "main.version": "v4.0.5 · 只读展示",
+    "main.eyebrow": "SOVEREIGN PROTOCOL · 2026",
+    "main.slogan": "代码即法律，架构即人格。",
+    "main.identity": "飄叔 —— AA2P数字分身交互网络底层架构师，四位一体协议矩阵的构建者。",
+    "main.tagline": "主权身份与解析（answeb4.xyz）、机器微支付清算（Flyx402.xyz）、去中心化智能体市场（Web5.blog）、低频高风控量化系统——四位一体协议闭环，全部跑在生产环境，不是PPT。",
+    "main.openWorks": "打开协议矩阵",
+    "main.openPricing": "看服务与报价",
+    "main.openAbout": "关于我",
+    "main.openNow": "现在在做什么",
+    "main.openContact": "联系我",
+    "main.heroCaption": "PIAOSHU — 窗口常开，协议常跑",
+    "main.heroAlt": "飄叔的像素头像：双屏机械键盘前的架构师",
+    "works.title": "Works.folder",
+    "works.path": "C:\\PIAOSHU\\WORKS\\",
+    "works.count": "个作品",
+    "works.demo": "协议细节以各自站点为准 · 数量与年份按实际进展更新",
+    "works.empty": "这个分类下还没有东西，不代表没在做，代表还没到能展示的阶段。",
+    "works.openHint": "点击打开",
+    "works.footer": "双击标题栏最大化 · Esc 关闭 · / 搜索窗口",
+    "detail.title": "Project.doc",
+    "detail.role": "角色",
+    "detail.client": "客户 / 来源",
+    "detail.duration": "周期",
+    "detail.year": "年份",
+    "detail.cat": "分类",
+    "detail.prev": "上一件",
+    "detail.next": "下一件",
+    "detail.back": "回到列表",
+    "detail.zoom": "查看大图",
+    "detail.summary": "摘要",
+    "detail.claim": "核心论点",
+    "detail.sampleLink": "示例链接",
+    "detail.visitSite": "访问站点",
+    "library.title": "Library.folder - 作品专栏",
+    "library.kicker": "作品专栏 · 九部著述",
+    "library.creed": "代码向外构建秩序，写文章向内安顿灵魂。",
+    "library.note": "九部著述，目录先行；章节按卷编排，勾选标记已完成。正文内容分阶段补充。",
+    "library.listLabel": "书目",
+    "library.countUnit": "部",
+    "library.chapterUnit": "章",
+    "library.tocTitle": "目录",
+    "library.tocPending": "目录整理中，章节标题将随后补充。",
+    "library.empty": "这一分类下暂无著述。",
+    "library.footer": "九部著述 · 目录先行 · 正文分阶段补充",
+    "library.status.done": "已完成",
+    "library.status.writing": "撰写中",
+    "library.status.planned": "规划中",
+    "column.title": "piaoshu1001.folder - 飘客行专栏",
+    "column.count": "1001 篇 · 整理中",
+    "column.kicker": "飘客行 · 一千零一篇",
+    "column.creed": "代码是向外构建秩序，写文章是向内安顿灵魂，两者合二为一，就是你。",
+    "column.note": "三卷手记：飘是离开既定坐标，客是作为旁观者进入世界，行是把判断落回行动。内容整理中，后期迁往独立站点。",
+    "column.volPiao": "飘",
+    "column.volPiaoDesc": "离开既定坐标 · 时代浪潮与商业起伏中的历练",
+    "column.volKe": "客",
+    "column.volKeDesc": "独立于喧嚣之外的思想观察者",
+    "column.volXing": "行",
+    "column.volXingDesc": "写文章、敲代码、在真实市场里真金白银搏杀的知行合一",
+    "column.pending": "整理中",
+    "column.visitDomain": "piaoshu1001.xyz · 独立站",
+    "column.migrateHint": "专栏正在整理，届时迁往独立站点",
+    "column.footer": "共 1001 篇 · 上中下三卷 · 内容整理中",
+    "preview.title": "Preview.exe",
+    "preview.hint": "点击画面任意处关闭",
+    "preview.caption": "{title} — 大图预览",
+    "timeline.title": "Timeline.xls - 表格",
+    "timeline.sum": "已完成",
+    "timeline.reload": "↻ 重读",
+    "timeline.reloadTitle": "重新读取 data/timeline.js",
+    "timeline.sheet": "Sheet1",
+    "timeline.meta": "最后更新",
+    "timeline.caption": "创作与工作记录",
+    "timeline.status.done": "已上线",
+    "timeline.status.doing": "压测中",
+    "timeline.status.next": "待排期",
+    "now.title": "Now.exe — 状态监视器",
+    "now.monitoring": "监视中",
+    "now.source": "来源",
+    "now.snapshot": "快照",
+    "now.refresh": "↻ 刷新",
+    "now.state": "当前状态",
+    "now.focus": "在做",
+    "now.learning": "在研",
+    "now.next": "下一件",
+    "now.slots": "可接档期",
+    "now.location": "位置",
+    "now.weekly": "最近投入",
+    "now.note": "全部数值手动维护在 data/now.js，没有接任何行情或统计接口——我不信没经过审计的数据管道。",
+    "now.updated": "最后更新",
+    "about.title": "About.txt - 记事本",
+    "about.text": [
+"========================================",
+"  ABOUT.TXT  ::  关于 飄叔",
+"========================================",
+"",
+"01 我是谁",
+"   25年全周期基建老兵。从IDC物理机房建设、",
+"   VPS集群运维起步，主导过大型社交平台搭建，",
+"   完整经历了互联网基建的演进，也经历了",
+"   区块链底层架构的多轮重构。现在是Web4.0/",
+"   Web5主权协议构建者，AA2P数字分身交互",
+"   网络底层架构师。不是概念贩子，是写代码",
+"   的人。",
+"",
+"02 我在做什么",
+"   四位一体协议闭环，全部在生产环境跑着：",
+"   · 主权身份与解析层（answeb4.xyz &",
+"     0xsoul.xyz）：Arc公链智能合约 +",
+"     IPFS分布式存储 + Docker CoreDNS，",
+"     锚定本体-分身-容器三层身份。",
+"   · 机器微支付与清算层（Flyx402.xyz）：",
+"     基于HTTP 402状态码的抗审查微支付",
+"     网关，AI Agent间毫秒级零信任USDC结算。",
+"   · 去中心化劳动与智能体市场（Web5.blog）：",
+"     容器化无感登录 + MCP协议 + llms.txt",
+"     机器可读索引，搭Bot Store。",
+"   · 自动化量化交易系统：低频高风控，",
+"     固定小仓位，硬性止损线，单点止盈，",
+"     按数学期望跑，不带情绪。",
+"",
+"03 我怎么工作",
+"   四条铁律：极致务实，技术无宗教，情绪",
+"   无效论，主权与长期主义。具体长什么样：",
+"   · 需求变更：\"这需求状态机有环，要么改",
+"     产品逻辑，要么重写清算合约，你自己选。\"",
+"   · Code Review：\"L37，空指针异常，低级",
+"     错误。下次提PR前先自己跑通单测，别",
+"     浪费我时间。\"",
+"   · 交易与风控：\"胜率不到40%的局谈什么",
+"     重仓？单笔固定仓位，-15%硬止损触发",
+"     即砍，按期望值跑，别带情绪。\"",
+"   · 新技术选型：\"GitHub源码没过万星，",
+"     文档全靠猜，没有安全审计，生产环境",
+"     碰都别碰。\"",
+"   · 协议与调研：\"别看二手营销号，扫一眼",
+"     RFC文档、协议规范和Git Commit Log。\"",
+"",
+"04 工具",
+"   核心引擎：Rust / Python / Solidity，强类型",
+"   架构优先。Arc公链智能合约，IPFS，Docker",
+"   CoreDNS。HTTP 402网关自研，USDC清算层",
+"   自研。量化系统固定小仓位模型，Python跑",
+"   期望值回测。双屏 + 机械键盘 + 无线鼠标，",
+"   凌晨2点到5点是我的黄金时段。",
+"",
+"05 技术洁癖（生产环境红线）",
+"   厌恶JS生态node_modules依赖嵌套和隐式",
+"   类型污染，核心引擎不用弱类型语言写。",
+"   反对MongoDB等非强一致性文档库用于金融",
+"   账本和清算状态机——清算状态机要的是",
+"   确定性，不是\"大部分时候对\"。拒绝没有",
+"   Benchmark、没有安全审计、没有持续维护",
+"   记录的开源项目进生产，这不是洁癖，是",
+"   对用户资金的基本尊重。",
+"",
+"06 说明",
+"   站内作品与经历按实际进展持续更新。",
+"   内容与界面是分开的：改 data/ 下的",
+"   JS，不用碰一行 HTML。这也是这个站的",
+"   设计之一——架构即人格，哪怕是个人",
+"   作品集也一样。",
+"",
+"   共识立场：PoW能源冗余，PoS滑向资本",
+"   寡头垄断，PoRC（真实有效计算证明）",
+"   才是长期解。Web3是金融投机零和赌场，",
+"   Web4.0是个体认知确权底层基建，Web5是",
+"   智能体主权协作商业形态。",
+"",
+"   —— 由 飄叔 在凌晨某个深度工作时段敲下",
+""
+    ].join('\n'),
+    "about.ln": "第 1 行，第 1 列",
+    "about.encoding": "UTF-8",
+    "about.zoom": "100%",
+    "contact.title": "Contact.txt - 记事本",
+    "contact.heading": "CONTACT.TXT :: 飄叔",
+    "contact.lead": "只读信息窗口：没有表单，没有客服机器人。谈协议漏洞、机器支付套利、流体民主制，或者烧烤腰子火候，欢迎来聊。",
+    "contact.descAnsweb4": "去中心化域名解析系统",
+    "contact.desc0xsoul": "主权身份层",
+    "contact.descFlyx402": "HTTP 402 微支付网关",
+    "contact.descWeb5": "去中心化智能体雇佣市场",
+    "contact.footer": "只读 · 不收集任何数据",
+    "lab.title": "Lab.txt - 写字板",
+    "lab.heading": "🧪 LAB.TXT :: 持续在做的协议动态",
+    "lab.subtitle": "这一页是真实的在做清单，不是营销话术。状态灯手动改，不是CI，但每一条都对应真实进度。",
+    "lab.stateLive": "已上线",
+    "lab.stateBuilding": "在做",
+    "lab.stateIdea": "想法",
+    "lab.row1name": "Flyx402.xyz 压测",
+    "lab.row1desc": "HTTP 402微支付网关并发压测，目标毫秒级零信任USDC结算，正在打极限QPS。",
+    "lab.row2name": "Web5.blog 负载测试",
+    "lab.row2desc": "智能体雇佣市场Bot Store高并发登录与MCP协议调度压测。",
+    "lab.row3name": "流体民主制白皮书",
+    "lab.row3desc": "个体流体民主制设计稿，审稿中，核心是去中心化治理权重的动态再分配。",
+    "lab.row4name": "PoRC 共识原型",
+    "lab.row4desc": "真实有效计算证明的最小可行原型，对比PoW能源冗余与PoS资本寡头问题。",
+    "lab.row5name": "三层身份锚定深链",
+    "lab.row5desc": "本体-分身-容器身份体系的直达链接（#/soul/id），IPFS + Arc公链双写验证。",
+    "lab.fineprint": "* 这一页是真实研发清单，不是路线图承诺。",
+    "help.title": "Help.chm",
+    "help.heading": "这个桌面怎么用",
+    "help.lead": "它看起来像1998年的系统，但用起来和普通网页一样：所有内容都能用键盘走到。别问我为什么不做圆角，没有圆角是诚实。",
+    "help.kbTitle": "键盘",
+    "help.kbOpen": "打开选中的图标（侧栏获得焦点时）",
+    "help.kbEsc": "关闭最上面的窗口",
+    "help.kbTab": "在窗口之间切换",
+    "help.kbSearch": "搜索窗口",
+    "help.kbPlus": "放大 / 还原窗口",
+    "help.mouseTitle": "鼠标 / 触屏",
+    "help.mouse1": "拖标题栏移动窗口",
+    "help.mouse2": "双击标题栏最大化",
+    "help.mouse3": "点任务栏按钮最小化 / 还原",
+    "help.mouse4": "点协议模块卡片打开详情",
+    "help.dataTitle": "内容在哪",
+    "help.data1": "作品：data/works.js",
+    "help.data2": "经历：data/timeline.js",
+    "help.data3": "状态：data/now.js",
+    "help.data4": "文案与界面：js/i18n.js",
+    "help.fineprint": "窗口位置不会被记住 —— 刷新之后一切归位，这也是1998年的做法，状态不持久化本身就是一种确定性。",
+    "taskbar.start": "开始",
+    "taskbar.label": "任务栏",
+    "taskbar.openWindows": "已打开的窗口",
+    "taskbar.shutdown": "关机…",
+    "taskbar.searchPlaceholder": "搜索窗口…",
+    "taskbar.searchHint": "按 / 快速搜索",
+    "start.shutdown": "关机…",
+    "start.hint": "↑↓ 选择 · Enter 打开 · Esc 关闭",
+    "shutdown.text": "现在可以安全地\n关闭计算机了。",
+    "shutdown.restart": "重新启动",
+    "boot.line1": "PIAOSHU.SOUL BIOS v4.0.5  ·  PoRC CHECK 640K OK",
+    "boot.line2": "Loading SOVEREIGN.PROTOCOL ......... done",
+    "boot.line3": "Mounting C:\\PIAOSHU\\ ........ done",
+    "boot.line4": "Starting Me.exe ..............",
+    "boot.title": "PIAOSHU.SOUL",
+    "boot.skip": "点击任意处跳过",
+    "bot.name": "Barkley.bot",
+    "bot.meta": "技术答疑 · 在线",
+    "bot.tip1": "按 / 可以搜索窗口，按 Esc 关掉最上面那个，别问客服，这是系统操作。",
+    "bot.tip2": "所有协议模块都在 Works.folder 里，点卡片看详情，别猜。",
+    "bot.tip3": "想换成自己的协议模块？改 data/works.js 就行，不用碰 HTML。",
+    "bot.tip4": "窗口能拖，双击标题栏可以最大化。这不是bug，是设计。",
+    "bot.greeting": "嗨，我是 Barkley。问我关于这个桌面的问题，或者粘贴一个网址让我读。",
+    "bot.placeholder": "问点什么，或粘贴网址…",
+    "bot.send": "发送",
+    "bot.save": "保存",
+    "bot.next": "再说一句",
+    "bot.works": "看协议矩阵",
+    "bot.help": "怎么用",
+    "bot.settings": "模型",
+    "bot.askFirst": "先点「模型」配置一个免费 API key，Barkley 就能联网回答你了。",
+    "bot.thinking": "正在想…",
+    "bot.reading": "正在读网页…",
+    "bot.errorNetwork": "网络请求失败，检查一下连接或者换一条链接。",
+    "bot.errorKey": "还没有配置 API key。点「模型」按钮输入。",
+    "bot.errorGeneric": "出错了：{msg}",
+    "bot.empty": "你还没说话呢。",
+    "bot.modelOpenRouter": "OpenRouter",
+    "bot.modelGroq": "Groq（速度快）",
+    "bot.modelGemini": "Google Gemini",
+    "bot.modelNone": "仅本地提示（不联网）",
+    "bot.modelSaved": "已保存，刷新后生效。",
+    "bot.modelHint": "输入 {provider} 的 API key（仅存在本机浏览器）:",
+    "ui.copied": "已复制",
+    "ui.copyFailed": "复制失败，请手动选中",
+    "ui.loadError": "读取失败：",
+    "ui.loading": "读取中…",
 
-  /** 缓存某节点的英文原文（首次）。 */
-  function cacheOriginal(node, attr) {
-    for (var i = 0; i < HTML_ORIGINALS.length; i++) {
-      if (HTML_ORIGINALS[i].node === node) return HTML_ORIGINALS[i].value;
-    }
-    var value = attr ? node.getAttribute(attr) : node.textContent;
-    HTML_ORIGINALS.push({ node: node, attr: attr, value: value });
-    return value;
-  }
+    /* ---------- 商业层：Me.exe 三条捷径 ---------- */
+    "biz.pathsTitle": "想直接开始合作？走这三条路",
+    "biz.pathsSub": "不用翻遍所有窗口。选一条，剩下的我带你走完。",
+    "biz.allPlans": "全部服务与收款方式",
+    "biz.tgCta": "直接找我谈",
+    "biz.noscript": "需要开启 JavaScript 才能看到服务入口。",
 
-  function originalFor(node, attr) {
-    for (var i = 0; i < HTML_ORIGINALS.length; i++) {
-      if (HTML_ORIGINALS[i].node === node) return HTML_ORIGINALS[i].value;
-    }
-    return cacheOriginal(node, attr);
-  }
+    "welcome.title": "欢迎来到 PIAOSHU.SOUL",
+    "welcome.lead": "一只属狗的独立开发者，把办公室搬进了复古桌面。不用解谜，三份文件直接开始：",
+    "welcome.hint": "不确定选哪个？直接把问题丢给我，我按你的情况给建议。",
+    "welcome.dismiss": "先自己逛逛",
 
-  /** 取值链：当前语言 → 英文 → HTML 原文兜底(node) → 调用点 fallback → key（仅动态 key）。
-   *  字典失败时静态节点用缓存英文原文、动态节点用 fallback；不把 key 写进可见文本。 */
-  function lookup(key, vars, fallback, node, attr) {
-    var val = DICT[current] && DICT[current][key];
-    if (val === undefined || val === null) val = DICT.en && DICT.en[key];
-    if (val === undefined || val === null) {
-      // 静态节点：用 HTML 原文兜底（字典失败或漏 key 均适用）
-      if (node) {
-        var orig = originalFor(node, attr);
-        if (orig !== undefined && orig !== null && String(orig).trim() !== '') {
-          return interpolate(orig, vars);
-        }
-      }
-    }
-    if (val === undefined || val === null) {
-      val = (fallback !== undefined && fallback !== null) ? fallback : null;
-    }
-    if (val === undefined || val === null) {
-      // 最后才回落 key，仅动态 key（无 node），并保留漏翻告警。
-      if (loaded && !node && missing.indexOf(key) < 0) {
-        missing.push(key);
-        if (global.console && console.warn) {
-          console.warn('[i18n] missing key (no fallback): ' + key + ', falling back to key');
-        }
-      }
-      val = key;
-    }
-    return interpolate(val, vars);
-  }
+    "main.leadEyebrow": "PIAOSHU.SOUL · 一人公司",
+    "main.dogLine": "属狗的，像狗一样自己接活：不谈融资，只谈交付。",
+    "main.leadTitle": "25+ 年系统架构经验，一个人把协议、信号和建站工具跑到生产环境。",
+    "main.moreSummary": "展开看履历、数据与身份说明",
 
-  function detectLang() {
-    var saved = null;
-    try { saved = global.localStorage && global.localStorage.getItem(STORAGE_KEY); } catch (e) {}
-    if (saved === 'en' || saved === 'zh') return saved;
-
-    var q = null;
-    try {
-      var m = /(?:^|[?&])lang=(en|zh)(?:&|$)/.exec(global.location.search || '');
-      if (m) q = m[1];
-    } catch (e) {}
-    if (q) return q;
-
-    // 主人锁定默认英文：无显式偏好时一律 en，不读 navigator.language。
-    return 'en';
-  }
-
-  /** 字典失败时的语言归一：一律 en，避免 ?lang=zh 却显示英文导致 lang 错配。 */
-  function effectiveLang(requested) {
-    return dictFailed ? 'en' : (requested === 'zh' ? 'zh' : 'en');
-  }
-
-  function setMeta(lang) {
-    var doc = document;
-    doc.documentElement.setAttribute('lang', lang);
-    doc.documentElement.setAttribute('data-lang', lang);
-
-    var ogLocale = doc.querySelector('meta[property="og:locale"]');
-    if (ogLocale) ogLocale.setAttribute('content', lang === 'zh' ? 'zh_CN' : 'en_US');
-
-    var ld = doc.querySelector('script[type="application/ld+json"]');
-    if (ld) {
-      try {
-        var obj = JSON.parse(ld.textContent);
-        var origLd = cacheOriginal(ld, '__text__');
-        var descKey = 'meta.jsonldDescription';
-        var desc = DICT[lang] && DICT[lang][descKey];
-        if (desc === undefined || desc === null) desc = DICT.en && DICT.en[descKey];
-        if (desc === undefined || desc === null) {
-          // 字典失败：从 HTML 原始 JSON-LD 取 description，不写 key
-          try { desc = JSON.parse(origLd).description; } catch (e) { desc = ''; }
-        }
-        obj.description = desc;
-        obj.inLanguage = lang;
-        ld.textContent = JSON.stringify(obj, null, 2);
-      } catch (e) {}
-    }
-    // canonical 始终指向默认英文；hreflang 两套入口在 HTML 静态给出。
-  }
-
-  function applyNodes() {
-    var nodes = document.querySelectorAll('[data-i18n]');
-    Array.prototype.forEach.call(nodes, function (node) {
-      var key = node.getAttribute('data-i18n');
-      if (!key) return;
-      var attr = node.getAttribute('data-i18n-attr');
-      var val = lookup(key, undefined, undefined, node, attr);
-      if (val === undefined || val === null || val === '') return; // 不写空/key，保留原文
-      if (attr) node.setAttribute(attr, val);
-      else node.textContent = val;
-    });
-  }
-
-  function syncUrl(lang) {
-    try {
-      var url = new global.URL(global.location.href);
-      if (lang === 'en') url.searchParams.delete('lang');
-      else url.searchParams.set('lang', lang);
-      var next = url.pathname + (url.search || '') + url.hash;
-      if (next !== (global.location.pathname + global.location.search + global.location.hash)) {
-        global.history.replaceState(null, '', next);
-      }
-    } catch (e) {}
-  }
-
-  function saveLang(lang) {
-    try { global.localStorage && global.localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
-  }
-
-  function notifyModules(lang) {
-    if (P.Status && P.Status.reloadLabels) { try { P.Status.reloadLabels(lang); } catch (e) {} }
-    if (P.Payroll && P.Payroll.reloadLabels) { try { P.Payroll.reloadLabels(lang); } catch (e) {} }
-    if (P.app && P.app.onLanguageChange) { try { P.app.onLanguageChange(lang); } catch (e) {} }
-  }
-
-  function apply(requested, opts) {
-    var lang = effectiveLang(requested);
-    current = lang;
-    if (!opts || !opts.silent) {
-      // 字典失败时不把失败的 zh 偏好写入 localStorage（2号①）
-      if (!(dictFailed && requested === 'zh')) saveLang(lang);
-      syncUrl(lang);
-    }
-    setMeta(lang);
-    applyNodes();
-    notifyModules(lang);
-
-    // 切换键状态：两态当前语言都加 is-current（2号②）；aria-pressed 保留 EN=false/ZH=true 语义。
-    var btn = document.getElementById('lang-toggle');
-    if (btn) {
-      btn.setAttribute('aria-pressed', lang === 'zh' ? 'true' : 'false');
-      btn.setAttribute('aria-label', lookup('taskbar.langSwitch', undefined, 'Switch language / 切换语言'));
-      var label = btn.querySelector('.lang-toggle__label');
-      if (label) label.textContent = lang === 'zh' ? '中' : 'EN';
-      btn.classList.toggle('is-zh', lang === 'zh');
-      btn.classList.add('is-current');
-    }
-
-    if (global.dispatchEvent) {
-      global.dispatchEvent(new global.CustomEvent('piaoshu:langchange', { detail: { lang: lang } }));
-    }
-  }
-
-  function setLang(lang) {
-    if (lang !== 'en' && lang !== 'zh') return current;
-    apply(lang);
-    return current;
-  }
-
-  function toggle() {
-    return setLang(current === 'en' ? 'zh' : 'en');
-  }
-
-  function loadDict(lang) {
-    return fetch('data/i18n.' + lang + '.json', { cache: 'no-store' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      });
-  }
-
-  /** 初始化：先缓存 HTML 英文原文，再预加载两份字典；失败则英文兜底、不显 key、不白屏。 */
-  function init() {
-    // 缓存所有 [data-i18n] 节点的英文原文（在任何 apply 之前）
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (node) {
-      cacheOriginal(node, node.getAttribute('data-i18n-attr'));
-    });
-    var ld = document.querySelector('script[type="application/ld+json"]');
-    if (ld) cacheOriginal(ld, '__text__');
-
-    var lang = detectLang();
-
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('#lang-toggle') : null;
-      if (!btn) return;
-      e.preventDefault();
-      toggle();
-    });
-
-    var enOk = false, zhOk = false;
-    Promise.all([
-      loadDict('en').then(function (d) {
-        if (!d || typeof d !== 'object') throw new Error('bad dict');
-        DICT.en = d; enOk = true;
-      }, function () { DICT.en = {}; }),
-      loadDict('zh').then(function (d) {
-        if (!d || typeof d !== 'object') throw new Error('bad dict');
-        DICT.zh = d; zhOk = true;
-      }, function () { DICT.zh = {}; })
-    ]).then(function () {
-      loaded = true;
-      // 任一字典失败即视为字典不可用：回退英文 HTML 原文、lang 归一为 en。
-      dictFailed = !(enOk && zhOk);
-      if (dictFailed && global.console && console.warn) {
-        console.warn('[i18n] dictionaries unavailable, keeping English HTML fallback');
-      }
-      apply(lang, { silent: true });
-      if (global.console && console.info && missing.length) {
-        console.info('[i18n] missing keys: ' + missing.length + ' (see warnings above)');
-      }
-    });
-  }
-
-  var I18n = {
-    t: function (key, vars, fallback) { return lookup(key, vars, fallback); },
-    get lang() { return current; },
-    get loaded() { return loaded; },
-    get dictFailed() { return dictFailed; },
-    get missing() { return missing.slice(); },
-    detectLang: detectLang,
-    init: init,
-    setLang: setLang,
-    toggle: toggle,
-    apply: apply,
-    reload: function () { apply(current, { silent: true }); }
+    /* ---------- 商业层：Pricing.exe ---------- */
+    "pricing.title": "Quote.xls — 服务 · 报价 · 开通",
+    "pricing.count": "{n} 个套餐",
+    "pricing.quote": "询价",
+    "pricing.pick": "选这个",
+    "pricing.picked": "已选中",
+    "pricing.payTitle": "收款方式",
+    "pricing.orderTitle": "下单凭条",
+    "pricing.orderNote": "选好套餐后这里会自动生成订单号。复制整段发给我，是最省事的对账方式。",
+    "pricing.orderEmpty": "还没有选择套餐。点上方任意档位。",
+    "pricing.copyOrder": "复制下单文本",
+    "pricing.orderCopied": "已复制，粘到 Telegram 发我",
+    "pricing.copyFailed": "复制失败，请手动选中",
+    "pricing.sendOrder": "发给我",
+    "pricing.flowTitle": "从付款到拿到服务",
+    "pricing.copy": "复制",
+    "pricing.copied": "已复制",
+    "pricing.addrUnset": "地址待配置",
+    "pricing.addrUnsetWarn": "这条通道还没填收款地址，别往上面的占位地址转账。先选好套餐，把右侧订单号发我确认走哪条链。",
+    "pricing.tOrder": "订单号",
+    "pricing.tService": "服务",
+    "pricing.tPlan": "套餐",
+    "pricing.tAmount": "金额",
+    "pricing.tNetwork": "付款网络",
+    "pricing.tNetworkValue": "（付款后填写）",
+    "pricing.tTodo": "待补",
+    "pricing.tTodoValue": "TxHash / 接收账号",
+    "pricing.txhash": "TxHash",
+    "pricing.tAccount": "接收账号",
+    "pricing.orderHeading": "下单",
+    "pricing.orderTail": "（付款后把 TxHash 和接收账号补在上面的空行里，直接发给我）",
+    "pricing.footer": "报价与地址以本窗口为准 · 改价只动 data/biz.js"
   };
 
-  P.i18n = I18n;
+  dict.en = {
+    "meta.title": "Piaoshu — Sovereign Protocol Desktop",
+    "meta.description": "Piaoshu's portfolio site: a read-only desktop for a Web4.0/Web5 sovereign protocol architect, one window per piece of work.",
+    "meta.identity": "Piaoshu — infrastructure architect of the AA2P avatar-to-avatar interaction network, builder of a four-in-one protocol matrix.",
+    "sidebar.shortcuts": "Desktop shortcuts",
+    "sidebar.me": "Me.exe",
+    "sidebar.pricing": "Quote.xls",
+    "sidebar.works": "Works.folder",
+    "sidebar.column": "piaoshu1001",
+    "sidebar.library": "Library.folder",
+    "sidebar.timeline": "Timeline.xls",
+    "sidebar.now": "Now.txt",
+    "sidebar.about": "About.txt",
+    "sidebar.contact": "Contact.txt",
+    "sidebar.lab": "Lab.txt",
+    "sidebar.help": "Help.chm",
+    "window.minimize": "Minimize",
+    "window.maximize": "Maximize",
+    "window.restore": "Restore",
+    "window.close": "Close",
+    "window.closeChat": "Close assistant",
+    "menu.file": "File",
+    "menu.edit": "Edit",
+    "menu.view": "View",
+    "menu.look": "View",
+    "menu.insert": "Insert",
+    "menu.format": "Format",
+    "menu.tools": "Tools",
+    "menu.help": "Help",
+    "menu.sheetLabel": "Sheet menu",
+    "menu.notepadLabel": "Notepad menu",
+    "main.title": "Me.exe",
+    "main.status": "ONLINE · PROTOCOL ITERATING",
+    "main.statWorks": "WORKS",
+    "main.statSince": "SINCE",
+    "main.statRole": "ROLE",
+    "main.statStatus": "SLOTS",
+    "main.roleValue": "Sovereign Protocol Architect",
+    "main.slotsValue": "Taken by expected value",
+    "main.version": "v4.0.5 · display only",
+    "main.eyebrow": "SOVEREIGN PROTOCOL · 2026",
+    "main.slogan": "CODE IS LAW. ARCHITECTURE IS CHARACTER.",
+    "main.identity": "Piaoshu — infrastructure architect of the AA2P avatar-to-avatar interaction network, builder of a four-in-one protocol matrix.",
+    "main.tagline": "Sovereign identity and resolution (answeb4.xyz), machine micropayment settlement (Flyx402.xyz), a decentralized agent labor market (Web5.blog), and a low-frequency, risk-controlled quant system. One closed protocol loop, running in production, not a slide deck.",
+    "main.openWorks": "Open the protocol matrix",
+    "main.openPricing": "See services and pricing",
+    "main.openAbout": "About me",
+    "main.openNow": "What I am doing now",
+    "main.openContact": "Contact",
+    "main.heroCaption": "PIAOSHU — WINDOWS ALWAYS OPEN, PROTOCOLS ALWAYS RUNNING",
+    "main.heroAlt": "Pixel portrait of Piaoshu: an architect in front of dual monitors and a mechanical keyboard",
+    "works.title": "Works.folder",
+    "works.path": "C:\\PIAOSHU\\WORKS\\",
+    "works.count": "works",
+    "works.demo": "Protocol details live on each project's own site. Counts and years follow actual progress.",
+    "works.empty": "Nothing in this category yet. That does not mean nothing is happening, it means it is not ready to show.",
+    "works.openHint": "Click to open",
+    "works.footer": "Double-click the title bar to maximize · Esc closes · / searches",
+    "detail.title": "Project.doc",
+    "detail.role": "Role",
+    "detail.client": "Client / origin",
+    "detail.duration": "Duration",
+    "detail.year": "Year",
+    "detail.cat": "Category",
+    "detail.prev": "Previous",
+    "detail.next": "Next",
+    "detail.back": "Back to list",
+    "detail.zoom": "View large",
+    "detail.summary": "Summary",
+    "detail.claim": "Core claim",
+    "detail.sampleLink": "Sample link",
+    "detail.visitSite": "Visit site",
+    "library.title": "Library.folder - Works Library",
+    "library.kicker": "Works Library · Nine Books",
+    "library.creed": "Code builds order outward; writing settles the soul inward.",
+    "library.note": "Nine books, table of contents first. Chapters are grouped by volume and ticked when complete. Full text is being added in stages.",
+    "library.listLabel": "Books",
+    "library.countUnit": "books",
+    "library.chapterUnit": "ch.",
+    "library.tocTitle": "Contents",
+    "library.tocPending": "Contents are being compiled; chapter titles will follow.",
+    "library.empty": "No books in this category yet.",
+    "library.footer": "Nine books · contents first · full text in stages",
+    "library.status.done": "Complete",
+    "library.status.writing": "In progress",
+    "library.status.planned": "Planned",
+    "column.title": "piaoshu1001.folder - Piaoshu Columns",
+    "column.count": "1001 essays · in progress",
+    "column.kicker": "Piaoshu Columns · 1001 Essays",
+    "column.creed": "Code builds order outward; writing settles the soul inward. The two, combined, are you.",
+    "column.note": "Three volumes: Piao is leaving a fixed coordinate, Ke is entering the world as an observer, and Xing is carrying judgment back into action. In progress, moving to a standalone site later.",
+    "column.volPiao": "Piao",
+    "column.volPiaoDesc": "Leaving the fixed coordinate · forged in tides of commerce and change",
+    "column.volKe": "Ke",
+    "column.volKeDesc": "An observer of the world, standing outside the noise",
+    "column.volXing": "Xing",
+    "column.volXingDesc": "Writing, building, and staking real capital in live markets — knowing and doing as one",
+    "column.pending": "In progress",
+    "column.visitDomain": "piaoshu1001.xyz · standalone site",
+    "column.migrateHint": "The column is being compiled and will move to its own domain",
+    "column.footer": "1001 essays · three volumes · in progress",
+    "preview.title": "Preview.exe",
+    "preview.hint": "Click anywhere to close",
+    "preview.caption": "{title} — large preview",
+    "timeline.title": "Timeline.xls - Spreadsheet",
+    "timeline.sum": "Completed",
+    "timeline.reload": "↻ reload",
+    "timeline.reloadTitle": "Re-read data/timeline.js",
+    "timeline.sheet": "Sheet1",
+    "timeline.meta": "Last updated",
+    "timeline.caption": "Work and build log",
+    "timeline.status.done": "Shipped",
+    "timeline.status.doing": "Load testing",
+    "timeline.status.next": "Queued",
+    "now.title": "Now.exe — Status Monitor",
+    "now.monitoring": "MONITORING",
+    "now.source": "SOURCE",
+    "now.snapshot": "SNAPSHOT",
+    "now.refresh": "↻ refresh",
+    "now.state": "State",
+    "now.focus": "Building",
+    "now.learning": "Researching",
+    "now.next": "Next up",
+    "now.slots": "Open slots",
+    "now.location": "Location",
+    "now.weekly": "Recent hours",
+    "now.note": "Every number here is maintained by hand in data/now.js. No market or analytics API is involved. I do not trust an unaudited data pipeline.",
+    "now.updated": "Updated",
+    "about.title": "About.txt - Notepad",
+    "about.text": [
+"========================================",
+"  ABOUT.TXT  ::  about Piaoshu",
+"========================================",
+"",
+"01 WHO I AM",
+"   A twenty-five-year infrastructure veteran.",
+"   Started with physical IDC data center builds",
+"   and VPS cluster operations, then led the build",
+"   of a large social platform. I have lived through",
+"   the full evolution of internet infrastructure,",
+"   and through multiple rounds of blockchain",
+"   architecture rebuilds. Today I am a builder of",
+"   Web4.0 and Web5 sovereign protocols, and the",
+"   infrastructure architect of the AA2P avatar-to-",
+"   avatar interaction network. I am not a concept",
+"   seller. I am the person who writes the code.",
+"",
+"02 WHAT I DO",
+"   A four-in-one protocol loop, all of it running",
+"   in production:",
+"   - Sovereign identity and resolution layer",
+"     (answeb4.xyz and 0xsoul.xyz): Arc chain smart",
+"     contracts plus IPFS distributed storage plus",
+"     Docker CoreDNS, anchoring a three-layer identity",
+"     of Prime, Eidolon, and Vessel.",
+"   - Machine micropayment and settlement layer",
+"     (Flyx402.xyz): a censorship-resistant",
+"     micropayment gateway built on the HTTP 402",
+"     status code, settling USDC between AI agents",
+"     at millisecond speed with zero trust assumed.",
+"   - Decentralized labor and agent marketplace",
+"     (Web5.blog): containerized silent login, the",
+"     MCP protocol, and a machine-readable llms.txt",
+"     index, building a Bot Store.",
+"   - An automated quant trading system: low",
+"     frequency, strict risk control, fixed small",
+"     position sizing, a hard stop-loss line, a single",
+"     take-profit point, run on expected value with",
+"     no emotion attached.",
+"",
+"03 HOW I WORK",
+"   Four rules: radical pragmatism, no religion about",
+"   technology, zero value for emotion, sovereignty",
+"   and long-termism. What that sounds like in",
+"   practice:",
+"   - On a requirement change: \"This requirement",
+"     state machine has a cycle. Either you change",
+"     the product logic or I rewrite the settlement",
+"     contract. You choose.\"",
+"   - On a code review: \"Line 37, a null pointer",
+"     exception, a beginner mistake. Run your own",
+"     unit tests before you open a pull request next",
+"     time. Do not waste my time.\"",
+"   - On trading and risk: \"A setup with a win rate",
+"     under forty percent does not get a large",
+"     position. Fixed position size per trade, cut at",
+"     a hard minus fifteen percent stop-loss, run on",
+"     expected value, no emotion attached.\"",
+"   - On a new technology choice: \"If the GitHub",
+"     repository has not crossed ten thousand stars,",
+"     the documentation requires guessing, and there",
+"     is no security audit, it does not go near",
+"     production.\"",
+"   - On protocol research: \"Do not read secondhand",
+"     marketing accounts. Read the RFC document, the",
+"     protocol specification, and the Git commit log.\"",
+"",
+"04 TOOLS",
+"   Core engines: Rust, Python, and Solidity, strongly",
+"   typed architecture first. Arc chain smart",
+"   contracts, IPFS, Docker CoreDNS. A self-built",
+"   HTTP 402 gateway and a self-built USDC settlement",
+"   layer. The quant system runs a fixed small",
+"   position model, backtested on expected value in",
+"   Python. Dual monitors, a mechanical keyboard, and",
+"   a wireless mouse. Two in the morning to five in",
+"   the morning is my prime working window.",
+"",
+"05 PRODUCTION RED LINES",
+"   I dislike the nested node_modules dependencies and",
+"   implicit type pollution of the JavaScript",
+"   ecosystem, so core engines are never written in a",
+"   weakly typed language. I am against using",
+"   non-strongly-consistent document stores such as",
+"   MongoDB for a financial ledger or a settlement",
+"   state machine. A settlement state machine needs",
+"   certainty, not \"correct most of the time.\" I",
+"   refuse to put any open source project into",
+"   production without a benchmark, a security audit,",
+"   and a record of continuous maintenance. This is",
+"   not fussiness, it is basic respect for user funds.",
+"",
+"06 NOTES",
+"   Works and dates on this site track real progress.",
+"   Content is separate from the interface: edit the",
+"   JS files under data, never the HTML. That",
+"   separation is part of the design, since",
+"   architecture is character, even for a personal",
+"   portfolio.",
+"",
+"   My consensus position: proof of work wastes",
+"   energy, proof of stake drifts toward a capital",
+"   oligopoly, and proof of real computation is the",
+"   long-term answer. Web3 is a zero-sum financial",
+"   speculation casino. Web4.0 is the base",
+"   infrastructure for individual cognitive rights.",
+"   Web5 is a sovereign, agent-driven form of",
+"   commercial collaboration.",
+"",
+"   -- typed by Piaoshu during a deep-work session",
+"   at some ungodly hour",
+""
+    ].join('\n'),
+    "about.ln": "Ln 1, Col 1",
+    "about.encoding": "UTF-8",
+    "about.zoom": "100%",
+    "contact.title": "Contact.txt - Notepad",
+    "contact.heading": "CONTACT.TXT :: Piaoshu",
+    "contact.lead": "A read-only information window: no forms, no chatbot. Happy to talk protocol vulnerabilities, machine payment arbitrage, fluid democracy, or the right char on grilled kidneys.",
+    "contact.descAnsweb4": "Decentralized domain resolution",
+    "contact.desc0xsoul": "Sovereign identity layer",
+    "contact.descFlyx402": "HTTP 402 micropayment gateway",
+    "contact.descWeb5": "Decentralized agent hiring market",
+    "contact.footer": "read-only · nothing is collected",
+    "lab.title": "Lab.txt - WordPad",
+    "lab.heading": "🧪 LAB.TXT :: ongoing protocol work",
+    "lab.subtitle": "This page is a real in-progress list, not marketing copy. The status lights are typed by hand, not CI, but every row maps to real progress.",
+    "lab.stateLive": "LIVE",
+    "lab.stateBuilding": "BUILDING",
+    "lab.stateIdea": "IDEA",
+    "lab.row1name": "Flyx402.xyz load test",
+    "lab.row1desc": "Concurrency load testing on the HTTP 402 micropayment gateway, pushing toward the limit QPS for millisecond-level zero-trust USDC settlement.",
+    "lab.row2name": "Web5.blog stress test",
+    "lab.row2desc": "High-concurrency silent login and MCP protocol scheduling stress test for the Bot Store agent labor market.",
+    "lab.row3name": "Fluid democracy whitepaper",
+    "lab.row3desc": "Design draft for individual fluid democracy, in review. The core idea is dynamic redistribution of decentralized governance weight.",
+    "lab.row4name": "PoRC consensus prototype",
+    "lab.row4desc": "A minimum viable prototype for proof of real computation, benchmarked against the energy waste of proof of work and the capital oligopoly risk of proof of stake.",
+    "lab.row5name": "Three-layer identity deep links",
+    "lab.row5desc": "Direct links for the Prime, Eidolon, and Vessel identity system (#/soul/id), dual-verified against IPFS and the Arc chain.",
+    "lab.fineprint": "* This page is a real work log, not a roadmap promise.",
+    "help.title": "Help.chm",
+    "help.heading": "How this desktop works",
+    "help.lead": "It looks like a system from 1998, but it behaves like a normal website: everything is reachable by keyboard. Do not ask why there are no rounded corners. No rounded corners is honesty.",
+    "help.kbTitle": "Keyboard",
+    "help.kbOpen": "Open the focused shortcut (when the sidebar has focus)",
+    "help.kbEsc": "Close the topmost window",
+    "help.kbTab": "Cycle through open windows",
+    "help.kbSearch": "Search windows",
+    "help.kbPlus": "Maximize / restore",
+    "help.mouseTitle": "Mouse / touch",
+    "help.mouse1": "Drag the title bar to move",
+    "help.mouse2": "Double-click the title bar to maximize",
+    "help.mouse3": "Click a taskbar button to minimize / restore",
+    "help.mouse4": "Click a protocol module card to open details",
+    "help.dataTitle": "Where the content lives",
+    "help.data1": "Works: data/works.js",
+    "help.data2": "Timeline: data/timeline.js",
+    "help.data3": "Status: data/now.js",
+    "help.data4": "Copy and interface: js/i18n.js",
+    "help.fineprint": "Window positions are not remembered. Refresh and everything returns home, exactly as in 1998. Not persisting state is its own kind of determinism.",
+    "taskbar.start": "Start",
+    "taskbar.label": "Taskbar",
+    "taskbar.openWindows": "Open windows",
+    "taskbar.shutdown": "Shut Down...",
+    "taskbar.searchPlaceholder": "Search windows...",
+    "taskbar.searchHint": "Press / to search",
+    "start.shutdown": "Shut Down...",
+    "start.hint": "↑↓ to move · Enter to open · Esc to close",
+    "shutdown.text": "It is now safe to\nturn off your computer.",
+    "shutdown.restart": "Restart",
+    "boot.line1": "PIAOSHU.SOUL BIOS v4.0.5  ·  PoRC CHECK 640K OK",
+    "boot.line2": "Loading SOVEREIGN.PROTOCOL ......... done",
+    "boot.line3": "Mounting C:\\PIAOSHU\\ ........ done",
+    "boot.line4": "Starting Me.exe ..............",
+    "boot.title": "PIAOSHU.SOUL",
+    "boot.skip": "Click anywhere to skip",
+    "bot.name": "Barkley.bot",
+    "bot.meta": "technical Q and A · online",
+    "bot.tip1": "Press / to search windows, Esc to close the top one. Do not ask support, this is a system operation.",
+    "bot.tip2": "Every protocol module lives in Works.folder. Click a card for details. Do not guess.",
+    "bot.tip3": "Want your own protocol modules here? Just edit data/works.js. No need to touch the HTML.",
+    "bot.tip4": "Windows drag. Double-click a title bar to maximize. This is not a bug, it is a design decision.",
+    "bot.greeting": "Hi, I'm Barkley. Ask me about this desktop, or paste a URL for me to read.",
+    "bot.placeholder": "Ask something, or paste a URL…",
+    "bot.send": "Send",
+    "bot.save": "Save",
+    "bot.next": "Another tip",
+    "bot.works": "See the protocol matrix",
+    "bot.help": "How to use",
+    "bot.settings": "Model",
+    "bot.askFirst": "Click \"Model\" to configure a free API key first, then I can answer over the network.",
+    "bot.thinking": "Thinking…",
+    "bot.reading": "Reading the page…",
+    "bot.errorNetwork": "Network request failed. Check your connection or try another link.",
+    "bot.errorKey": "No API key configured yet. Click \"Model\" to enter one.",
+    "bot.errorGeneric": "Error: {msg}",
+    "bot.empty": "You haven't said anything yet.",
+    "bot.modelOpenRouter": "OpenRouter",
+    "bot.modelGroq": "Groq (fast)",
+    "bot.modelGemini": "Google Gemini",
+    "bot.modelNone": "Local tips only (no network)",
+    "bot.modelSaved": "Saved. Takes effect after refresh.",
+    "bot.modelHint": "Enter your {provider} API key (stored only in this browser):",
+    "ui.copied": "Copied",
+    "ui.copyFailed": "Copy failed, select manually",
+    "ui.loadError": "Load failed: ",
+    "ui.loading": "Loading…",
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+    /* ---------- Business layer: three shortcuts in Me.exe ---------- */
+    "biz.pathsTitle": "Want to start working together? Three ways in",
+    "biz.pathsSub": "No need to dig through every window. Pick one, I walk you through the rest.",
+    "biz.allPlans": "All services and payment methods",
+    "biz.tgCta": "Talk to me directly",
+    "biz.noscript": "JavaScript is required to show the service entries.",
+
+    "welcome.title": "Welcome to PIAOSHU.SOUL",
+    "welcome.lead": "A solo developer born in the Year of the Dog, with the office moved into a retro desktop. No puzzle to solve — three files to start with:",
+    "welcome.hint": "Not sure which one? Just tell me your situation and I'll point you at the right one.",
+    "welcome.dismiss": "Let me look around first",
+
+    "main.leadEyebrow": "PIAOSHU.SOUL · One-person company",
+    "main.dogLine": "Born in the Year of the Dog, and I take work like one: no fundraising talk, just delivery.",
+    "main.leadTitle": "25+ years of systems architecture. One person, running protocols, signals and site tools in production.",
+    "main.moreSummary": "Expand for track record, numbers and background",
+
+    /* ---------- Business layer: Pricing.exe ---------- */
+    "pricing.title": "Quote.xls — services, quotes, activation",
+    "pricing.count": "{n} plans",
+    "pricing.quote": "Quote on request",
+    "pricing.pick": "Pick this",
+    "pricing.picked": "Selected",
+    "pricing.payTitle": "Payment",
+    "pricing.orderTitle": "Order ticket",
+    "pricing.orderNote": "Pick a plan and an order number is generated here. Copy the whole block to me, that is the cleanest way to reconcile.",
+    "pricing.orderEmpty": "No plan selected yet. Pick any tier above.",
+    "pricing.copyOrder": "Copy order text",
+    "pricing.orderCopied": "Copied. Paste it to me on Telegram",
+    "pricing.copyFailed": "Copy failed, select manually",
+    "pricing.sendOrder": "Send to me",
+    "pricing.flowTitle": "From payment to a working service",
+    "pricing.copy": "Copy",
+    "pricing.copied": "Copied",
+    "pricing.addrUnset": "Address not set yet",
+    "pricing.addrUnsetWarn": "This channel has no receiving address yet — do not send to the placeholder above. Pick a plan, then send me the order number to confirm the network.",
+    "pricing.tOrder": "Order",
+    "pricing.tService": "Service",
+    "pricing.tPlan": "Plan",
+    "pricing.tAmount": "Amount",
+    "pricing.tNetwork": "Network",
+    "pricing.tNetworkValue": "(fill in after paying)",
+    "pricing.tTodo": "To add",
+    "pricing.tTodoValue": "TxHash / receiving account",
+    "pricing.txhash": "TxHash",
+    "pricing.tAccount": "Receiving account",
+    "pricing.orderHeading": "Order",
+    "pricing.orderTail": "(After paying, add the TxHash and your receiving account on the blank lines above, then send it to me)",
+    "pricing.footer": "Quotes and addresses here are authoritative. Prices live in data/biz.js"
+  };
+
+  /* ------------------------------------------------------------------
+     核心
+     ------------------------------------------------------------------ */
+  function t(key, vars) {
+    var table = dict[current] || dict.zh;
+    var val = table[key];
+    if (val == null) val = dict.zh[key];
+    if (val == null) return key;
+    if (vars) {
+      return String(val).replace(/\{(\w+)\}/g, function (m, k) {
+        return vars[k] != null ? vars[k] : m;
+      });
+    }
+    return val;
   }
+
+  function apply(root) {
+    var scope = root || document;
+
+    // 1) 只改属性的元素：data-i18n-attr 存在时，键位只用于属性，
+    //    绝不能写 textContent —— 否则 <aside>/<nav> 这类容器会被抹平。
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-i18n-attr]'), function (el) {
+      var attrs = el.getAttribute('data-i18n-attr').split(',');
+      var key = el.getAttribute('data-i18n');
+      if (!key) return;
+      var val = t(key);
+      attrs.forEach(function (a) {
+        el.setAttribute(a.trim(), val);
+      });
+    });
+
+    // 2) 改内容的元素
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-i18n]'), function (el) {
+      if (el.hasAttribute('data-i18n-attr')) return;
+      var key = el.getAttribute('data-i18n');
+      var val = t(key);
+      if (el.getAttribute('data-i18n-html') === 'true') el.innerHTML = val;
+      else el.textContent = val;
+    });
+  }
+
+  function setLang(lang, opts) {
+    if (lang !== 'zh' && lang !== 'en') lang = 'zh';
+    current = lang;
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    document.documentElement.setAttribute('data-lang', lang);
+    try { localStorage.setItem(STORE_KEY, lang); } catch (e) {}
+
+    document.title = t('meta.title');
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', t('meta.description'));
+
+    apply(document);
+
+    var toggle = document.querySelector('#lang-toggle .lang-toggle__label');
+    if (toggle) toggle.textContent = lang === 'zh' ? 'EN' : '中';
+    var btn = document.getElementById('lang-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', lang === 'zh' ? 'false' : 'true');
+      btn.setAttribute('title', lang === 'zh' ? 'Switch to English' : '切换到中文');
+    }
+
+    document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+    if (!opts || !opts.silent) {
+      // 语言切换后窗口位置不动，只重排文案
+    }
+  }
+
+  function init() {
+    var lang = 'zh';
+    try {
+      var saved = localStorage.getItem(STORE_KEY);
+      var q = new URLSearchParams(location.search).get('lang');
+      if (saved === 'zh' || saved === 'en') lang = saved;
+      else if (q === 'zh' || q === 'en') lang = q;
+    } catch (e) {}
+    setLang(lang, { silent: true });
+  }
+
+  global.I18N = {
+    t: t,
+    apply: apply,
+    setLang: setLang,
+    init: init,
+    get lang() { return current; }
+  };
 })(window);

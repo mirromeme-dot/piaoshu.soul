@@ -1,12 +1,12 @@
 /* =====================================================================
-   desktop.css — 桌面、背景、CRT、侧边栏图标、任务栏、开始菜单
+   desktop.css — 桌面 / 背景 / CRT / 侧边图标 / 任务栏 / 开始菜单
    结构：.desktop > .desktop__bg / .desktop__stars / .desktop__grid
-                  / .crt-overlay / .sidebar / .windows-layer / .taskbar
-   与 js/windows.js 契约保持一致：
-     - windows 由 JS 用像素 left/top 定位（.windows-layer > .win9x-window）
+                   / .crt-overlay / .sidebar / .windows-layer / .taskbar
+   与 js/windows.js 契约：
+     - 窗口由 JS 以像素 left/top 定位在 .windows-layer 内
      - 任务栏按钮由 JS 生成 .taskbar-item，挂到 #taskbar-items
      - 状态类：is-closed / is-minimized / is-maximized / is-focused / is-dragging
-     - <=768px 移动端：JS isMobile() 与 body.is-mobile 同口径，媒体查询负责样式兜底
+     - <=768px：JS isMobile() 与 body.is-mobile 同口径
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -15,10 +15,7 @@
 .desktop {
   position: fixed;
   inset: 0;
-  /* overflow: hidden 的元素仍可被程序化滚动——hash 锚点跳转就会把
-     整个桌面顶上去，导致 .windows-layer 的坐标系整体偏移。
-     clip 禁止任何滚动，正好符合「桌面是一块固定画布」的语义。
-     hidden 作为老浏览器兜底。 */
+  /* hidden 兜底 + clip 禁滚动：桌面是一块固定画布 */
   overflow: hidden;
   overflow: clip;
   color: var(--text-light);
@@ -29,7 +26,6 @@
     linear-gradient(160deg, var(--bg-purple) 0%, var(--bg-deep) 55%, #05000a 100%);
 }
 
-/* 背景辉光 */
 .desktop__bg {
   position: absolute;
   inset: 0;
@@ -40,7 +36,6 @@
     radial-gradient(ellipse at 80% 70%, rgba(0, 240, 255, 0.10), transparent 55%);
 }
 
-/* 星空 */
 .desktop__stars {
   position: absolute;
   inset: -50%;
@@ -63,7 +58,6 @@
   to { transform: translate3d(-240px, -150px, 0); }
 }
 
-/* 透视网格 */
 .desktop__grid {
   position: absolute;
   inset: 40% -20% -20% -20%;
@@ -85,20 +79,19 @@
   to { background-position: 0 48px; }
 }
 
-/* CRT 扫描线 + 暗角 */
+/* CRT 扫描线 + 暗角 + 呼吸 */
 .crt-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: var(--z-crt);
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0.14) 0px,
-      rgba(0, 0, 0, 0.14) 1px,
-      transparent 1px,
-      transparent 3px
-    );
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.14) 0px,
+    rgba(0, 0, 0, 0.14) 1px,
+    transparent 1px,
+    transparent 3px
+  );
 }
 
 .crt-overlay::after {
@@ -115,26 +108,25 @@
 }
 
 /* ---------------------------------------------------------------------
-   窗口层（JS 在其中用像素定位窗口）
+   窗口层
    --------------------------------------------------------------------- */
 .windows-layer {
   position: absolute;
-  inset: 0 0 var(--taskbar-h) 0;
+  /* 左侧留出图标栏，窗口永远不会压住快捷方式 */
+  inset: 0 0 var(--taskbar-h) 112px;
   z-index: var(--z-windows);
-  pointer-events: none; /* 仅窗口自身可交互，避免遮挡侧栏 */
+  pointer-events: none; /* 只有窗口自身可交互，侧栏不被遮挡 */
 }
 
 .windows-layer > .win9x-window {
   position: absolute;
   pointer-events: auto;
-  /* 首帧兜底位置；JS center() 会立即覆盖为像素 left/top */
   left: 50%;
   top: 45%;
   transform: translate(-50%, -50%);
   max-height: calc(100vh - var(--taskbar-h) - 24px);
 }
 
-/* 最大化铺满窗口层 */
 .windows-layer > .win9x-window.is-maximized {
   left: 0 !important;
   top: 0 !important;
@@ -196,51 +188,47 @@
   background: rgba(139, 61, 255, 0.4);
 }
 
-.sidebar__icon:focus-visible {
-  outline: 1px dotted var(--accent-cyan);
-  outline-offset: -3px;
-}
-
 .sidebar__glyph {
   width: 32px;
   height: 32px;
-  /* 源图 16x16，2x 整数放大；image-rendering 见 pixel-icons.css */
-  image-rendering: pixelated;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
-  transition: filter var(--t-fast) ease, transform var(--t-fast) ease;
-}
-
-.sidebar__icon:hover .sidebar__glyph {
-  filter: drop-shadow(0 0 6px var(--accent-cyan));
-  transform: translateY(-2px);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
 }
 
 .sidebar__label {
-  font-family: var(--font-ui);
-  font-size: 10px;
-  line-height: 1.2;
-  color: var(--text-light);
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.75);
+  font-family: var(--font-cjk-label);
+  font-size: 11px;
+  line-height: 1.25;
   word-break: break-word;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
-/* 屏幕高度不足时，12 个图标单列放不下。
-   改成 6 行 x 2 列的网格，避免 flex-wrap 只把最后一项甩到第二列。 */
-@media (max-height: 800px) {
-  .sidebar {
-    display: grid;
-    grid-template-columns: repeat(2, 78px);
-    grid-template-rows: repeat(6, auto);
-    grid-auto-flow: column;
-    align-content: start;
-    gap: var(--space-1);
-    width: 164px;
-  }
+.sidebar__label--en {
+  font-family: var(--font-pixel-ui);
+  font-size: 13px;
+  letter-spacing: 0.02em;
 }
 
-/* ---------------------------------------------------------------------
-   底部任务栏
-   --------------------------------------------------------------------- */
+/* 商业入口：唯一一个带常驻高亮的快捷方式。
+   陌生访客第一眼要能看到「这里能付钱/合作」，但不要抢主窗口的视觉重心，
+   所以用左边框 + 微光，而不是整块底色。 */
+.sidebar__icon--biz {
+  position: relative;
+  border-left: 2px solid rgba(255, 210, 63, 0.55);
+  background: linear-gradient(90deg, rgba(255, 210, 63, 0.12), transparent 70%);
+}
+
+.sidebar__icon--biz:hover {
+  background: rgba(255, 210, 63, 0.18);
+  border-color: var(--barkley-header);
+}
+
+.sidebar__icon--biz .sidebar__label {
+  color: var(--barkley-header);
+}
+
+/* =====================================================================
+   任务栏
+   ===================================================================== */
 .taskbar {
   position: absolute;
   left: 0;
@@ -251,55 +239,55 @@
   align-items: center;
   gap: var(--space-1);
   height: var(--taskbar-h);
-  padding: 2px;
+  padding: 3px var(--space-1);
   background: var(--win-gray);
   border-top: 1px solid var(--win-light);
-  box-shadow: inset 0 1px 0 var(--win-light);
+  box-shadow: 0 -1px 0 var(--text-dark), inset 0 1px 0 var(--win-gray-light);
   color: var(--text-dark);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 11px;
 }
 
-/* 开始按钮 */
 .taskbar__start {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: calc(var(--taskbar-h) - 6px);
-  padding: 0 10px;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px 0 5px;
   background: var(--win-gray);
-  color: var(--text-dark);
-  font-weight: 700;
   border: var(--border-outline);
   box-shadow: var(--bevel-raised);
-  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-dark);
+  flex-shrink: 0;
 }
 
 .taskbar__start:hover {
   background: var(--win-gray-light);
 }
 
-.taskbar__start[aria-expanded="true"],
-.taskbar__start:active {
+.taskbar__start[aria-expanded="true"] {
   box-shadow: var(--bevel-pressed);
+  padding-top: 1px;
 }
 
 .taskbar__start-logo {
-  font-size: 14px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple) 60%, var(--accent-cyan));
+  color: #fff;
+  font-size: 11px;
   line-height: 1;
-  color: var(--accent-purple);
 }
 
-.taskbar__start-text {
-  letter-spacing: 0.02em;
-}
-
-/* 中部窗口标签容器（JS 注入 .taskbar-item） */
 .taskbar__items {
   display: flex;
-  flex: 1;
-  gap: 3px;
   align-items: center;
+  gap: 3px;
+  flex: 1;
   min-width: 0;
   overflow: hidden;
 }
@@ -307,44 +295,27 @@
 .taskbar-item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  max-width: 168px;
-  height: calc(var(--taskbar-h) - 6px);
-  padding: 0 10px;
+  gap: 4px;
+  max-width: 160px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
   background: var(--win-gray);
-  color: var(--text-dark);
-  font-family: var(--font-ui);
-  font-size: 11px;
   border: var(--border-outline);
   box-shadow: var(--bevel-raised);
-  cursor: pointer;
+  color: var(--text-dark);
+  font-size: 11px;
   white-space: nowrap;
-}
-
-.taskbar-item:hover {
-  background: var(--win-gray-light);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
 }
 
 .taskbar-item.is-active {
   box-shadow: var(--bevel-pressed);
   background:
-    repeating-conic-gradient(var(--win-gray-light) 0% 25%, var(--win-light) 0% 50%)
-    0 0 / 2px 2px;
-}
-
-.taskbar-item[hidden] {
-  display: none;
-}
-
-.taskbar-item__icon {
-  flex-shrink: 0;
-  font-size: 13px;
-}
-
-img.taskbar-item__icon {
-  width: 16px;
-  height: 16px;
-  image-rendering: pixelated;
+    repeating-conic-gradient(var(--win-gray-light) 0% 25%, var(--win-light) 0% 50%) 0 0 / 2px 2px;
+  font-weight: 700;
 }
 
 .taskbar-item__label {
@@ -352,144 +323,134 @@ img.taskbar-item__icon {
   text-overflow: ellipsis;
 }
 
-/* 托盘 */
 .taskbar__tray {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: calc(var(--taskbar-h) - 6px);
-  padding: 0 8px;
-  border: 1px solid var(--win-dark);
-  border-top-color: var(--win-light);
-  border-left-color: var(--win-light);
+  height: 24px;
+  padding: 0 6px;
+  border: var(--border-outline);
   box-shadow: var(--bevel-inset);
+  background: var(--win-gray);
+  flex-shrink: 0;
 }
 
 .taskbar__tray-icon {
-  font-size: 12px;
-  opacity: 0.8;
+  font-size: 11px;
+  opacity: 0.75;
+  animation: icon-breathe 2.8s ease-in-out infinite;
 }
 
 .taskbar__clock {
-  font-family: var(--font-ui);
-  font-size: 11px;
-  white-space: nowrap;
+  font-family: var(--font-pixel-ui);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  min-width: 62px;
+  text-align: center;
 }
 
-/* 语言切换键（7号稿面 §1）：托盘一处控制全站，24×24 命中区，不碰 D9。 */
+/* 语言切换键 */
 .lang-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  min-height: 24px;
-  height: 24px;
-  padding: var(--space-1) var(--space-2);
+  min-width: 26px;
+  height: 18px;
+  padding: 0 4px;
+  background: var(--win-gray-light);
   border: var(--border-outline);
-  background: var(--win-gray);
-  color: var(--text-dark);
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 700;
+  box-shadow: var(--bevel-raised);
   font-family: var(--font-pixel-ui);
-  white-space: nowrap;
-  cursor: pointer;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--text-dark);
 }
 
-/* 中文态用 CJK label 字族，避免 VT323/Consolas 无中文字形落方框 */
-.lang-toggle.is-zh .lang-toggle__label {
-  font-family: var(--font-cjk-label);
-}
-
-/* 当前语言态（EN/ZH 两态对称）：7号 §2 纠错稿面——深底亮字 + 凹压，
-   不用 accent-purple 字（#8b3dff 压 win-gray 仅 2.74:1 不达标）。15.99:1。 */
-.lang-toggle.is-current {
-  background: var(--bg-purple);
-  color: var(--text-light);
-  box-shadow: var(--bevel-pressed);
-}
-
-/* hover：保持当前语言底色不变，仅加凹压，不改字色 */
 .lang-toggle:hover {
-  box-shadow: var(--bevel-pressed);
-}
-
-.lang-toggle:focus-visible {
-  outline: 2px solid var(--accent-cyan);
-  outline-offset: 2px;
+  background: var(--win-light);
 }
 
 .lang-toggle:active {
   box-shadow: var(--bevel-pressed);
 }
 
-@media (hover: none) {
-  .lang-toggle:hover {
-    box-shadow: none;
-  }
-  .lang-toggle.is-current:hover {
-    box-shadow: var(--bevel-pressed);
-  }
-}
-
-/* ---------------------------------------------------------------------
+/* =====================================================================
    开始菜单
-   --------------------------------------------------------------------- */
+   ===================================================================== */
 .start-menu {
   position: absolute;
-  bottom: var(--taskbar-h);
-  left: 2px;
-  display: flex;
-  width: 232px;
-  max-height: calc(100vh - var(--taskbar-h) - 8px);
-  background: var(--win-gray);
-  color: var(--text-dark);
-  border: 2px solid;
-  border-color: var(--win-light) var(--text-dark) var(--text-dark) var(--win-light);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
-  font-family: var(--font-ui);
+  left: var(--space-1);
+  bottom: calc(var(--taskbar-h) + 1px);
   z-index: var(--z-startmenu);
+  display: flex;
+  background: var(--win-gray);
+  border: var(--border-outline);
+  box-shadow: var(--bevel-window), 6px -6px 0 rgba(0, 0, 0, 0.45);
+  animation: start-open 140ms var(--ease-out-back) both;
 }
 
-.start-menu.open {
-  animation: startmenu-rise var(--t-fast) ease-out both;
-}
-
-@keyframes startmenu-rise {
+@keyframes start-open {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* 左侧竖条 */
 .start-menu__banner {
+  width: 26px;
+  background: linear-gradient(180deg, var(--accent-pink) 0%, var(--accent-purple) 45%, var(--text-dark) 100%);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 30px;
   padding-bottom: var(--space-3);
-  background: linear-gradient(180deg, var(--accent-purple), var(--bg-purple));
-  color: var(--text-light);
 }
 
 .start-menu__banner-text {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--win-light);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
 }
 
-.start-menu__banner-text span {
-  color: var(--accent-cyan);
-}
-
-/* 列表 */
-.start-menu__list {
-  flex: 1;
+.start-menu__body {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  min-width: 208px;
   padding: 3px;
+}
+
+.start-menu__search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 2px 4px;
+  padding: 2px 4px;
+  background: var(--win-light);
+  border: var(--border-outline);
+  box-shadow: var(--bevel-inset);
+}
+
+.start-menu__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--text-dark);
+  outline: none;
+}
+
+.start-menu__search input::placeholder {
+  color: #8a8a96;
+}
+
+.start-menu__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 60vh;
   overflow-y: auto;
 }
 
@@ -498,25 +459,12 @@ img.taskbar-item__icon {
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  padding: 5px 10px 5px 6px;
+  padding: 4px 10px 4px 6px;
   color: var(--text-dark);
+  font-family: var(--font-ui);
   font-size: 12px;
   text-align: left;
-  white-space: nowrap;
   cursor: pointer;
-}
-
-.start-menu__item > span:first-child {
-  flex-shrink: 0;
-  width: 18px;
-  text-align: center;
-  font-size: 15px;
-}
-
-.start-menu__item > img:first-child {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
 }
 
 .start-menu__item:hover,
@@ -526,97 +474,297 @@ img.taskbar-item__icon {
   outline: none;
 }
 
+.start-menu__item--danger:hover {
+  background: #b3231c;
+}
+
+.start-menu__item[hidden] {
+  display: none !important;
+}
+
+.start-menu__item .pixel-icon {
+  width: 16px;
+  height: 16px;
+}
+
 .start-menu__separator {
-  height: 0;
-  margin: 3px 2px;
+  height: 2px;
+  margin: 4px 2px;
   border-top: 1px solid var(--win-dark);
   border-bottom: 1px solid var(--win-light);
 }
 
-.start-menu__item--danger {
-  color: #8a0000;
+.start-menu__hint {
+  margin: 2px 6px 4px;
+  color: var(--win-dark);
+  font-family: var(--font-pixel-ui);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* =====================================================================
+   开机自检 / 关机屏
+   ===================================================================== */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: #05000a;
+  color: var(--text-light);
+  font-family: var(--font-pixel-ui);
+  transition: opacity 320ms ease, visibility 320ms;
+}
+
+.boot.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot__logo {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 12px rgba(139, 61, 255, 0.8));
+  animation: boot-float 2.4s steps(3, end) infinite, icon-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes boot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.boot__title {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+  text-shadow: var(--neon-glow-cyan);
+  text-align: center;
+  line-height: 1.9;
+}
+
+.boot__log {
+  min-height: 96px;
+  width: min(420px, 100%);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.boot__bar {
+  display: flex;
+  gap: 3px;
+  width: min(320px, 100%);
+  height: 14px;
+  padding: 2px;
+  border: 1px solid var(--accent-purple);
+  background: rgba(139, 61, 255, 0.12);
+}
+
+.boot__cell {
+  flex: 1;
+  background: rgba(139, 61, 255, 0.25);
+}
+
+.boot__cell.is-on {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+}
+
+.boot__skip {
+  margin-top: var(--space-2);
+  color: var(--win-dark);
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+
+.shutdown {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: #000;
+  color: #ffb44d;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  line-height: 2.2;
+  text-align: center;
+  text-shadow: 0 0 12px rgba(255, 180, 77, 0.7);
+}
+
+.shutdown__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: 460px;
+}
+
+.shutdown__btn {
+  min-height: 28px;
+  padding: 4px 16px;
+  background: var(--win-gray);
+  color: var(--text-dark);
+  border: var(--border-outline);
+  box-shadow: var(--bevel-raised);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  text-shadow: none;
+}
+
+/* =====================================================================
+   桌宠助手（HR bot）
+   ===================================================================== */
+.barkley {
+  position: absolute;
+  right: var(--space-4);
+  bottom: calc(var(--taskbar-h) + var(--space-3));
+  z-index: var(--z-barkley);
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  padding: 3px;
+  background: var(--win-gray);
+  border: var(--border-outline);
+  box-shadow: var(--bevel-window), var(--window-shadow);
+  color: var(--text-dark);
+  font-family: var(--font-ui);
+  animation: win-appear var(--t-base) var(--ease-out-back) both;
+}
+
+.barkley[hidden] {
+  display: none !important;
+}
+
+.barkley__header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 3px;
+  background: var(--barkley-header);
+  color: var(--text-dark);
+  font-size: 11px;
+}
+
+.barkley__avatar {
+  width: 16px;
+  height: 16px;
+}
+
+.barkley__name {
   font-weight: 700;
 }
 
-.start-menu__item--danger:hover {
-  background: #8a0000;
-  color: var(--win-light);
+.barkley__meta {
+  flex: 1;
+  text-align: right;
+  font-family: var(--font-pixel-ui);
+  font-size: 12px;
+  color: #7a5a00;
 }
 
-/* ---------------------------------------------------------------------
-   彩蛋：双击桌面飘出的票（app.js 创建 .piaoshu-ticket）
-   --------------------------------------------------------------------- */
-.piaoshu-ticket {
-  position: fixed;
-  z-index: var(--z-barkley);
-  font-size: 28px;
-  pointer-events: none;
-  animation: ticket-float 2.4s ease-out forwards;
+.barkley__close {
+  width: 15px;
+  height: 13px;
+  font-size: 10px;
 }
 
-@keyframes ticket-float {
-  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(-10deg); }
-  60% { opacity: 1; transform: translate(-50%, -140%) scale(1.15) rotate(12deg); }
-  100% { opacity: 0; transform: translate(-50%, -260%) scale(0.9) rotate(-6deg); }
+.barkley__body {
+  padding: var(--space-2);
+  background: #fffdf2;
+  border-top: 1px solid var(--win-dark);
 }
 
-/* ---------------------------------------------------------------------
-   响应式：<=768px（JS isMobile() 与 body.is-mobile 同口径）
-   --------------------------------------------------------------------- */
-@media (max-width: 768px) {
-  .sidebar {
-    display: none;
-  }
-
-  .windows-layer {
-    inset: 0 0 var(--taskbar-h) 0;
-  }
-
-  /* 移动端窗口全屏样式统一由 responsive.css 的
-     .windows-layer > .win9x-window 规则提供，此处不再重复声明，
-     避免高特异度 + !important 覆盖导致 6px 内缩（D1）。 */
-
-  /* 移动端仅显示当前聚焦窗口，避免叠放遮挡 */
-  .windows-layer > .win9x-window:not(.is-focused):not(.is-closed) {
-    display: none;
-  }
-
-  /* 任务栏项保留图标；文字标签由 responsive.css 在 <=768px 隐藏 */
+.barkley__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
-@media (max-width: 480px) {
-  .taskbar__clock {
-    display: none;
-  }
+.barkley__bubble {
+  padding: var(--space-2);
+  background: var(--win-light);
+  border: 1px solid var(--win-dark);
+  box-shadow: var(--bevel-inset);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-dark);
+  word-break: break-word;
 }
 
-/* 中文态 CJK 字族（7号稿面 §2 / 低优先项③）：
-   中文 UI 文案、双语 DEMO 描述段、data 展示文本、About/Onboarding 中文正文
-   用 --font-cjk-ui；拉丁文本继续用既有像素/等宽字族。token 值与顺序不动，
-   --font-cjk-label 仍只用于切换键「中」与徽章短标签。 */
-html[data-lang="zh"] .main-window__identity,
-html[data-lang="zh"] .main-window__tagline,
-html[data-lang="zh"] .main-window__intro p,
-html[data-lang="zh"] .word__subtitle,
-html[data-lang="zh"] .barkley__bubble,
-html[data-lang="zh"] .start-menu__item,
-html[data-lang="zh"] .sidebar__label,
-html[data-lang="zh"] .taskbar-item__label,
-html[data-lang="zh"] .win9x-window__title,
-html[data-lang="zh"] .menubar__item,
-html[data-lang="zh"] .status-panel__title,
-html[data-lang="zh"] .status-kv__k,
-html[data-lang="zh"] .status-feed__text,
-html[data-lang="zh"] .status-phase__name,
-html[data-lang="zh"] .status-phase__note,
-html[data-lang="zh"] .status-hbar__label,
-html[data-lang="zh"] .win9x-status-bar__item,
-html[data-lang="zh"] .word__step,
-html[data-lang="zh"] .word__fineprint,
-html[data-lang="zh"] .notepad__text,
-html[data-lang="zh"] .word__page,
-html[data-lang="zh"] .demo-chip__desc,
-html[data-lang="zh"] .contact-list__row dt,
-html[data-lang="zh"] .contact-list__note {
-  font-family: var(--font-cjk-ui);
+.barkley__bubble--bot {
+  background: #fffdf2;
+  border-left: 3px solid #c0c0c0;
+}
+
+.barkley__bubble--user {
+  background: #e8f4ff;
+  border-left: 3px solid #0078d7;
+  margin-left: var(--space-2);
+}
+
+.barkley__bubble--thinking {
+  opacity: .7;
+  font-style: italic;
+}
+
+.barkley__bubble--error {
+  background: #ffe8e8;
+  border-left: 3px solid #c00000;
+}
+
+.barkley__input-wrap {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.barkley__input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 2px 6px;
+  background: #fff;
+  border: var(--border-outline);
+  box-shadow: var(--bevel-inset);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--text-dark);
+}
+
+.barkley__input:focus {
+  outline: 1px dotted #000;
+  outline-offset: -3px;
+}
+
+.barkley__send {
+  min-height: 24px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.barkley__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.barkley__actions .win9x-button {
+  min-height: 22px;
+  padding: 2px 8px;
+  font-size: 11px;
 }

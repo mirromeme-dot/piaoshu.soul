@@ -1,0 +1,26 @@
+# =============================================================================
+# Cloudflare Pages 部署配置 · driftwalker.xyz
+#
+# 为什么是 Cloudflare Pages 而不是 GitHub Pages：
+#   1. 纯静态站，零构建，直接发布仓库根目录即可；
+#   2. 绑 GitHub 仓库后，main 分支一推就自动部署，延迟约 30 秒 ~ 2 分钟；
+#   3. 自带预览分支（非 main 的 PR 会生成独立预览域名），改样式不怕炸线上；
+#   4. 免费额度对个人站完全够用，且国内访问比 GitHub Pages 稳定。
+#
+# 首次接入（只做一次，在 Cloudflare 控制台）：
+#   Workers & Pages → Create → Pages → Connect to Git → 选择本仓库
+#   构建命令：留空（无构建步骤）
+#   输出目录：/（仓库根目录）
+#   环境变量：无
+# 然后在 Custom domains 里添加 driftwalker.xyz，把 DNS 切到 Cloudflare。
+#
+# 部署后会生成 <project>.pages.dev 预览域名，之后每次 git push 自动更新。
+# =============================================================================
+
+name = "piaoshu-soul"
+compatibility_date = "2026-12-15"
+pages_build_output_dir = "."
+
+# 静态资源路由：全部交给 Pages 直接返回仓库文件。
+# 不需要 Functions、不需要 _redirects，因为没有后端。
+# 404 由仓库里的 404.html 自动接管（Pages 默认行为）。

@@ -1,329 +1,568 @@
-/* piaoshu.soul — app.js
- * 初始化：窗口管理器、开始菜单、图标/CA/Barkley 交互、桌面彩蛋。
- */
+/* =====================================================================
+   app.js — 启动顺序与全局交互
+   1. 语言 → 2. 窗口管理器 → 3. 任务栏 → 4. 内容 → 5. 开机自检
+   ===================================================================== */
 (function (global) {
   'use strict';
 
-  var Piaoshu = (global.Piaoshu = global.Piaoshu || {});
+  var U = global.U;
 
-  /** i18n 桥接：字典未就绪时用英文兜底。 */
-  function txt(key, fallback, vars) {
-    var i18n = Piaoshu.i18n;
-    return (i18n && i18n.t) ? i18n.t(key, vars, fallback) : fallback;
+  /* ------------------------------------------------------------------
+     侧栏 / 开始菜单 / 主窗口按钮：统一由 data-open 驱动
+     ------------------------------------------------------------------ */
+  function bindOpeners() {
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest('[data-open]');
+      if (!trigger) return;
+      var id = trigger.getAttribute('data-open');
+      if (!id) return;
+      e.preventDefault();
+
+      var node = WM.open(id);
+      // 主窗口已打开时再点图标 = 置顶 + 回正
+      if (node && id === 'main') WM.focus('main');
+
+      if (U.isMobile()) TASKBAR.closeMenu(false);
+    });
   }
 
-  var App = {
-    wm: null,
+  /* ------------------------------------------------------------------
+     键盘：/ 搜索、Esc 关闭、Alt+Tab 切换
+     ------------------------------------------------------------------ */
+  function bindKeyboard() {
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target.tagName || '').toLowerCase();
+      var typing = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
 
-    init: function () {
-      var WM = Piaoshu.WindowManager;
-      var desktop = document.getElementById('desktop');
-
-      if (WM) {
-        this.wm = new WM({
-          desktop: desktop || document.body,
-          taskbarHost: document.getElementById('taskbar-items')
-        });
-        this.wm.register();
-        this.wm.bindResize();
-        Piaoshu.wm = this.wm;
-      }
-
-      if (Piaoshu.StartMenu) {
-        Piaoshu.StartMenu.init(this.wm);
-      }
-
-      this.applyMobileStartView();
-
-      // Payroll.xls 由数据驱动渲染（data/payroll.json）
-      if (Piaoshu.Payroll && Piaoshu.Payroll.init) {
-        Piaoshu.Payroll.init();
-      }
-
-      // Status.exe 由数据驱动渲染（data/status.json）
-      if (Piaoshu.Status && Piaoshu.Status.init) {
-        Piaoshu.Status.init();
-      }
-
-      this.bindDataWindowTriggers();
-      this.bindHashRoute();
-      this.bindCaCopy();
-      this.bindKeyboard();
-      this.bindBarkley();
-      this.bindEasterEgg(desktop || document.body);
-    },
-
-    /** 语言切换后同步窗口标题/任务栏按钮文案（标题栏 DOM 由 i18n.applyNodes 已就地更新）。 */
-    onLanguageChange: function () {
-      if (this.wm && this.wm.refreshTitles) this.wm.refreshTitles();
-    },
-
-    /** 通过 data-window 打开窗口（侧边栏图标、Barkley 按钮等） */
-    openWindow: function (id) {
-      if (!id) return;
-      if (Piaoshu.StartMenu && Piaoshu.StartMenu.openWindow) {
-        Piaoshu.StartMenu.openWindow(id);
+      // / 打开开始菜单搜索
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        TASKBAR.openMenu();
         return;
       }
-      var el = document.getElementById(id);
-      if (el) el.hidden = false;
-    },
 
-    bindDataWindowTriggers: function () {
-      var self = this;
-      document.addEventListener('click', function (e) {
-        var trigger = e.target.closest('[data-window][data-open]');
-        if (!trigger) return;
-        // 开始菜单项由 taskbar.js 处理，任务栏按钮由 WindowManager 处理，避免重复触发
-        if (trigger.closest('#start-menu, #taskbar')) return;
-        e.preventDefault();
-        self.openWindow(trigger.getAttribute('data-window'));
-      });
-    },
-
-    /**
-     * 窄屏首次进入：窗口是全屏的，若一上来就开着 Piaoshu.exe，
-     * 用户既看不到桌面图标网格，也看不到 Barkley。
-     * 所以先收起所有窗口，回到"桌面"视图，点图标再进全屏。
-     * 只跑一次，不监听 resize——用户手动开的窗口不该被抢走。
-     */
-    applyMobileStartView: function () {
-      var wm = this.wm;
-      if (!wm || !wm.isMobile()) return;
-      if (global.location.hash) return; // 深链接要保留目标窗口
-
-      wm.windows.forEach(function (record) {
-        if (record.open) wm.close(record.id);
-      });
-    },
-
-    /**
-     * 键盘可访问性，只有一个入口，避免多个监听器对同一按键重复响应：
-     *   Esc  —— 优先关开始菜单；菜单没开就关当前聚焦的窗口
-     *   Tab  —— 原生 Tab 顺序（侧栏按钮 -> 窗口控件 -> 任务栏），
-     *           windows.js 的 focusin 委托会在焦点进入窗口时同步激活态
-     */
-    bindKeyboard: function () {
-      var self = this;
-
-      document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
-
-        // 1. 开始菜单开着：只关菜单，别顺手把窗口也关了
-        if (Piaoshu.StartMenu && Piaoshu.StartMenu.isOpen()) {
-          Piaoshu.StartMenu.close();
+      // Esc 关掉最上面那个窗口
+      if (e.key === 'Escape') {
+        var menu = document.getElementById('start-menu');
+        if (menu && !menu.hidden) {
+          TASKBAR.closeMenu(true);
           return;
         }
-
-        // 2. 有聚焦窗口：关它
-        var wm = self.wm;
-        if (wm && wm.activeId) {
-          var record = wm.windows.get(wm.activeId);
-          if (record && record.open && !record.minimized) {
-            wm.close(wm.activeId);
-          }
+        var top = WM.topmost();
+        if (top && top.getAttribute('data-window') !== 'main') {
+          WM.close(top.getAttribute('data-window'));
         }
-      });
-    },
-
-    /**
-     * 深链接：index.html#window-payroll 或 #payroll 直接打开对应窗口。
-     * 只认真正存在的 .win9x-window，避免 #buy 之类的锚点被误判。
-     */
-    bindHashRoute: function () {
-      var self = this;
-
-      function resetScroll() {
-        // hash 命中真实元素时，浏览器会尝试把它滚进视口，
-        // 而 .desktop 是 overflow:hidden 的固定画布，会被整体顶偏。
-        // 窗口本身是绝对定位的，不需要任何原生滚动，直接归零。
-        var desktop = document.getElementById('desktop');
-        if (desktop) {
-          desktop.scrollTop = 0;
-          desktop.scrollLeft = 0;
-        }
-        if (global.scrollTo) global.scrollTo(0, 0);
+        return;
       }
 
-      function apply() {
-        var hash = (global.location.hash || '').replace(/^#\/?/, '');
-        if (!hash) return;
-
-        var el = document.getElementById(hash);
-        if (!el) el = document.getElementById('window-' + hash);
-        if (!el || !el.classList.contains('win9x-window')) return;
-
-        self.openWindow(el.id);
-        resetScroll();
-        global.requestAnimationFrame(resetScroll);
-      }
-
-      global.addEventListener('hashchange', apply);
-      apply();
-    },
-
-    /** CA 复制框：data-copy 指向任意 CA 元素（主地址框、Status.exe MINT 等） */
-    bindCaCopy: function () {
-      var utils = Piaoshu.utils;
-      document.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-copy]');
-        if (!btn) return;
+      // Alt+Tab 在已打开的窗口之间循环（不劫持浏览器自身的 Ctrl+Tab）
+      if (e.altKey && e.key === 'Tab') {
         e.preventDefault();
+        WM.cycle(e.shiftKey ? -1 : 1);
+      }
+    });
+  }
 
-        var selector = btn.getAttribute('data-copy');
-        var input = selector ? document.querySelector(selector) : null;
-        var value = input ? input.value || input.textContent || '' : '';
-        value = value.trim();
-        if (!value) return;
+  /* ------------------------------------------------------------------
+     开机自检
+     ------------------------------------------------------------------ */
+  function runBoot() {
+    var boot = document.getElementById('boot');
+    if (!boot) return;
 
-        // CA 仍是占位符时只给提示，避免把演示值当成可转账地址。
-        // 按值匹配（不限定 #ca-input），覆盖 Status.exe MINT 等所有占位 CA。
-        // 换成真实 CA 后正则不匹配，复制照常可用。
-        if (input && /^P1A0shuX+$/.test(value)) {
-          var notice = document.getElementById('ca-demo-notice');
-          if (notice) {
-            notice.hidden = false;
-            if (notice._timer) global.clearTimeout(notice._timer);
-            notice._timer = global.setTimeout(function () {
-              notice.hidden = true;
-              notice._timer = null;
-            }, 2400);
-          }
-          // 就地反馈：MINT 在 Status.exe 面板里，主窗口的 notice 可能看不到。
-          if (btn._demoTimer) global.clearTimeout(btn._demoTimer);
-          var original = btn.getAttribute('data-demo-original');
-          if (original === null) {
-            original = btn.textContent;
-            btn.setAttribute('data-demo-original', original);
-          }
-          btn.textContent = txt('ca.demoBtn', 'DEMO placeholder');
-          btn._demoTimer = global.setTimeout(function () {
-            btn.textContent = original;
-            btn.removeAttribute('data-demo-original');
-            btn._demoTimer = null;
-          }, 2400);
-          return;
+    var reduce = global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var seen = false;
+    try { seen = sessionStorage.getItem('piaoshu-booted') === '1'; } catch (e) {}
+
+    if (reduce || seen) {
+      boot.classList.add('is-done');
+      document.body.classList.add('is-ready');
+      return;
+    }
+
+    var log = document.getElementById('boot-log');
+    var bar = document.getElementById('boot-bar');
+    var cells = bar ? bar.querySelectorAll('.boot__cell') : [];
+    var lines = [
+      'PIAOSHU BIOS v4.0.5  ·  MEMORY TEST 640K OK',
+      'Loading DESKTOP.SYS ......... done',
+      'Mounting C:\\PIAOSHU\\ ........ done',
+      'Starting Me.exe ..............'
+    ];
+
+    var i = 0;
+    var timer = setInterval(function () {
+      if (i < lines.length) {
+        if (log) log.textContent += lines[i] + '\n';
+        i++;
+        var on = Math.round((i / lines.length) * cells.length);
+        for (var c = 0; c < cells.length; c++) {
+          cells[c].classList.toggle('is-on', c < on);
         }
+      } else {
+        finish();
+      }
+    }, 320);
 
-        if (utils && utils.copyToClipboard) {
-          utils.copyToClipboard(value, btn);
-        } else {
-          btn.textContent = txt('ca.copied', 'Copied!');
-        }
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      clearInterval(timer);
+      for (var c = 0; c < cells.length; c++) cells[c].classList.add('is-on');
+      setTimeout(function () {
+        boot.classList.add('is-done');
+        document.body.classList.add('is-ready');
+        try { sessionStorage.setItem('piaoshu-booted', '1'); } catch (e) {}
+        // 开机结束不再无条件抢焦点：深链或用户在开机动画期间打开的窗口
+        // 会先一步成为活动窗口，这里再 focus('main') 会把它盖住。
+        var main = document.getElementById('window-main');
+        var others = WM.openIds().filter(function (id) { return id !== 'main'; });
+        if (main && !main.hidden && !others.length) WM.focus('main');
+      }, 380);
+    }
+
+    boot.addEventListener('click', finish);
+    document.addEventListener('keydown', function onKey(e) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        finish();
+        document.removeEventListener('keydown', onKey);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     关机屏
+     ------------------------------------------------------------------ */
+  function bindShutdown() {
+    var btn = document.querySelector('[data-shutdown]');
+    if (!btn) return;
+
+    btn.addEventListener('click', function () {
+      var screen = document.createElement('div');
+      screen.className = 'shutdown';
+      screen.setAttribute('role', 'dialog');
+      screen.setAttribute('aria-modal', 'true');
+
+      var text = I18N.t('shutdown.text').split('\n');
+      var inner = document.createElement('div');
+      inner.className = 'shutdown__inner';
+
+      text.forEach(function (line) {
+        var p = document.createElement('p');
+        p.textContent = line;
+        inner.appendChild(p);
       });
 
-      // 点击 CA 输入框自动全选，方便手动复制
-      var caInput = document.getElementById('ca-input');
-      if (caInput) {
-        caInput.addEventListener('focus', function () {
-          caInput.select();
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'shutdown__btn';
+      again.textContent = I18N.t('shutdown.restart');
+      again.addEventListener('click', function () {
+        location.reload();
+      });
+
+      inner.appendChild(again);
+      screen.appendChild(inner);
+      document.body.appendChild(screen);
+      again.focus();
+      TASKBAR.closeMenu(false);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     桌宠助手（Barkley.bot）
+     支持接入免费网络 LLM + Jina Reader 网页采集。
+     ------------------------------------------------------------------ */
+  function initBot() {
+    var bot = document.getElementById('barkley');
+    if (!bot) return;
+
+    var logEl = document.getElementById('barkley-log');
+    var inputEl = document.getElementById('barkley-input');
+    var sendBtn = document.getElementById('barkley-send');
+    var metaEl = document.getElementById('barkley-meta');
+
+    var CONFIG_KEY = 'piaoshu-bot-config';
+    var TIPS = ['bot.tip1', 'bot.tip2', 'bot.tip3', 'bot.tip4'];
+    var tipIndex = 0;
+    var isThinking = false;
+
+    // 免费网络模型配置。均为 OpenAI 兼容接口，key 由用户在本地配置。
+    var PROVIDERS = {
+      openrouter: {
+        labelKey: 'bot.modelOpenRouter',
+        baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
+        defaultModel: 'deepseek/deepseek-chat-v3.1:free',
+        models: [
+          'deepseek/deepseek-chat-v3.1:free',
+          'google/gemma-3-27b-it:free',
+          'meta-llama/llama-3.3-70b-instruct:free',
+          'nvidia/llama-3.1-nemotron-nano-8b-v1:free'
+        ],
+        makeHeaders: function (key) {
+          return {
+            'Authorization': 'Bearer ' + key,
+            'HTTP-Referer': location.origin || 'https://driftwalker.xyz',
+            'X-OpenRouter-Title': 'PIAOSHU.SOUL'
+          };
+        }
+      },
+      groq: {
+        labelKey: 'bot.modelGroq',
+        baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+        defaultModel: 'llama3-8b-8192',
+        models: ['llama3-8b-8192', 'gemma2-9b-it', 'mixtral-8x7b-32768'],
+        makeHeaders: function (key) {
+          return { 'Authorization': 'Bearer ' + key };
+        }
+      }
+    };
+
+    function t(key, vars) { return I18N.t(key, vars); }
+
+    function loadConfig() {
+      try {
+        var raw = localStorage.getItem(CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { provider: 'openrouter', model: PROVIDERS.openrouter.defaultModel, key: '' };
+    }
+
+    function saveConfig(cfg) {
+      try { localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    function currentProvider(cfg) { return PROVIDERS[cfg.provider]; }
+
+    function updateMeta() {
+      if (!metaEl) return;
+      var cfg = loadConfig();
+      var p = currentProvider(cfg);
+      var label = p ? t(p.labelKey) : t('bot.modelNone');
+      var status = cfg.key ? '●' : '○';
+      metaEl.textContent = status + ' ' + label;
+    }
+
+    function renderMessage(text, sender) {
+      if (!logEl) return;
+      var p = document.createElement('p');
+      p.className = 'barkley__bubble barkley__bubble--' + sender;
+      if (sender === 'thinking') p.className += ' barkley__bubble--thinking';
+      if (sender === 'error') p.className = 'barkley__bubble barkley__bubble--error';
+      p.textContent = text;
+      logEl.appendChild(p);
+      logEl.scrollTop = logEl.scrollHeight;
+      return p;
+    }
+
+    function setThinking(show) {
+      isThinking = show;
+      var el = document.getElementById('barkley-thinking');
+      if (!show) {
+        if (el) el.remove();
+        return;
+      }
+      if (el) return;
+      var p = renderMessage(t('bot.thinking'), 'thinking');
+      p.id = 'barkley-thinking';
+    }
+
+    function extractUrls(text) {
+      var re = /https?:\/\/[^\s\)]+/gi;
+      var matches = [];
+      var m;
+      while ((m = re.exec(text)) !== null) matches.push(m[0]);
+      return matches;
+    }
+
+    function fetchPage(url) {
+      // Jina AI Reader：免费、支持 CORS、无需 key，返回 LLM-friendly markdown
+      var endpoint = 'https://r.jina.ai/' + url;
+      return fetch(endpoint, { method: 'GET', headers: { 'Accept': 'text/plain' } })
+        .then(function (res) { return res.text(); });
+    }
+
+    function systemPrompt() {
+      return [
+        '你是 Barkley，一个运行在 PIAOSHU.SOUL 复古桌面站点里的技术助手。',
+        '站点作者是飄叔，一位 Web4.0/Web5 主权协议构建者，核心项目包括：',
+        '- answeb4.xyz：去中心化域名解析',
+        '- 0xsoul.xyz：主权身份层',
+        '- Flyx402.xyz：HTTP 402 微支付网关',
+        '- Web5.blog：去中心化智能体雇佣市场',
+        '站点风格是 1998 年 Win9x 桌面，左侧快捷方式可打开 Me.exe、Works.folder、Library.folder 等窗口。',
+        '你的语气：简短、直接、略带技术宅冷幽默，不要用 emoji，回答尽量控制在 12 行以内。',
+        '如果用户粘贴了网址，你会先读取网页内容再回答。',
+        '如果不知道，就直说不知道，不要编造。'
+      ].join('\n');
+    }
+
+    function callLLM(messages, cfg) {
+      var p = currentProvider(cfg);
+      if (!p || !cfg.key) return Promise.reject(new Error(t('bot.errorKey')));
+      var body = {
+        model: cfg.model || p.defaultModel,
+        messages: messages,
+        temperature: 0.7,
+        max_tokens: 512
+      };
+      return fetch(p.baseUrl, {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, p.makeHeaders(cfg.key)),
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (data) {
+        var choice = data.choices && data.choices[0];
+        var msg = choice && choice.message;
+        return (msg && msg.content) || '';
+      });
+    }
+
+    function handleSend() {
+      if (isThinking) return;
+      var text = inputEl ? inputEl.value.trim() : '';
+      if (!text) {
+        renderMessage(t('bot.empty'), 'error');
+        return;
+      }
+      if (inputEl) inputEl.value = '';
+
+      renderMessage(text, 'user');
+
+      var cfg = loadConfig();
+      if (!cfg.key) {
+        renderMessage(t('bot.askFirst'), 'error');
+        return;
+      }
+
+      var urls = extractUrls(text);
+      var messages = [{ role: 'system', content: systemPrompt() }];
+
+      function ask(context) {
+        var userContent = text;
+        if (context) userContent = text + '\n\n[网页内容摘要]\n' + context.slice(0, 6000);
+        messages.push({ role: 'user', content: userContent });
+        setThinking(true);
+        callLLM(messages, cfg).then(function (reply) {
+          setThinking(false);
+          if (reply) renderMessage(reply, 'bot');
+          else renderMessage('…', 'bot');
+        }).catch(function (err) {
+          setThinking(false);
+          renderMessage(t('bot.errorGeneric', { msg: err.message }), 'error');
         });
       }
-    },
 
-    /** Barkley 聊天弹窗 */
-    bindBarkley: function () {
-      var barkley = document.getElementById('barkley');
-      if (!barkley) return;
+      if (urls.length > 0) {
+        renderMessage(t('bot.reading'), 'thinking');
+        fetchPage(urls[0]).then(function (content) {
+          var thinking = document.getElementById('barkley-thinking');
+          if (thinking) thinking.remove();
+          ask(content);
+        }).catch(function () {
+          var thinking = document.getElementById('barkley-thinking');
+          if (thinking) thinking.remove();
+          renderMessage(t('bot.errorNetwork'), 'error');
+        });
+      } else {
+        ask('');
+      }
+    }
 
-      // 气泡文案走字典：点击时用 t() 取当前语言，切换后立即生效。
-      var bubbleKeys = ['barkley.bubble1', 'barkley.bubble2', 'barkley.bubble3', 'barkley.bubble4'];
-      var bubbleFallbacks = [
-        'Barkley: "Piaoshu clocked in at 09:00. It is now 09:01. He is already employee of the month."',
-        'Barkley: "Benefits include: one (1) ticket, unlimited vibes, zero health insurance."',
-        'Barkley: "Woof. (Translation: NFA, DYOR, WAGMI, and please clock in on time.)"',
-        'Barkley: "HR has no comment on the chart. HR only has a ball. Fetch?"'
-      ];
-      var idx = 0;
+    function showSettings() {
+      var cfg = loadConfig();
+      var providerOptions = Object.keys(PROVIDERS).map(function (k) {
+        var selected = cfg.provider === k ? 'selected' : '';
+        return '<option value="' + k + '" ' + selected + '>' + t(PROVIDERS[k].labelKey) + '</option>';
+      }).join('');
+      var modelOptions = '';
+      var p = PROVIDERS[cfg.provider] || PROVIDERS.openrouter;
+      p.models.forEach(function (m) {
+        var selected = cfg.model === m ? 'selected' : '';
+        modelOptions += '<option value="' + m + '" ' + selected + '>' + m + '</option>';
+      });
 
-      function reply(prefix, text) {
-        var msg = document.createElement('p');
-        msg.className = 'barkley__bubble';
-        msg.textContent = prefix + text;
-        var actions = barkley.querySelector('.barkley__actions');
-        var body = barkley.querySelector('.barkley__body');
-        if (actions && actions.parentNode) {
-          actions.parentNode.insertBefore(msg, actions);
-        } else if (body) {
-          body.appendChild(msg);
-        }
-        if (body) body.scrollTop = body.scrollHeight;
+      var html = '<div id="barkley-settings-panel" class="barkley__bubble" style="margin-bottom:8px">' +
+        '<label style="display:block;margin-bottom:4px;font-weight:700">' + t('bot.settings') + '</label>' +
+        '<select id="barkley-provider" style="width:100%;margin-bottom:6px;font-family:inherit">' + providerOptions + '</select>' +
+        '<select id="barkley-model" style="width:100%;margin-bottom:6px;font-family:inherit">' + modelOptions + '</select>' +
+        '<input id="barkley-key" type="password" placeholder="sk-..." value="' + (cfg.key || '') + '" style="width:100%;margin-bottom:6px;font-family:inherit">' +
+        '<button id="barkley-save-settings" class="win9x-button win9x-button--primary" type="button">' + t('bot.save') + '</button>' +
+        '</div>';
+
+      var wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      if (logEl) {
+        logEl.appendChild(wrap.firstChild);
+        logEl.scrollTop = logEl.scrollHeight;
       }
 
-      // 关闭按钮
-      var closeBtn = barkley.querySelector('.barkley__close');
-      if (closeBtn) {
-        closeBtn.addEventListener('click', function (e) {
+      var providerSelect = document.getElementById('barkley-provider');
+      var modelSelect = document.getElementById('barkley-model');
+      if (providerSelect) {
+        providerSelect.addEventListener('change', function () {
+          var pk = providerSelect.value;
+          var pp = PROVIDERS[pk];
+          modelSelect.innerHTML = pp.models.map(function (m) {
+            return '<option value="' + m + '">' + m + '</option>';
+          }).join('');
+        });
+      }
+      var saveBtn = document.getElementById('barkley-save-settings');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          var keyEl = document.getElementById('barkley-key');
+          var newCfg = {
+            provider: providerSelect ? providerSelect.value : 'openrouter',
+            model: modelSelect ? modelSelect.value : PROVIDERS.openrouter.defaultModel,
+            key: keyEl ? keyEl.value.trim() : ''
+          };
+          saveConfig(newCfg);
+          var panel = document.getElementById('barkley-settings-panel');
+          if (panel) panel.remove();
+          renderMessage(t('bot.modelSaved'), 'bot');
+          updateMeta();
+        });
+      }
+    }
+
+    function rotateTip() {
+      tipIndex = (tipIndex + 1) % TIPS.length;
+      var thinking = document.getElementById('barkley-thinking');
+      if (thinking) thinking.remove();
+      renderMessage(t(TIPS[tipIndex]), 'bot');
+    }
+
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem('piaoshu-bot-dismissed') === '1'; } catch (e) {}
+    if (dismissed) {
+      bot.hidden = true;
+      return;
+    }
+
+    var delay = global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2200;
+    setTimeout(function () {
+      if (U.isMobile()) return;
+      bot.hidden = false;
+      updateMeta();
+    }, delay);
+
+    bot.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-bot]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-bot');
+      if (action === 'close') {
+        bot.hidden = true;
+        try { sessionStorage.setItem('piaoshu-bot-dismissed', '1'); } catch (e) {}
+      } else if (action === 'next') {
+        rotateTip();
+      } else if (action === 'settings') {
+        showSettings();
+      }
+    });
+
+    if (sendBtn) sendBtn.addEventListener('click', handleSend);
+    if (inputEl) {
+      inputEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
-          barkley.classList.add('is-hidden');
-          barkley.hidden = true;
-        });
+          handleSend();
+        }
+      });
+    }
+
+    document.addEventListener('langchange', function () {
+      var greeting = logEl ? logEl.querySelector('.barkley__bubble--bot') : null;
+      if (greeting && greeting.dataset.i18n === 'bot.greeting') {
+        greeting.textContent = t('bot.greeting');
       }
+      updateMeta();
+    });
+  }
 
-      // 选项按钮
-      barkley.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-barkley-action]');
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
+  /* ------------------------------------------------------------------
+     移动端标记 & 深链
+     ------------------------------------------------------------------ */
+  function syncMobileFlag() {
+    document.body.classList.toggle('is-mobile', U.isMobile());
+  }
 
-        var action = btn.getAttribute('data-barkley-action');
-        if (action === 'hire') {
-          var n = 4200 + Math.floor(Math.random() * 700);
-          reply('', txt('barkley.replyHire',
-            'You\'re hired! 🎉 Employee #' + n + ' — your badge is a ticket. See you at the clock-in machine.',
-            { n: n }));
-        } else if (action === 'decline') {
-          reply('', txt('barkley.replyDecline',
-            'Respect. piaoshu will be here whenever you change your mind. Probably. Hopefully.'));
-        } else {
-          var i = idx % bubbleKeys.length;
-          reply('', txt(bubbleKeys[i], bubbleFallbacks[i]));
-          idx += 1;
-        }
-      });
-    },
+  function deepLink() {
+    var hash = (location.hash || '').replace(/^#\/?/, '');
+    if (!hash) return;
 
-    /** 双击桌面空白处生成漂浮的 "piaoshu ticket" 彩蛋 */
-    bindEasterEgg: function (desktop) {
-      if (!desktop) return;
-      desktop.addEventListener('dblclick', function (e) {
-        // 双击窗口/按钮/输入框内部不触发
-        if (e.target.closest('.win9x-window, .barkley, .taskbar, .start-menu, button, a, input, textarea')) {
-          return;
-        }
-
-        var ticket = document.createElement('span');
-        ticket.className = 'piaoshu-ticket';
-        ticket.textContent = '🎟️';
-        ticket.setAttribute('aria-hidden', 'true');
-        ticket.style.left = e.clientX + 'px';
-        ticket.style.top = e.clientY + 'px';
-        document.body.appendChild(ticket);
-
-        var remove = function () {
-          ticket.removeEventListener('animationend', remove);
-          if (ticket.parentNode) ticket.parentNode.removeChild(ticket);
-        };
-        ticket.addEventListener('animationend', remove);
-        setTimeout(remove, 2500); // 兜底清理
-      });
+    // 单件作品深链：/#work/<id>
+    if (hash.indexOf('work/') === 0) {
+      var wid = hash.slice(5);
+      try { wid = decodeURIComponent(wid); } catch (e) {}
+      setTimeout(function () {
+        if (global.WORKS && WORKS.openById) WORKS.openById(wid);
+      }, 420);
+      return;
     }
-  };
 
-  function boot() {
-    try {
-      App.init();
-    } catch (err) {
-      if (global.console) console.error('[piaoshu.soul] init error:', err);
+    // 单部著述深链：/#book/<id>
+    if (hash.indexOf('book/') === 0) {
+      var bid = hash.slice(5);
+      try { bid = decodeURIComponent(bid); } catch (e) {}
+      setTimeout(function () {
+        if (global.BOOKS && BOOKS.openById) BOOKS.openById(bid);
+      }, 420);
+      return;
     }
+
+    // 报价窗口深链：/#pricing 或 /#pricing/<plan-id>（直接选中某个套餐）
+    if (hash === 'pricing' || hash.indexOf('pricing/') === 0) {
+      var pid = hash.indexOf('pricing/') === 0 ? hash.slice(8) : '';
+      try { pid = decodeURIComponent(pid); } catch (e) {}
+      setTimeout(function () {
+        if (global.BIZ && BIZ.openPlan) BIZ.openPlan(pid);
+        else WM.open('pricing');
+      }, 420);
+      return;
+    }
+
+    var node = document.getElementById('window-' + hash);
+    if (node) setTimeout(function () { WM.open(hash); }, 420);
+  }
+
+  /* ------------------------------------------------------------------
+     启动
+     ------------------------------------------------------------------ */
+  function start() {
+    I18N.init();
+
+    // 开局先把非主窗口全部标记为关闭，避免任何一帧露出来
+    U.$$('.windows-layer > .win9x-window').forEach(function (n) {
+      if (n.id !== 'window-main') n.hidden = true;
+    });
+    WM.init();
+    TASKBAR.init();
+    WORKS.init();
+    if (global.BOOKS) BOOKS.init();
+    if (global.BIZ) BIZ.init();
+    if (global.WELCOME) WELCOME.init();
+
+    bindOpeners();
+    bindKeyboard();
+    bindShutdown();
+    initBot();
+    syncMobileFlag();
+    deepLink();
+    window.addEventListener('resize', U.debounce(syncMobileFlag, 150));
+
+    runBoot();
+
+    // 告诉 CSS/调试：脚本已接管
+    document.documentElement.classList.add('js-ready');
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('DOMContentLoaded', start);
   } else {
-    boot();
+    start();
   }
-
-  Piaoshu.app = App;
 })(window);

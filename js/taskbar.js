@@ -1,167 +1,210 @@
-/* piaoshu.soul — taskbar.js
- * 开始菜单、任务栏时钟、全局按钮（Help / Shut Down）代理。
- * 依赖 window.Piaoshu.utils（可选）。
- */
+/* =====================================================================
+   taskbar.js — 任务栏 / 开始菜单 / 时钟
+   任务栏按钮由 wmchange 事件驱动，与窗口状态永远同源。
+   ===================================================================== */
 (function (global) {
   'use strict';
 
-  var Piaoshu = (global.Piaoshu = global.Piaoshu || {});
+  var U = global.U;
+  var itemsBox, startBtn, startMenu, search, list;
 
-  /** i18n 桥接：字典未就绪时用英文兜底。 */
-  function txt(key, fallback, vars) {
-    var i18n = Piaoshu.i18n;
-    return (i18n && i18n.t) ? i18n.t(key, vars, fallback) : fallback;
+  /* ------------------------------------------------------------------
+     任务栏按钮
+     ------------------------------------------------------------------ */
+  function iconHref(node) {
+    var use = node.querySelector('.win9x-window__icon use');
+    return use ? use.getAttribute('href') : '';
   }
 
-  var StartMenu = {
-    startBtn: null,
-    menu: null,
-    clockEls: [],
-    clockTimer: null,
-    wm: null,
+  function titleOf(node) {
+    var t = node.querySelector('.win9x-window__title');
+    return t ? t.textContent.trim() : node.id;
+  }
 
-    init: function (wm) {
-      this.wm = wm || null;
-      this.startBtn = document.getElementById('start-button');
-      this.menu = document.getElementById('start-menu');
-      this.clockEls = Array.prototype.slice.call(document.querySelectorAll('[data-clock]'));
+  function render() {
+    if (!itemsBox) return;
+    var open = WM.openIds();
+    itemsBox.innerHTML = '';
 
-      this._bindStartButton();
-      this._bindMenuItems();
-      this._bindOutsideClose();
-      this._bindGlobalButtons();
-      this._startClock();
-    },
+    open.forEach(function (id) {
+      var node = document.getElementById('window-' + id);
+      if (!node) return;
 
-    isOpen: function () {
-      return !!this.menu && this.menu.classList.contains('open') && !this.menu.hidden;
-    },
+      var active = WM.focused === id && !WM.isMinimized(id);
 
-    toggle: function (force) {
-      if (!this.menu) return;
-      var next = typeof force === 'boolean' ? force : !this.isOpen();
-      // index.html 用 hidden 属性控制初始隐藏，切换时同步
-      this.menu.hidden = !next;
-      this.menu.classList.toggle('open', next);
-      if (this.startBtn) this.startBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
-      this.menu.setAttribute('aria-hidden', next ? 'false' : 'true');
-    },
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'taskbar-item' + (active ? ' is-active' : '');
+      btn.setAttribute('data-target', id);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) btn.setAttribute('aria-current', 'true');
+      btn.title = titleOf(node);
 
-    close: function () {
-      this.toggle(false);
-    },
-
-    _bindStartButton: function () {
-      if (!this.startBtn) return;
-      var self = this;
-      this.startBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        self.toggle();
-      });
-    },
-
-    _bindMenuItems: function () {
-      if (!this.menu) return;
-      var self = this;
-      this.menu.addEventListener('click', function (e) {
-        var item = e.target.closest('[data-window], [data-help], [data-shutdown]');
-        if (!item) return;
-
-        var winId = item.getAttribute('data-window');
-        if (winId) {
-          e.preventDefault();
-          e.stopPropagation();
-          self.close();
-          self.openWindow(winId);
-          return;
-        }
-        // 其余按钮由 _bindGlobalButtons 的全局代理统一处理，这里只负责收起菜单
-        self.close();
-      });
-    },
-
-    openWindow: function (id) {
-      if (!id) return;
-      if (this.wm && this.wm.windows && this.wm.windows.has(id)) {
-        this.wm.open(id);
-        return;
+      var href = iconHref(node);
+      if (href) {
+        btn.innerHTML = '<svg class="pixel-icon" aria-hidden="true"><use href="' + href + '"></use></svg>' +
+          '<span class="taskbar-item__label"></span>';
+        btn.querySelector('.taskbar-item__label').textContent = titleOf(node);
+      } else {
+        btn.textContent = titleOf(node);
       }
-      // 兜底：注册尚未纳入管理器的窗口
-      var el = document.getElementById(id);
-      if (el && this.wm) {
-        this.wm.register(el);
-        this.wm.open(id);
-        return;
-      }
-      global.alert(txt('taskbar.installing', 'This program is still being installed by piaoshu...'));
-    },
 
-    _bindOutsideClose: function () {
-      var self = this;
-      document.addEventListener('click', function (e) {
-        if (!self.isOpen()) return;
-        if (self.menu && self.menu.contains(e.target)) return;
-        if (self.startBtn && self.startBtn.contains(e.target)) return;
-        // 点语言切换键不关菜单：菜单文本就地翻译后保持展开（2号硬判定 3）。
-        if (e.target.closest && e.target.closest('#lang-toggle')) return;
-        self.close();
-      });
-
-      // Esc 已统一移到 app.js 的 bindKeyboard() 处理：
-      // 优先关开始菜单，其次是聚焦窗口。此处不再单独监听。
-    },
-
-    /* Help / Shut Down 全局按钮。Buy 逻辑已随「纯信息展示」定位移除。 */
-    _bindGlobalButtons: function () {
-      var self = this;
-      document.addEventListener('click', function (e) {
-        var help = e.target.closest('[data-help]');
-        var shutdown = e.target.closest('[data-shutdown]');
-
-        if (help) {
-          e.preventDefault();
-          global.alert(
-            '❓ ' + txt('taskbar.helpTitle', 'PIAOSHU.SOUL Help') + '\n\n' +
-              txt('taskbar.helpBody',
-                '• Drag windows by the titlebar\n• Double-click a titlebar to maximize\n' +
-                '• Status.exe shows every number the site knows\n• Double-click the desktop for a surprise 🎟️')
-          );
-          self.close();
-          return;
-        }
-        if (shutdown) {
-          e.preventDefault();
-          global.alert(txt('taskbar.shutdown', '⚠️ You cannot clock out. piaoshu still owes you a paycheck.'));
-          self.close();
+      btn.addEventListener('click', function () {
+        if (WM.isMinimized(id)) {
+          WM.open(id);
+        } else if (WM.focused === id) {
+          WM.minimize(id);
+        } else {
+          WM.focus(id, true);
         }
       });
-    },
 
-    _startClock: function () {
-      if (!this.clockEls.length) return;
-      var utils = Piaoshu.utils;
-      var format = utils && utils.formatTime ? utils.formatTime : defaultTime;
-      var els = this.clockEls;
+      itemsBox.appendChild(btn);
+    });
+  }
 
-      function tick() {
-        var text = format(new Date());
-        els.forEach(function (el) {
-          el.textContent = text;
-        });
-      }
-      tick();
-      if (this.clockTimer) clearInterval(this.clockTimer);
-      // 每分钟更新一次
-      this.clockTimer = setInterval(tick, 60 * 1000);
+  /* ------------------------------------------------------------------
+     开始菜单
+     ------------------------------------------------------------------ */
+  function visibleItems() {
+    return U.$$('.start-menu__item', list).filter(function (n) {
+      return !n.hidden;
+    });
+  }
+
+  function openMenu() {
+    startMenu.hidden = false;
+    startBtn.setAttribute('aria-expanded', 'true');
+    if (search) {
+      search.value = '';
+      filter('');
     }
-  };
-
-  function defaultTime(d) {
-    var h = d.getHours();
-    var m = d.getMinutes();
-    return (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m);
+    // 桌面端把焦点给搜索框，键盘用户可以直接打字
+    if (!U.isMobile() && search) {
+      setTimeout(function () { search.focus(); }, 30);
+    }
   }
 
-  Piaoshu.StartMenu = StartMenu;
+  function closeMenu(returnFocus) {
+    if (startMenu.hidden) return;
+    startMenu.hidden = true;
+    startBtn.setAttribute('aria-expanded', 'false');
+    if (returnFocus) startBtn.focus();
+  }
+
+  function toggleMenu() {
+    startMenu.hidden ? openMenu() : closeMenu(true);
+  }
+
+  function filter(q) {
+    var needle = (q || '').trim().toLowerCase();
+    U.$$('.start-menu__item', list).forEach(function (item) {
+      var text = item.textContent.toLowerCase();
+      item.hidden = needle !== '' && text.indexOf(needle) === -1;
+    });
+    var hint = document.getElementById('start-hint');
+    if (hint) hint.hidden = needle !== '';
+  }
+
+  function bindMenuKeys() {
+    search.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        var first = visibleItems()[0];
+        if (first) first.focus();
+      } else if (e.key === 'Escape') {
+        closeMenu(true);
+      } else if (e.key === 'Enter') {
+        var first = visibleItems()[0];
+        if (first) first.click();
+      }
+    });
+
+    list.addEventListener('keydown', function (e) {
+      var items = visibleItems();
+      var i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        (items[i + 1] || items[0]).focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (i <= 0) {
+          if (search) search.focus();
+          else (items[items.length - 1] || {}).focus && items[items.length - 1].focus();
+        } else {
+          items[i - 1].focus();
+        }
+      } else if (e.key === 'Escape') {
+        closeMenu(true);
+      } else if (e.key === 'Tab') {
+        closeMenu(false);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     时钟
+     ------------------------------------------------------------------ */
+  function tick() {
+    var text = U.clock(false);
+    U.$$('[data-clock]').forEach(function (n) { n.textContent = text; });
+  }
+
+  /* ------------------------------------------------------------------
+     初始化
+     ------------------------------------------------------------------ */
+  function init() {
+    itemsBox = document.getElementById('taskbar-items');
+    startBtn = document.getElementById('start-button');
+    startMenu = document.getElementById('start-menu');
+    search = document.getElementById('start-search');
+    list = startMenu ? startMenu.querySelector('.start-menu__list') : null;
+
+    if (startBtn && startMenu) {
+      startBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleMenu();
+      });
+
+      if (search) {
+        search.addEventListener('input', U.debounce(function () {
+          filter(search.value);
+        }, 80));
+      }
+
+      document.addEventListener('click', function (e) {
+        if (startMenu.hidden) return;
+        if (startMenu.contains(e.target) || startBtn.contains(e.target)) return;
+        closeMenu(false);
+      });
+
+      bindMenuKeys();
+
+      // 菜单项被点中后收起
+      list.addEventListener('click', function (e) {
+        if (e.target.closest('.start-menu__item')) closeMenu(false);
+      });
+    }
+
+    document.addEventListener('wmchange', render);
+    document.addEventListener('langchange', render);
+    render();
+
+    tick();
+    setInterval(tick, 10000);
+
+    // 语言切换
+    var langBtn = document.getElementById('lang-toggle');
+    if (langBtn) {
+      langBtn.addEventListener('click', function () {
+        I18N.setLang(I18N.lang === 'zh' ? 'en' : 'zh');
+      });
+    }
+  }
+
+  global.TASKBAR = {
+    init: init,
+    closeMenu: closeMenu,
+    openMenu: openMenu
+  };
 })(window);

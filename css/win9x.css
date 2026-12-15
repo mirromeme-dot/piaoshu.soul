@@ -1,5 +1,6 @@
 /* =====================================================================
    win9x.css — 可复用 Windows 95/98 经典组件
+   窗口外壳 / 标题栏 / 控制键 / 按钮 / 输入框 / 菜单栏 / 状态栏 / 图标
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -64,6 +65,7 @@
   padding: 0 2px 0 3px;
   background: linear-gradient(90deg, var(--titlebar-active-start) 0%, var(--titlebar-active-end) 100%);
   cursor: grab;
+  touch-action: none;
 }
 
 .win9x-window__titlebar--gradient {
@@ -82,10 +84,6 @@
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-  font-size: 13px;
-  line-height: 16px;
-  text-align: center;
-  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.4));
 }
 
 .win9x-window__title {
@@ -159,13 +157,13 @@
   overflow: auto;
   background: var(--win-gray);
   border-top: 1px solid var(--win-dark);
+  overscroll-behavior: contain;
 }
 
 /* ---------------------------------------------------------------------
    按钮
    --------------------------------------------------------------------- */
-.win9x-button,
-.win9x-btn {
+.win9x-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -182,100 +180,77 @@
   transition: box-shadow var(--t-fast) ease, background var(--t-fast) ease;
 }
 
-.win9x-button:hover,
-.win9x-btn:hover {
+.win9x-button:hover {
   background: var(--win-gray-light);
 }
 
 .win9x-button:active,
-.win9x-button.is-active,
-.win9x-btn:active,
-.win9x-btn.is-active {
+.win9x-button.is-active {
   box-shadow: var(--bevel-pressed);
   padding-top: 4px;
   padding-bottom: 2px;
 }
 
-.win9x-button:focus-visible,
-.win9x-btn:focus-visible {
-  outline: 1px dotted var(--text-dark);
-  outline-offset: -4px;
+.win9x-button:disabled {
+  color: var(--win-dark);
+  text-shadow: 1px 1px 0 var(--win-light);
+  cursor: default;
 }
 
-/* 键盘可访问性补漏：任务栏按钮、窗口右上角控制按钮、
- * 各窗口自己的小按钮（复制 / 刷新）。之前这些都没有焦点指示。 */
-.win9x-window__btn:focus-visible,
-.taskbar-item:focus-visible,
-.taskbar__start:focus-visible,
-.status-mint__copy:focus-visible,
-.status-toolbar__reload:focus-visible,
-.excel__reload:focus-visible,
-.barkley__close:focus-visible {
-  outline: 2px dashed var(--accent-cyan);
-  outline-offset: 2px;
+/* 主按钮：紫色渐变，保留 Win9x 立体感 */
+.win9x-button--primary {
+  background: linear-gradient(180deg, var(--accent-purple) 0%, #5c1fb5 100%);
+  color: var(--text-light);
+  border-color: var(--text-dark);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
 }
 
-.win9x-button--primary,
-.win9x-btn--primary {
-  background: var(--accent-purple);
-  color: var(--win-light);
-  font-weight: 700;
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
-}
-
-.win9x-button--primary:hover,
-.win9x-btn--primary:hover {
-  background: #9d5bff;
-  box-shadow: var(--bevel-raised), var(--neon-glow-purple);
-}
-
-.win9x-button--primary:active,
-.win9x-button--primary.is-active,
-.win9x-btn--primary:active,
-.win9x-btn--primary.is-active {
-  background: #6c2bc7;
-  box-shadow: var(--bevel-pressed);
-}
-
-.win9x-button.is-copied,
-.win9x-btn.is-copied {
-  background: var(--accent-cyan);
-  color: var(--text-dark);
-  animation: copied-shake 0.36s ease;
-}
-
-@keyframes copied-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-3px); }
-  40% { transform: translateX(3px); }
-  60% { transform: translateX(-2px); }
-  80% { transform: translateX(2px); }
+.win9x-button--primary:hover {
+  background: linear-gradient(180deg, #9c57ff 0%, #6a2ac9 100%);
 }
 
 /* ---------------------------------------------------------------------
-   输入框
+   输入框 / 下拉
    --------------------------------------------------------------------- */
 .win9x-input,
-.ca-box__input {
-  width: 100%;
-  padding: 4px 6px;
+.win9x-select {
+  min-height: 24px;
+  padding: 3px 6px;
   background: var(--win-light);
   color: var(--text-dark);
   font-family: var(--font-mono);
   font-size: 12px;
   border: var(--border-outline);
   box-shadow: var(--bevel-inset);
+  border-radius: 0;
 }
 
-.win9x-input::placeholder,
-.ca-box__input::placeholder {
-  color: #8a8a8a;
+.win9x-input[readonly] {
+  background: var(--win-gray-light);
 }
 
-.win9x-input:focus,
-.ca-box__input:focus {
-  outline: none;
-  box-shadow: var(--bevel-inset), 0 0 0 1px var(--accent-purple);
+/* ---------------------------------------------------------------------
+   菜单栏
+   --------------------------------------------------------------------- */
+.menubar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 1px 2px 2px;
+  background: var(--win-gray);
+  border-bottom: 1px solid var(--win-dark);
+}
+
+.menubar__item {
+  padding: 2px 8px;
+  color: var(--text-dark);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.menubar__item:hover {
+  background: var(--select-blue);
+  color: var(--win-light);
 }
 
 /* ---------------------------------------------------------------------
@@ -283,81 +258,82 @@
    --------------------------------------------------------------------- */
 .win9x-status-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  padding: 3px var(--space-2);
+  gap: var(--space-2) var(--space-3);
+  padding: 2px 6px;
   background: var(--win-gray);
+  border-top: 1px solid var(--win-light);
+  color: var(--text-dark);
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--text-dark);
-  border-top: 1px solid var(--win-light);
-  box-shadow: inset 0 1px 0 var(--win-dark);
 }
 
 .win9x-status-bar__item {
-  padding: 1px 6px;
-  border: var(--border-outline);
-  box-shadow: var(--bevel-inset);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+  border: 1px solid transparent;
 }
 
 .win9x-status-bar__item--right {
   margin-left: auto;
 }
 
+.win9x-status-bar__dot {
+  width: 7px;
+  height: 7px;
+  background: var(--led-on);
+  box-shadow: 0 0 6px rgba(69, 255, 138, 0.8);
+  animation: led-pulse 2.6s steps(2, end) infinite;
+}
+
+@keyframes led-pulse {
+  0%, 70% { opacity: 1; }
+  71%, 100% { opacity: 0.35; }
+}
+
 /* ---------------------------------------------------------------------
-   状态灯（呼吸脉冲）
+   像素图标
    --------------------------------------------------------------------- */
-.win9x-status-bar__dot,
-.statusbar__dot {
+.pixel-icon {
   display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: var(--space-1);
-  border-radius: 50%;
-  background: var(--accent-cyan);
-  box-shadow: var(--neon-glow-cyan);
-  vertical-align: middle;
-  animation: light-pulse 1.8s ease-in-out infinite;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  animation: icon-breathe 2.8s ease-in-out infinite;
+  transform-origin: center;
 }
 
-.win9x-status-bar__dot--live,
-.statusbar__dot--live {
-  background: #2ecc71;
-  box-shadow: 0 0 6px #2ecc71;
-}
-
-@keyframes light-pulse {
+@keyframes icon-breathe {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.82); }
+  50% { opacity: 0.82; transform: scale(1.06); }
 }
+
+.pixel-icon--16 { width: 16px; height: 16px; }
+.pixel-icon--24 { width: 24px; height: 24px; }
+.pixel-icon--32 { width: 32px; height: 32px; }
 
 /* ---------------------------------------------------------------------
-   通用霓虹文字
+   滚动条（Webkit / Firefox）
    --------------------------------------------------------------------- */
-.win9x-neon {
-  color: var(--accent-cyan);
-  text-shadow: var(--neon-glow-cyan);
+.win9x-window__content::-webkit-scrollbar,
+.works-grid::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
 }
 
-.win9x-neon--pink {
-  color: var(--accent-pink);
-  text-shadow: var(--neon-glow-pink);
+.win9x-window__content::-webkit-scrollbar-track,
+.works-grid::-webkit-scrollbar-track {
+  background: #d8d8d8;
 }
 
-/* ---------------------------------------------------------------------
-   抖动动画（复制成功 feedback）
-   --------------------------------------------------------------------- */
-.shake {
-  animation: shake 0.36s ease-in-out;
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-3px); }
-  40% { transform: translateX(3px); }
-  60% { transform: translateX(-2px); }
-  80% { transform: translateX(2px); }
+.win9x-window__content::-webkit-scrollbar-thumb,
+.works-grid::-webkit-scrollbar-thumb {
+  background: var(--win-gray);
+  border: 1px solid var(--text-dark);
+  box-shadow: inset -1px -1px 0 var(--win-dark), inset 1px 1px 0 var(--win-light);
 }

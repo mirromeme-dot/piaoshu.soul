@@ -69,16 +69,18 @@ a {
 .start-menu,
 .sidebar,
 .crt-overlay,
-.barkley__header {
+.barkley__header,
+.works-card {
   -webkit-user-select: none;
   user-select: none;
 }
 
 /* 可阅读区域放行选中 */
 .notepad__text,
-.main-window__slogan,
 .main-window__tagline,
-.barkley__bubble {
+.works-detail__summary,
+.barkley__bubble,
+.word__page {
   -webkit-user-select: text;
   user-select: text;
 }
@@ -96,7 +98,13 @@ a {
   border: 0;
 }
 
-/* 减少动效 */
+/* 键盘焦点：只在键盘操作时出现 */
+:focus-visible {
+  outline: 2px dotted var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* 减少动效：一次性关掉所有动画/过渡 */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
