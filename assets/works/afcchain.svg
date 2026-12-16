@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <!-- 构图意图：一条水平主链横贯画面，三个交替的菱形验证者节点被 3 秒节拍脉冲点亮；主链上方悬浮 AI 代理脑纹，右侧四枚链环代表 9 链跨链桥。 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d0015"/>
+      <stop offset="1" stop-color="#150322"/>
+    </linearGradient>
+    <filter id="g" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg)"/>
+  <path d="M0 30H320M0 60H320M0 90H320M0 120H320M0 150H320M40 0V180M80 0V180M120 0V180M160 0V180M200 0V180M240 0V180M280 0V180" stroke="#30103f" stroke-width="0.5" opacity="0.5"/>
+
+  <!-- 主链：水平链带 -->
+  <g filter="url(#g)">
+    <rect x="20" y="96" width="280" height="26" fill="#12042a" stroke="#00f0ff" stroke-width="1.5"/>
+  </g>
+  <g stroke="#00f0ff" stroke-width="1" opacity="0.55">
+    <line x1="20" y1="109" x2="300" y2="109"/>
+  </g>
+  <!-- 区块脉冲刻度：3 秒节拍 -->
+  <g fill="#00f0ff" opacity="0.85">
+    <rect x="30" y="103" width="6" height="12"/>
+    <rect x="62" y="105" width="6" height="8"/>
+    <rect x="94" y="103" width="6" height="12"/>
+    <rect x="126" y="105" width="6" height="8"/>
+    <rect x="158" y="103" width="6" height="12"/>
+    <rect x="190" y="105" width="6" height="8"/>
+    <rect x="222" y="103" width="6" height="12"/>
+    <rect x="254" y="105" width="6" height="8"/>
+    <rect x="286" y="103" width="6" height="12"/>
+  </g>
+
+  <!-- 验证者节点：主链上方三枚菱形，VRF 选举点亮 -->
+  <g filter="url(#g)" fill="none" stroke-width="1.8">
+    <polygon points="80,74 90,84 80,94 70,84" stroke="#8b3dff"/>
+    <polygon points="160,74 170,84 160,94 150,84" stroke="#ffd23f"/>
+    <polygon points="240,74 250,84 240,94 230,84" stroke="#ff00d4"/>
+  </g>
+  <g fill="#ffd23f">
+    <circle cx="80" cy="84" r="2"/><circle cx="160" cy="84" r="2"/><circle cx="240" cy="84" r="2"/>
+  </g>
+  <!-- 节点到主链的连接线 -->
+  <g stroke-width="1" opacity="0.6">
+    <line x1="80" y1="94" x2="80" y2="96" stroke="#8b3dff"/>
+    <line x1="160" y1="94" x2="160" y2="96" stroke="#ffd23f"/>
+    <line x1="240" y1="94" x2="240" y2="96" stroke="#ff00d4"/>
+  </g>
+
+  <!-- Agent 脑纹：主链上方悬浮的代理意图 -->
+  <g filter="url(#g)" fill="none" stroke="#00f0ff" stroke-width="1.4" opacity="0.9">
+    <path d="M112 44 a12 12 0 0 1 12 -12 a10 10 0 0 1 18 -2 a14 14 0 0 1 22 4 a11 11 0 0 1 12 12 a12 12 0 0 1 -8 14 h-40 a12 12 0 0 1 -16 -16 z"/>
+  </g>
+  <g fill="#ffd23f" opacity="0.9">
+    <circle cx="146" cy="46" r="1.6"/><circle cx="160" cy="38" r="1.6"/><circle cx="174" cy="48" r="1.6"/>
+  </g>
+  <g stroke="#8b3dff" stroke-width="1" opacity="0.7">
+    <line x1="160" y1="60" x2="160" y2="74"/>
+  </g>
+  <line x1="160" y1="38" x2="160" y2="74" stroke="#ffd23f" stroke-width="1" opacity="0.5"/>
+
+  <!-- 跨链桥：右侧四枚链环 -->
+  <g filter="url(#g)" fill="none" stroke="#ff00d4" stroke-width="1.6" opacity="0.85">
+    <rect x="262" y="42" width="22" height="14" rx="7"/>
+    <rect x="276" y="50" width="22" height="14" rx="7"/>
+    <rect x="262" y="58" width="22" height="14" rx="7"/>
+    <rect x="276" y="66" width="22" height="14" rx="7"/>
+  </g>
+  <!-- 桥到主链连接 -->
+  <line x1="280" y1="66" x2="280" y2="96" stroke="#ff00d4" stroke-width="1" opacity="0.6"/>
+  <line x1="280" y1="80" x2="280" y2="96" stroke="#ff00d4" stroke-width="1" opacity="0.6"/>
+
+  <!-- 底部：6 秒终局的锚点 -->
+  <g fill="none" stroke="#ffd23f" stroke-width="1" opacity="0.6">
+    <path d="M40 138 h48 M40 146 h32 M40 154 h40"/>
+  </g>
+  <g fill="#ffd23f" opacity="0.8">
+    <rect x="240" y="138" width="48" height="3"/>
+    <rect x="240" y="146" width="32" height="3"/>
+    <rect x="240" y="154" width="40" height="3"/>
+  </g>
+</svg>

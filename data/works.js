@@ -6,7 +6,7 @@
 window.PIAOSHU_DATA = window.PIAOSHU_DATA || {};
 window.PIAOSHU_DATA.works = {
   "meta": {
-    "updated": "2026-12-10",
+    "updated": "2026-12-16",
     "note": "飄叔的技术矩阵与思想创作实录",
     "demo": false
   },
@@ -937,6 +937,54 @@ window.PIAOSHU_DATA.works = {
         },
         "window": "library",
         "url": ""
+      }
+    },
+    {
+      "id": "afcchain",
+      "index": "20",
+      "art": 1,
+      "cover": "assets/works/afcchain.svg",
+      "icon": "power",
+      "cat": "protocol",
+      "year": "2026",
+      "title": {
+        "zh": "AFCChain 面向自治智能体的 Layer 1 公链",
+        "en": "AFCChain: a Layer 1 built for autonomous agents"
+      },
+      "role": {
+        "zh": "公链架构 / 协议设计",
+        "en": "Chain architecture / protocol design"
+      },
+      "client": {
+        "zh": "AFC 生态",
+        "en": "AFC ecosystem"
+      },
+      "duration": {
+        "zh": "持续迭代",
+        "en": "Ongoing"
+      },
+      "summary": {
+        "zh": "为 AI Agent 的链上身份、支付、协作与价值结算而生的独立 Layer 1，EVM 兼容，Solidity 合约可直接部署。PoS + PoUW + Raft 混合共识，VRF 选举验证者、2/3 确认，3 秒出块、6 秒终局、1000+ TPS，Gas 低于 0.001 美元；验证者最低质押 100,000 AFC，上限 100 个，违规罚没。跨链桥连通 9 条主流公链，并配有索引层与浏览器，任何人都能独立验证链上数据。当前为测试网（Chain ID 2010 / 0x7DA，tAFC 无真实价值）。",
+        "en": "An independent Layer 1 built for AI agent on-chain identity, payment, collaboration and value settlement, EVM compatible so Solidity contracts deploy directly. Consensus is hybrid PoS + PoUW + Raft: VRF elects validators, 2/3 confirmation, 3-second blocks, 6-second finality, 1000+ TPS and gas under $0.001. Validators stake a minimum of 100,000 AFC, capped at 100, with slashing for misbehaviour. A bridge connects 9 major chains alongside an indexing layer and a public explorer, so anyone can verify on-chain data independently. Currently testnet only (Chain ID 2010 / 0x7DA, tAFC carries no real value)."
+      },
+      "highlight": {
+        "zh": "为自治智能体而生的 Layer 1：3 秒出块，一次结算不到一美分。",
+        "en": "A Layer 1 for autonomous agents: 3-second blocks, a settlement under a cent."
+      },
+      "tags": [
+        "Layer 1",
+        "EVM",
+        "AI Agents",
+        "PoS + PoUW + Raft",
+        "Cross-chain Bridge",
+        "Explorer"
+      ],
+      "link": {
+        "label": {
+          "zh": "访问 AFCChain",
+          "en": "Visit AFCChain"
+        },
+        "url": "https://afcchain.network/"
       }
     }
   ]
