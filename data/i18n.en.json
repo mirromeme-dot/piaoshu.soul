@@ -1,4 +1,12 @@
 {
+    "contact.sisterLabel": "Sister site",
+    "contact.sisterBadge": "External site · leaves this site",
+    "contact.sisterNote": "Another site: protocol matrix portfolio. Opens in a new window; this site stays unchanged.",
+    "contact.sisterOpening": "Opening external site…",
+    "contact.sisterErrorTitle": "Could not confirm a new window opened",
+    "contact.sisterError": "If your browser blocked the pop-up, try again or copy the link manually. This site cannot check whether the other site is online.",
+    "contact.sisterErrorOffline": "Your device appears offline; the link may not open.",
+    "contact.sisterRetry": "Retry",
   "_meta": {
     "lang": "en",
     "note": "piaoshu.soul UI dictionary. Keys mirror data/i18n.zh.json. DEMO is a protected token and stays as-is; program-name suffixes (.exe/.doc/.xls) are never translated; slogan is a brand asset kept in English."
