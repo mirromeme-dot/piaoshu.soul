@@ -23,6 +23,14 @@
      词典
      ------------------------------------------------------------------ */
   dict.zh = {
+    "contact.sisterLabel": "另一站点",
+    "contact.sisterBadge": "外部站点 · 离开本站",
+    "contact.sisterNote": "另一站点：协议矩阵作品集。点击在新窗口打开，本站内容不变。",
+    "contact.sisterOpening": "正在打开外部站点…",
+    "contact.sisterErrorTitle": "未能确认新窗口已打开",
+    "contact.sisterError": "若浏览器拦截了弹窗，请再试一次或手动复制链接。本站无法确认对方站点是否在线。",
+    "contact.sisterErrorOffline": "设备当前离线，链接可能无法打开。",
+    "contact.sisterRetry": "重试",
     "meta.title": "飄叔 — 主权协议桌面",
     "meta.description": "飄叔的个人作品展示站：Web4.0/Web5主权协议架构师的只读桌面，一个窗口一件作品。",
     "meta.identity": "飄叔 —— AA2P数字分身交互网络底层架构师，四位一体协议矩阵的构建者。",
@@ -381,6 +389,14 @@
   };
 
   dict.en = {
+    "contact.sisterLabel": "Sister site",
+    "contact.sisterBadge": "External site · leaves this site",
+    "contact.sisterNote": "Another site: protocol matrix portfolio. Opens in a new window; this site stays unchanged.",
+    "contact.sisterOpening": "Opening external site…",
+    "contact.sisterErrorTitle": "Could not confirm a new window opened",
+    "contact.sisterError": "If your browser blocked the pop-up, try again or copy the link manually. This site cannot check whether the other site is online.",
+    "contact.sisterErrorOffline": "Your device appears offline; the link may not open.",
+    "contact.sisterRetry": "Retry",
     "meta.title": "Piaoshu — Sovereign Protocol Desktop",
     "meta.description": "Piaoshu's portfolio site: a read-only desktop for a Web4.0/Web5 sovereign protocol architect, one window per piece of work.",
     "meta.identity": "Piaoshu — infrastructure architect of the AA2P avatar-to-avatar interaction network, builder of a four-in-one protocol matrix.",
