@@ -1,4 +1,12 @@
 {
+    "contact.sisterLabel": "另一站点",
+    "contact.sisterBadge": "外部站点 · 离开本站",
+    "contact.sisterNote": "另一站点：协议矩阵作品集。点击在新窗口打开，本站内容不变。",
+    "contact.sisterOpening": "正在打开外部站点…",
+    "contact.sisterErrorTitle": "未能确认新窗口已打开",
+    "contact.sisterError": "若浏览器拦截了弹窗，请再试一次或手动复制链接。本站无法确认对方站点是否在线。",
+    "contact.sisterErrorOffline": "设备当前离线，链接可能无法打开。",
+    "contact.sisterRetry": "重试",
   "_meta": {
     "lang": "zh",
     "note": "piaoshu.soul UI 词典。key 与 data/i18n.en.json 一一对应。DEMO 为保护字串保留原词；程序名后缀（.exe/.doc/.xls）不译；slogan 为品牌资产保留英文。"
